@@ -1,6 +1,5 @@
 export const MOD = 'loja-premium';
-/** Caminho de um arquivo do módulo (no teste de desenvolvimento aponta para outra origem). */
-export const path = (p) => `${globalThis.LOJA_PREMIUM_BASE ?? `modules/${MOD}/`}${p}`;
+export const path = (p) => `modules/${MOD}/${p}`;
 
 /** Gera um id de 16 caracteres. */
 export const novoId = () => foundry.utils.randomID(16);
