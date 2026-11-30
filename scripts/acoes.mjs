@@ -42,12 +42,12 @@ async function cobrar(actor, valor) {
     const s = sistema();
     const saldo = s.saldo(actor);
     if (saldo < valor) throw new Error(`${actor.name} não tem dinheiro suficiente (${s.formatarPreco(saldo)}).`);
-    await actor.update(s.atualizacaoSaldo(saldo - valor));
+    await actor.update(s.atualizacaoDelta ? s.atualizacaoDelta(actor, -valor) : s.atualizacaoSaldo(saldo - valor));
 }
 
 async function pagarAo(actor, valor) {
     const s = sistema();
-    await actor.update(s.atualizacaoSaldo(s.saldo(actor) + valor));
+    await actor.update(s.atualizacaoDelta ? s.atualizacaoDelta(actor, valor) : s.atualizacaoSaldo(s.saldo(actor) + valor));
 }
 
 function checarAcesso(loja, actor, secao) {

@@ -92,6 +92,28 @@ export const eem = {
         return out;
     },
 
+    /** Paga ou recebe mexendo o mínimo nas moedas que o personagem já tem (troco nas menores). */
+    atualizacaoDelta(actor, delta) {
+        const c = { copper: 0, silver: 0, gold: 0, ancient: 0, ...(actor?.system?.coins ?? {}) };
+        const ordem = ['copper', 'silver', 'gold', 'ancient'];
+        if (delta >= 0) {
+            let r = delta;
+            for (const k of [...ordem].reverse()) { const q = Math.floor(r / VALOR[k]); c[k] += q; r -= q * VALOR[k]; }
+        } else {
+            let p = -delta;
+            for (const k of ordem) { const q = Math.min(c[k], Math.floor(p / VALOR[k])); c[k] -= q; p -= q * VALOR[k]; }
+            while (p > 0) {
+                const k = ordem.find((x) => c[x] > 0 && VALOR[x] >= p) ?? ordem.find((x) => c[x] > 0);
+                if (!k) break;
+                c[k] -= 1;
+                let troco = VALOR[k] - p;
+                p = Math.max(0, p - VALOR[k]);
+                for (const m of [...ordem].reverse()) { if (VALOR[m] >= VALOR[k]) continue; const q = Math.floor(troco / VALOR[m]); c[m] += q; troco -= q * VALOR[m]; }
+            }
+        }
+        return Object.fromEntries(ordem.map((k) => [`system.coins.${k}`, c[k]]));
+    },
+
     formatarPreco(total) {
         if (total == null) return 'Sem preço';
         return this.formatarDenominacoes(total);
