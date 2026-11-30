@@ -82,7 +82,7 @@
       </select>
     </div>
 
-    <div class="lp-tabela {{#if modoRoubo}}lp-roubando{{/if}}">
+    <div class="lp-tabela {{#if modoRoubo}}lp-roubando{{/if}} {{#if controlesMestre}}lp-gm{{/if}}">
       <div class="lp-thead"><span></span><span class="lp-col-nome">Nome</span><span class="lp-col-traco">Tipo de traço</span><span class="lp-col-esp">Espaços</span><span class="lp-col-custo">Custo</span><span class="lp-col-acao"></span></div>
       {{#unless itens.length}}<p class="lp-vazio">{{#if isGM}}Seção vazia. Use “Sortear” ou arraste itens para cá.{{else}}Nada nesta prateleira.{{/if}}</p>{{/unless}}
       {{#each itens}}

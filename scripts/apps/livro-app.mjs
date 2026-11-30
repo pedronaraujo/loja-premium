@@ -52,7 +52,8 @@ export class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
     async _prepareContext() {
         const loja = obterLoja(this.lojaId);
         const s = sistema();
-        const entradas = (loja.livro ?? []).map((e, i) => ({ ...e, i, tipoTxt: TIPOS[e.tipo] ?? e.tipo, valorTxt: e.valor != null ? s.formatarPreco(e.valor) : '', dia: Math.floor((e.tempoMundo ?? 0) / 86400) + 1 })).reverse();
+        const t0 = Math.min(...(loja.livro ?? []).map((e) => e.tempoMundo ?? 0), 0);
+        const entradas = (loja.livro ?? []).map((e, i) => ({ ...e, i, tipoTxt: TIPOS[e.tipo] ?? e.tipo, valorTxt: e.valor != null ? s.formatarPreco(e.valor) : '', dia: Math.floor(((e.tempoMundo ?? 0) - t0) / 86400) + 1 })).reverse();
         return { loja, entradas, quantos: this.quantos, nomes: loja.nomesLivro ?? '', tipos: Object.entries(TIPOS).map(([id, nome]) => ({ id, nome })) };
     }
 
@@ -81,7 +82,7 @@ export class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!pool.length) return aviso('A loja não tem itens para inventar compras.', 'warn');
         const tempos = (loja.livro ?? []).map((e) => e.tempoMundo ?? 0);
         const fim = Math.max(game.time.worldTime, ...tempos);
-        const ini = Math.max(0, Math.min(fim - 86400 * 20, ...tempos));
+        const ini = Math.min(fim - 86400 * 12, ...tempos);
         const novas = [];
         for (let i = 0; i < this.quantos; i++) {
             const it = pegar(pool);
@@ -158,8 +159,9 @@ export class LivretoApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const totalPag = Math.max(1, Math.ceil(visiveis.length / n));
         const par = Math.min(this.pagina, Math.max(0, Math.ceil(totalPag / 2) - 1));
         this.pagina = par;
+        const t0 = Math.min(...visiveis.map((e) => e.tempoMundo ?? 0), 0);
         const mapa = (e) => ({
-            dia: Math.floor((e.tempoMundo ?? 0) / 86400) + 1,
+            dia: Math.floor(((e.tempoMundo ?? 0) - t0) / 86400) + 1,
             quem: e.quem, texto: e.texto,
             verbo: e.tipo === 'venda' ? 'vendeu' : e.tipo === 'compra' ? 'levou' : e.tipo === 'encomenda' ? 'encomendou' : '',
             valor: e.valor != null ? s.formatarDenominacoes(e.valor) : '',

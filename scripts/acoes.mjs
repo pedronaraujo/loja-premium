@@ -129,7 +129,7 @@ aoPedido('vender', async ({ lojaId, actorId, itemId, qtd = 1 }, usuario) => {
         <p><b>${esc(actor.name)}</b> quer vender <b>${qtd > 1 ? `${qtd}× ` : ''}${esc(item.name)}</b>.</p>
         <p>Valor de referência: ${valor == null ? 'sem preço' : esc(s.formatarPreco(valor * qtd))} · oferta padrão (${loja.venda.percentual}%): <b>${esc(s.formatarPreco(oferta))}</b></p>
         ${caixaTxt}
-        <label class="lp-campo">Valor oferecido <input type="number" name="valor" min="0" value="${oferta}"></label>
+        <label class="lp-campo">Valor oferecido (em ${s.unidade}) <input type="number" name="valor" min="0" value="${oferta}"></label>
       </div>`;
     const r = await DialogV2.wait({
         window: { title: `Venda — ${loja.nome}` },
@@ -237,7 +237,7 @@ aoPedido('pechinchar', async ({ lojaId, actorId }) => {
     if (dh) variarHumor(l2, dh);
     const fechar = !teste.sucesso && r.fechar === 'on';
     if (fechar && !l2.barrados.includes(actor.id)) l2.barrados.push(actor.id);
-    registrar(l2, { tipo: 'pechincha', quem: actor.name, texto: teste.sucesso ? `conseguiu ${pct}%` : `falhou (${pct >= 0 ? '+' : ''}${pct}%)${fechar ? ', loja fechada para ele' : ''}`, valor: null });
+    registrar(l2, { tipo: 'pechincha', quem: actor.name, texto: teste.sucesso ? `conseguiu ${pct}%` : `falhou (${pct >= 0 ? '+' : ''}${pct}%)${fechar ? ', loja fechada para ele' : ''}`, valor: null, oculto: true });
     await salvarLoja(l2);
     if (dh) await propagarGrupo(l2, { humor: dh });
     await cartaoLojista(l2, { tipo: teste.sucesso ? 'pechinchaSucesso' : 'pechinchaFalha', rodape: teste.sucesso ? `${actor.name}: ${pct}% nos preços até amanhã.` : `${actor.name}: ${pct >= 0 ? '+' : ''}${pct}% nos preços${fechar ? ' — e a loja fechou para ele' : ''}.` });
@@ -365,7 +365,7 @@ aoPedido('compraGrupo', async ({ lojaId, actorId, itens, pagadores, divisao }) =
     const eleitores = game.users.filter((u) => u.active && !u.isGM).map((u) => u.id);
     const id = novoId();
     const resumo = { id, loja: loja.nome, quem: quem.name, itens: linhas.map((l) => `${l.qtd > 1 ? `${l.qtd}× ` : ''}${l.item.nome}`), total: s.formatarPreco(total), partes: atores.map((a, i) => `${a.name}: ${s.formatarPreco(partes[i])}`), modo: loja.compraGrupo?.aprovacao ?? 'maioria' };
-    const aprovado = await new Promise((resolve) => {
+    const aprovado = !eleitores.length ? true : await new Promise((resolve) => {
         const v = { eleitores, votos: {}, resolve, modo: resumo.modo };
         VOTACOES.set(id, v);
         avisar('votacao', resumo, eleitores);

@@ -87,7 +87,7 @@ export const MOLDURAS = [{ id: 'dupla', nome: 'Dourada dupla' }, { id: 'simples'
 export const ABAS = [{ id: 'hexagono', nome: 'Hexágono' }, { id: 'arredondada', nome: 'Arredondada' }, { id: 'reta', nome: 'Reta' }];
 
 export const TEMAS_EEM = {
-    pergaminho: { nome: 'Pergaminho', fonteTitulo: 'pergaminho', fonteTexto: 'sans', paleta: 'pergaminho', textura: 'lisa', moldura: 'dupla', abas: 'hexagono', traco: 'medio' },
+    pergaminho: { nome: 'Pergaminho', fonteTitulo: 'rustico', fonteTexto: 'sans', paleta: 'pergaminho', textura: 'lisa', moldura: 'dupla', abas: 'hexagono', traco: 'medio' },
     rustico: { nome: 'Rústico', fonteTitulo: 'rustico', fonteTexto: 'sans', paleta: 'rustico', textura: 'tabuas', moldura: 'dupla', abas: 'arredondada', traco: 'medio' },
     arcano: { nome: 'Arcano', fonteTitulo: 'arcano', fonteTexto: 'sans', paleta: 'arcano', textura: 'estrelas', moldura: 'dupla', abas: 'hexagono', traco: 'fino' },
     nobre: { nome: 'Nobre', fonteTitulo: 'nobre', fonteTexto: 'sans', paleta: 'nobre', textura: 'trelica', moldura: 'dupla', abas: 'reta', traco: 'medio' },

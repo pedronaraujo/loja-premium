@@ -167,7 +167,7 @@ export const eem = {
         const dado = vantagem > 0 ? '2d12kh' : vantagem < 0 ? '2d12kl' : '1d12';
         const roll = await new Roll(`${dado} + ${valor} + ${modificador}`).evaluate();
         const sucesso = roll.total >= dificuldade;
-        await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${titulo} (${pericia === 'charm' ? 'Charme' : pericia}) — alvo ${dificuldade}: ${sucesso ? 'sucesso' : 'falha'}` });
+        await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${titulo} (${({ charm: 'Charme', trickery: 'Trapaça', sneak: 'Furtividade', nimbleness: 'Agilidade' })[pericia] ?? pericia}) — alvo ${dificuldade}: ${sucesso ? 'sucesso' : 'falha'}` });
         return { total: roll.total, sucesso, critico: roll.dice[0]?.total === 12, detalhe: '' };
     }
 };
