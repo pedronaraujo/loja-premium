@@ -3,11 +3,11 @@ import { obterLoja } from './loja.mjs';
 
 /** Ficha que representa a loja na cena (uma por loja, criada sob demanda). */
 async function fichaDaLoja(loja) {
-    let a = game.actors.find((x) => x.getFlag(MOD, 'lojaId') === loja.id);
+    let a = game.actors.find((x) => x.flags?.[MOD]?.lojaId === loja.id);
     const img = loja.tokenImg || loja.lojista.retrato || 'icons/environment/settlement/market-stall.webp';
     const tipo = game.system.id === 'daggerheart' ? 'npc' : 'npc';
     if (!a) {
-        let pasta = game.folders.find((f) => f.type === 'Actor' && f.getFlag(MOD, 'pasta'));
+        let pasta = game.folders.find((f) => f.type === 'Actor' && f.flags?.[MOD]?.pasta);
         if (!pasta) pasta = await Folder.create({ name: 'Lojas', type: 'Actor', flags: { [MOD]: { pasta: true } } });
         a = await Actor.create({
             name: loja.nome, type: tipo, img, folder: pasta.id,
@@ -38,7 +38,7 @@ export function ligarCliqueNoToken() {
     const Token = foundry.canvas.placeables.Token;
     const original = Token.prototype._onClickLeft2;
     Token.prototype._onClickLeft2 = function (event) {
-        const lojaId = this.actor?.getFlag(MOD, 'lojaId');
+        const lojaId = this.actor?.flags?.[MOD]?.lojaId;
         if (lojaId && obterLoja(lojaId)) {
             const loja = obterLoja(lojaId);
             if (!game.user.isGM && !loja.aberta) return aviso(`${loja.nome} está fechada.`, 'warn');
