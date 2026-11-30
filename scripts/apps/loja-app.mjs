@@ -87,13 +87,16 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!loja || !s) return { vazio: true };
         const isGM = game.user.isGM;
         const ator = this.ator;
+        // O mestre que escolhe "Ver como" enxerga e age como aquele personagem
+        const comoJogador = !isGM || !!this.atorId;
+        const visaoMestre = isGM && !this.atorId;
         const vars = variaveisTema(loja, s.estilo);
-        const secoesVisiveis = loja.secoes.filter((sec) => secaoVisivel(loja, sec, ator, isGM));
-        const trancadas = loja.secoes.filter((sec) => !secaoVisivel(loja, sec, ator, isGM));
+        const secoesVisiveis = loja.secoes.filter((sec) => secaoVisivel(loja, sec, ator, visaoMestre));
+        const trancadas = loja.secoes.filter((sec) => !secaoVisivel(loja, sec, ator, visaoMestre));
         if (!secoesVisiveis.find((x) => x.id === this.secaoAtual)) this.secaoAtual = secoesVisiveis[0]?.id ?? null;
         const secao = secoesVisiveis.find((x) => x.id === this.secaoAtual);
-        const fechada = !isGM && lojaFechadaPara(loja, ator);
-        const recusa = !isGM && regraPovo(loja, ator)?.acao === 'recusar';
+        const fechada = comoJogador && lojaFechadaPara(loja, ator);
+        const recusa = comoJogador && regraPovo(loja, ator)?.acao === 'recusar';
 
         let itens = (secao?.itens ?? []).map((it) => {
             const { preco, partes } = precoFinal(loja, it, ator);
@@ -112,7 +115,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
                 raridadeTxt: RARIDADE[it.raridade] ?? '',
                 patamarTxt: it.patamar ? `Patamar ${it.patamar}` : '',
                 categoriaTxt: s.categorias.find((c) => c.id === it.categoria)?.nome ?? '',
-                combina: !isGM && s.combina(ator, it),
+                combina: comoJogador && s.combina(ator, it),
                 podeComparar: !!equipado,
                 podeComprar: !fechada && !recusa && !esgotado && preco != null,
                 podeEncomendar: !fechada && !recusa && esgotado && loja.encomendas?.ativa && preco != null,
@@ -127,7 +130,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (this.ordem === 'nome') itens.sort((a, b) => a.nome.localeCompare(b.nome));
         else if (this.ordem === 'menor') itens.sort((a, b) => (a.precoFinal ?? 1e9) - (b.precoFinal ?? 1e9));
         else if (this.ordem === 'maior') itens.sort((a, b) => (b.precoFinal ?? -1) - (a.precoFinal ?? -1));
-        if (!isGM) itens = itens.filter((i) => !i.oculto);
+        if (comoJogador) itens = itens.filter((i) => !i.oculto);
 
         // Carrinho (limpa o que saiu da prateleira)
         const todos = new Map(loja.secoes.flatMap((sec) => sec.itens.map((i) => [i.uid, { ...i, secaoId: sec.id }])));
@@ -146,7 +149,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const eventos = eventosAtivos(loja).map((e) => ({ nome: e.nome, pctTxt: e.pct ? `${e.pct > 0 ? '+' : ''}${e.pct}%` : '' }));
 
         return {
-            loja, s, isGM, estilo: s.estilo,
+            loja, s, isGM, estilo: s.estilo, controlesMestre: visaoMestre, acoesJogador: comoJogador,
             temaEstilo: estiloInline(vars), temaClasses: vars.classes ?? '',
             layout: loja.layout ?? 'vitrine',
             ehVitrine: (loja.layout ?? 'vitrine') === 'vitrine', ehBalcao: loja.layout === 'balcao', ehLetreiro: loja.layout === 'letreiro', ehCompacto: loja.layout === 'compacto',

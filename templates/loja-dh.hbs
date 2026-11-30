@@ -122,7 +122,7 @@
           <div class="lp-cartao-base">
             <span class="lp-preco" title="{{partesTxt}}">{{#if mudou}}<s>{{precoBaseTxt}}</s> {{/if}}{{precoTxt}}</span>
             <span class="lp-espaco"></span>
-            {{#if ../isGM}}
+            {{#if ../controlesMestre}}
               <input class="lp-mini" type="number" data-editar="preco" data-secao="{{secaoId}}" data-uid="{{uid}}" value="{{preco}}" aria-label="Preço base" title="Preço base">
               <input class="lp-mini" type="number" data-editar="estoque" data-secao="{{secaoId}}" data-uid="{{uid}}" value="{{estoque}}" aria-label="Estoque" title="Estoque (vazio = sem limite)">
               <button type="button" class="lp-btn-icone {{#if travado}}lp-ativo{{/if}}" data-action="travar" data-secao="{{secaoId}}" data-uid="{{uid}}" aria-label="Cadeado" title="Cadeado: fica no próximo sorteio"><i class="fa-solid {{#if travado}}fa-lock{{else}}fa-lock-open{{/if}}"></i></button>
@@ -152,7 +152,7 @@
         <small class="lp-dica {{#if semDinheiro}}lp-ruim{{/if}}">{{#if semDinheiro}}Dinheiro insuficiente.{{else}}Depois da compra: {{depoisTxt}} ({{depoisDen}}){{/if}}</small>
       {{/if}}
       <span class="lp-espaco"></span>
-      {{#unless isGM}}
+      {{#if acoesJogador}}
         {{#if podePechinchar}}<button type="button" class="lp-btn-secundario" data-action="pechinchar"><i class="fa-solid fa-comments-dollar"></i> Pechinchar</button>{{/if}}
         {{#if podeVender}}<button type="button" class="lp-btn-secundario" data-action="vender"><i class="fa-solid fa-hand-holding-dollar"></i> Vender itens</button>{{/if}}
         {{#if podeRoubar}}<button type="button" class="lp-btn-secundario {{#if modoRoubo}}lp-ativo{{/if}}" data-action="modoRoubo"><i class="fa-solid fa-mask"></i> {{#if modoRoubo}}Desistir do furto{{else}}Tentar furtar{{/if}}</button>{{/if}}
@@ -160,7 +160,7 @@
           {{#if podeGrupo}}<button type="button" class="lp-btn-secundario" data-action="comprarGrupo"><i class="fa-solid fa-users"></i> Comprar em grupo</button>{{/if}}
           <button type="button" class="lp-btn-principal" data-action="comprar" {{#if semDinheiro}}disabled{{/if}}>Comprar</button>
         {{/if}}
-      {{/unless}}
+      {{/if}}
     </aside>
   </section>
   {{/if}}

@@ -21,7 +21,7 @@
         <div class="lp-carrinho-linha"><span>{{#if (gt qtd 1)}}{{qtd}}× {{/if}}{{nome}}</span><b>{{valorTxt}}</b><button type="button" class="lp-btn-icone" data-action="tirarCarrinho" data-uid="{{uid}}" aria-label="Tirar"><i class="fa-solid fa-minus"></i></button></div>
       {{else}}<small>Use o + de um item para pôr na cesta.</small>{{/each}}
       <span class="lp-espaco"></span>
-      {{#unless isGM}}
+      {{#if acoesJogador}}
         {{#if temCarrinho}}
           <small class="{{#if semDinheiro}}lp-ruim{{/if}}">{{#if semDinheiro}}Moedas insuficientes.{{else}}Sobra: {{depoisDen}}{{/if}}</small>
           <button type="button" class="lp-btn lp-ouro" data-action="comprar" {{#if semDinheiro}}disabled{{/if}}>Comprar · {{totalTxt}}</button>
@@ -34,7 +34,7 @@
           {{#if podePechinchar}}<button type="button" class="lp-btn" data-action="pechinchar">Pechinchar</button>{{/if}}
           {{#if podeRoubar}}<button type="button" class="lp-btn {{#if modoRoubo}}lp-marrom{{/if}}" data-action="modoRoubo">{{#if modoRoubo}}Desistir{{else}}Furtar{{/if}}</button>{{/if}}
         </div>
-      {{/unless}}
+      {{/if}}
       {{#if isGM}}
         <div class="lp-mestre">
           <select name="lp-ator" aria-label="Ver como"><option value="">Ver como…</option>{{#each atores}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
@@ -83,7 +83,7 @@
     </div>
 
     <div class="lp-tabela {{#if modoRoubo}}lp-roubando{{/if}}">
-      <div class="lp-thead"><span class="lp-col-nome">Nome</span><span class="lp-col-traco">Tipo de traço</span><span class="lp-col-esp">Espaços</span><span class="lp-col-custo">Custo</span><span class="lp-col-acao"></span></div>
+      <div class="lp-thead"><span></span><span class="lp-col-nome">Nome</span><span class="lp-col-traco">Tipo de traço</span><span class="lp-col-esp">Espaços</span><span class="lp-col-custo">Custo</span><span class="lp-col-acao"></span></div>
       {{#unless itens.length}}<p class="lp-vazio">{{#if isGM}}Seção vazia. Use “Sortear” ou arraste itens para cá.{{else}}Nada nesta prateleira.{{/if}}</p>{{/unless}}
       {{#each itens}}
         <div class="lp-linha-item {{#if magico}}lp-magico{{/if}} {{#if esgotado}}lp-esgotado{{/if}}">
@@ -93,7 +93,7 @@
           <span class="lp-col-esp">{{espacos}}</span>
           <span class="lp-col-custo" title="{{partesTxt}}">{{#if mudou}}<s>{{precoBaseTxt}}</s> {{/if}}{{precoTxt}}</span>
           <span class="lp-col-acao">
-            {{#if ../isGM}}
+            {{#if ../controlesMestre}}
               <input class="lp-mini" type="number" data-editar="preco" data-secao="{{secaoId}}" data-uid="{{uid}}" value="{{preco}}" title="Preço base em Cobre" aria-label="Preço base">
               <input class="lp-mini" type="number" data-editar="estoque" data-secao="{{secaoId}}" data-uid="{{uid}}" value="{{estoque}}" title="Estoque (vazio = sem limite)" aria-label="Estoque">
               <button type="button" class="lp-btn-icone {{#if travado}}lp-ativo{{/if}}" data-action="travar" data-secao="{{secaoId}}" data-uid="{{uid}}" aria-label="Cadeado"><i class="fa-solid {{#if travado}}fa-lock{{else}}fa-lock-open{{/if}}"></i></button>
