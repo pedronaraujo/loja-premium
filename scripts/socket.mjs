@@ -49,9 +49,9 @@ async function executar(acao, dados, usuario) {
     return fn(dados, usuario);
 }
 
-/** Pede ao mestre ativo. No próprio mestre, executa direto. */
+/** Pede ao mestre ativo. Se quem pede já é mestre, executa direto. */
 export function pedir(acao, dados = {}) {
-    if (game.user === game.users.activeGM) return executar(acao, dados, game.user);
+    if (game.user.isGM) return executar(acao, dados, game.user);
     if (!game.users.activeGM) return Promise.reject(new Error('Nenhum mestre conectado: a loja precisa do mestre online.'));
     const id = novoId();
     return new Promise((resolve, reject) => {

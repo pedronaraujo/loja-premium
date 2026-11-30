@@ -153,7 +153,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             temaEstilo: estiloInline(vars), temaClasses: vars.classes ?? '',
             layout: loja.layout ?? 'vitrine',
             ehVitrine: (loja.layout ?? 'vitrine') === 'vitrine', ehBalcao: loja.layout === 'balcao', ehLetreiro: loja.layout === 'letreiro', ehCompacto: loja.layout === 'compacto',
-            ator, atores: isGM ? personagensJogadores().map((a) => ({ id: a.id, nome: a.name, sel: a.id === ator?.id })) : [],
+            ator, atores: isGM ? game.actors.filter((a) => s.tiposAtor.includes(a.type)).map((a) => ({ id: a.id, nome: a.name, sel: a.id === ator?.id })) : [],
             secoes: secoesVisiveis.map((x) => ({ id: x.id, nome: x.nome, n: x.itens.filter((i) => isGM || !i.oculto).length, ativa: x.id === this.secaoAtual, secreta: x.secreta })),
             trancadas: trancadas.map((x) => ({ id: x.id, nome: x.nome })),
             secao, itens, vazio: false,
