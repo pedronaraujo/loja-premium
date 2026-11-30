@@ -1,0 +1,29 @@
+<div class="lp-livro-raiz">
+  <section class="lp-livro-topo">
+    <div class="lp-livro-gerar">
+      <label class="lp-campo lp-curto">Quantos <input type="number" name="quantos" min="1" max="200" value="{{quantos}}"></label>
+      <button type="button" data-action="gerar"><i class="fa-solid fa-wand-magic-sparkles"></i> Gerar mais {{quantos}} registros</button>
+      <button type="button" data-action="nova"><i class="fa-solid fa-plus"></i> Nova anotação</button>
+      <button type="button" data-action="limparFalsas"><i class="fa-solid fa-broom"></i> Apagar os inventados</button>
+      <span class="lp-espaco"></span>
+      <button type="button" data-action="verLivreto"><i class="fa-solid fa-book-open"></i> Ver livreto</button>
+      <button type="button" data-action="mostrar"><i class="fa-solid fa-eye"></i> Mostrar aos jogadores</button>
+    </div>
+    <label class="lp-campo">Nomes da campanha (um por linha; o gerador usa estes e completa com nomes aleatórios)
+      <textarea name="nomes" rows="3" placeholder="Bartolomeu Ferreira&#10;Irmã Clarabela">{{nomes}}</textarea></label>
+    <p class="lp-dica">Esconda a pista entre os registros. O que estiver com o olho riscado não aparece no livreto dos jogadores.</p>
+  </section>
+  <div class="lp-livro-lista">
+    {{#each entradas}}
+      <div class="lp-livro-linha {{#if oculto}}lp-oculto{{/if}} {{#if gerada}}lp-gerada{{/if}}">
+        <span class="lp-livro-dia">Dia {{dia}}</span>
+        <select data-entrada="{{id}}" data-c="tipo">{{#each ../tipos}}<option value="{{id}}" {{#if (eq id ../tipo)}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+        <input type="text" data-entrada="{{id}}" data-c="quem" value="{{quem}}" aria-label="Quem">
+        <input type="text" data-entrada="{{id}}" data-c="texto" value="{{texto}}" aria-label="O quê" class="lp-livro-texto">
+        <input type="number" data-entrada="{{id}}" data-c="valor" value="{{valor}}" aria-label="Valor" class="lp-livro-valor">
+        <button type="button" data-action="ocultar" data-id="{{id}}" aria-label="Mostrar ou esconder dos jogadores"><i class="fa-solid {{#if oculto}}fa-eye-slash{{else}}fa-eye{{/if}}"></i></button>
+        <button type="button" data-action="remover" data-id="{{id}}" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    {{else}}<p class="lp-vazio">Nenhum registro ainda.</p>{{/each}}
+  </div>
+</div>

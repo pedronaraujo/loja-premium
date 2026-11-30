@@ -1,0 +1,16 @@
+<div class="lp-livreto {{#if eem}}lp-livreto-eem{{/if}}">
+  <div class="lp-livreto-paginas">
+    <div class="lp-pagina">
+      <h2>{{loja.nome}}</h2>
+      {{#each esq}}<p class="lp-registro" style="transform: rotate({{inclinacao}}deg); padding-left: {{recuo}}px"><span class="lp-reg-dia">d.{{dia}}</span> {{quem}} {{verbo}} {{texto}}{{#if valor}} — {{valor}}{{/if}}</p>{{/each}}
+    </div>
+    <div class="lp-pagina">
+      {{#each dir}}<p class="lp-registro" style="transform: rotate({{inclinacao}}deg); padding-left: {{recuo}}px"><span class="lp-reg-dia">d.{{dia}}</span> {{quem}} {{verbo}} {{texto}}{{#if valor}} — {{valor}}{{/if}}</p>{{/each}}
+    </div>
+  </div>
+  <nav class="lp-livreto-nav">
+    <button type="button" data-action="antes" {{#unless temAntes}}disabled{{/unless}}><i class="fa-solid fa-chevron-left"></i> Folhear para trás</button>
+    <span>Páginas {{paginaTxt}}</span>
+    <button type="button" data-action="depois" {{#unless temDepois}}disabled{{/unless}}>Folhear para frente <i class="fa-solid fa-chevron-right"></i></button>
+  </nav>
+</div>

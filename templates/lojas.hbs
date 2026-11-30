@@ -1,0 +1,23 @@
+<div class="lp-lojas-raiz">
+  {{#unless suportado}}<p class="lp-aviso">Este sistema ainda não tem suporte na Loja Premium (por enquanto: Daggerheart e Land of Eem).</p>{{/unless}}
+  {{#if isGM}}<button type="button" data-action="nova"><i class="fa-solid fa-plus"></i> Nova loja</button>{{/if}}
+  <div class="lp-lojas-lista">
+    {{#each lojas}}
+      <div class="lp-lojas-item">
+        {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-store fa-2x"></i>{{/if}}
+        <div class="lp-lojas-info"><b>{{nome}}</b><small>{{lojista}} · {{itens}} itens</small></div>
+        {{#if ../isGM}}
+          <button type="button" class="lp-lojas-estado {{#if aberta}}lp-aberta{{/if}}" data-action="alternar" data-id="{{id}}">{{#if aberta}}Aberta{{else}}Fechada{{/if}}</button>
+          <button type="button" data-action="abrir" data-id="{{id}}" aria-label="Abrir"><i class="fa-solid fa-store"></i></button>
+          <button type="button" data-action="gerenciar" data-id="{{id}}" aria-label="Gerenciar"><i class="fa-solid fa-gear"></i></button>
+          <button type="button" data-action="duplicar" data-id="{{id}}" aria-label="Duplicar"><i class="fa-solid fa-copy"></i></button>
+          <button type="button" data-action="apagar" data-id="{{id}}" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button>
+        {{else}}
+          <button type="button" data-action="abrir" data-id="{{id}}">Entrar</button>
+        {{/if}}
+      </div>
+    {{else}}
+      <p class="lp-vazio">{{#if isGM}}Nenhuma loja ainda.{{else}}Nenhuma loja aberta agora.{{/if}}</p>
+    {{/each}}
+  </div>
+</div>

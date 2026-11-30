@@ -1,0 +1,153 @@
+import { MOD, path, aviso, novoId, debounce } from './util.mjs';
+import { sistema } from './sistemas/index.mjs';
+import { iniciarSocket, aoAviso } from './socket.mjs';
+import { todasLojas, obterLoja, alterarLoja, salvarLoja, novaLoja, propagarGrupo, grupos } from './loja.mjs';
+import { ligarCliqueNoToken, colocarNaCena } from './cena.mjs';
+import { LojaApp } from './apps/loja-app.mjs';
+import { GerenciarApp } from './apps/gerenciar-app.mjs';
+import { LojasApp } from './apps/lojas-app.mjs';
+import { LivroApp, LivretoApp } from './apps/livro-app.mjs';
+import { sortearSecao } from './catalogo.mjs';
+import './acoes.mjs';
+
+const instancia = (id) => foundry.applications.instances.get(id);
+
+function abrirLoja(lojaId) {
+    if (!obterLoja(lojaId)) return aviso('Loja não encontrada.', 'warn');
+    const app = instancia(`loja-premium-${lojaId}`) ?? new LojaApp(lojaId);
+    app.render({ force: true });
+    return app;
+}
+
+function gerenciar(lojaId) {
+    if (!game.user.isGM) return;
+    const app = instancia(`loja-premium-gerenciar-${lojaId}`) ?? new GerenciarApp(lojaId);
+    app.render({ force: true });
+    return app;
+}
+
+function livro(lojaId) {
+    if (!game.user.isGM) return;
+    const app = instancia(`loja-premium-livro-${lojaId}`) ?? new LivroApp(lojaId);
+    app.render({ force: true });
+}
+
+function lojas() {
+    const app = instancia('loja-premium-lojas') ?? new LojasApp();
+    app.render({ force: true });
+}
+
+/** Re-renderiza as janelas abertas do módulo quando as lojas mudam. */
+const atualizarJanelas = debounce(() => {
+    for (const app of foundry.applications.instances.values()) {
+        if (app.element && app.options.classes?.includes('loja-premium')) app.render();
+    }
+}, 80);
+
+/* ------------------------------------------------------------------ */
+/*  API de eventos (para o futuro módulo de eventos)                   */
+/* ------------------------------------------------------------------ */
+
+function lojasDoAlvo(alvo) {
+    const todas = Object.values(todasLojas());
+    if (alvo === 'todas') return todas;
+    if (alvo?.grupo) return todas.filter((l) => l.grupos?.includes(alvo.grupo));
+    return todas.filter((l) => l.id === alvo);
+}
+
+const eventos = {
+    /** Eventos de uma loja. */
+    listar: (lojaId) => obterLoja(lojaId)?.eventos ?? [],
+    /** Adiciona um evento a uma loja, a um grupo ({grupo: id}) ou a 'todas'. Devolve o id. */
+    async adicionar(alvo, { nome, pct = 0, categorias = [], ativo = true, concluido = false, espalhar = false, chave = null }) {
+        const id = novoId();
+        for (const l of lojasDoAlvo(alvo)) await alterarLoja(l.id, (x) => { x.eventos.push({ id, nome, pct, categorias, ativo, concluido, espalhar, chave }); });
+        return id;
+    },
+    async ativar(alvo, idOuChave, ativo = true) {
+        for (const l of lojasDoAlvo(alvo)) await alterarLoja(l.id, (x) => { for (const e of x.eventos) if (e.id === idOuChave || e.chave === idOuChave) e.ativo = ativo; });
+    },
+    /** Marca como concluído pelos jogadores: se espalha pelo grupo e pode abrir seções secretas. */
+    async concluir(lojaId, idOuChave) {
+        let ev;
+        await alterarLoja(lojaId, (x) => { ev = x.eventos.find((e) => e.id === idOuChave || e.chave === idOuChave); if (ev) ev.concluido = true; });
+        if (ev) await propagarGrupo(obterLoja(lojaId), { evento: ev });
+    },
+    async remover(alvo, idOuChave) {
+        for (const l of lojasDoAlvo(alvo)) await alterarLoja(l.id, (x) => { x.eventos = x.eventos.filter((e) => e.id !== idOuChave && e.chave !== idOuChave); });
+    }
+};
+
+/* ------------------------------------------------------------------ */
+/*  Inicialização                                                      */
+/* ------------------------------------------------------------------ */
+
+function registrarConfiguracoes() {
+    const reg = (chave, dados) => { if (!game.settings.settings.has(`${MOD}.${chave}`)) game.settings.register(MOD, chave, dados); };
+    reg('lojas', { scope: 'world', config: false, type: Object, default: {}, onChange: () => atualizarJanelas() });
+    reg('grupos', { scope: 'world', config: false, type: Array, default: [], onChange: () => atualizarJanelas() });
+    reg('temasProprios', { scope: 'world', config: false, type: Object, default: {}, onChange: () => atualizarJanelas() });
+    reg('faixasDaggerheart', { scope: 'world', config: false, type: Object, default: {} });
+}
+
+function montarApi() {
+    game.modules.get(MOD).api = {
+        abrirLoja, gerenciar, livro, lojas, colocarNaCena, eventos,
+        listarLojas: () => Object.values(todasLojas()),
+        obterLoja, alterarLoja, novaLoja, salvarLoja, sortearSecao, grupos,
+        livreto: (lojaId) => new LivretoApp(lojaId).render({ force: true })
+    };
+}
+
+/** Botão "Lojas" no topo da aba de Atores. */
+function botaoLojas(app, html) {
+    const el = html instanceof HTMLElement ? html : html[0];
+    if (!el || el.querySelector('.lp-botao-lojas') || !sistema()) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lp-botao-lojas';
+    b.innerHTML = '<i class="fa-solid fa-store"></i> Lojas';
+    b.addEventListener('click', () => lojas());
+    const alvo = el.querySelector('.header-actions') ?? el.querySelector('header') ?? el;
+    alvo.append(b);
+}
+
+function aoIniciar() {
+    registrarConfiguracoes();
+}
+
+async function aoFicarPronto() {
+    montarApi();
+    if (!sistema()) return;
+    iniciarSocket();
+    ligarCliqueNoToken();
+    await sistema().preparar();
+    aoAviso('livreto', ({ lojaId }) => new LivretoApp(lojaId).render({ force: true }));
+    globalThis.LojaPremium = game.modules.get(MOD).api;
+}
+
+Hooks.once('init', aoIniciar);
+Hooks.once('ready', aoFicarPronto);
+Hooks.on('renderActorDirectory', botaoLojas);
+
+/**
+ * Teste sem instalar: carrega esta versão por cima da página atual.
+ * import(`${base}scripts/main.mjs`).then(m => m.devBoot(base))
+ */
+export async function devBoot(base) {
+    globalThis.LOJA_PREMIUM_BASE = base;
+    if (!document.querySelector('link[data-loja-premium]')) {
+        const l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = `${base}styles/loja.css`;
+        l.dataset.lojaPremium = '1';
+        document.head.append(l);
+    }
+    registrarConfiguracoes();
+    if (!game.modules.get(MOD)) {
+        game.modules.set(MOD, { id: MOD, active: true, api: null });
+    }
+    await aoFicarPronto();
+    ui.actors?.render();
+    return 'Loja Premium carregada (teste)';
+}
