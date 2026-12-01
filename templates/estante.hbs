@@ -1,0 +1,115 @@
+<div class="lp-raiz lp-estilo-{{estilo}} lp-estante {{temaClasses}}" style="{{temaEstilo}}">
+  {{#if vazio}}<p class="lp-vazio">Loja não encontrada.</p>{{else}}
+  <header class="lp-e-barra">
+    {{#if loja.lojista.retrato}}<img class="lp-e-retrato" src="{{loja.lojista.retrato}}" alt="">{{/if}}
+    <div class="lp-e-titulos"><b data-tooltip="{{loja.nome}}">{{loja.nome}}</b><small>{{loja.lojista.nome}} · {{humorTxt}} ({{humorPctTxt}})</small></div>
+    <div class="lp-e-saldo" data-tooltip="{{saldoDen}}"><i class="fa-solid fa-coins"></i> {{#if ator}}<span>{{ator.name}}:</span> {{/if}}<b>{{saldoTxt}}</b></div>
+    <span class="lp-espaco"></span>
+    {{#if acoesJogador}}
+      <button type="button" data-action="conversar" data-tooltip="Conversar com {{loja.lojista.nome}}" aria-label="Conversar"><i class="fa-solid fa-comment-dots"></i></button>
+      {{#if podePechinchar}}<button type="button" data-action="pechinchar" data-tooltip="Pechinchar" aria-label="Pechinchar"><i class="fa-solid fa-comments-dollar"></i></button>{{/if}}
+      {{#if podeVender}}<button type="button" data-action="vender" data-tooltip="Vender um item" aria-label="Vender"><i class="fa-solid fa-hand-holding-dollar"></i></button>{{/if}}
+      {{#if podeRoubar}}<button type="button" class="{{#if modoRoubo}}lp-ativo{{/if}}" data-action="modoRoubo" data-tooltip="{{#if modoRoubo}}Desistir do furto{{else}}Furtar{{/if}}" aria-label="Furtar"><i class="fa-solid fa-mask"></i></button>{{/if}}
+    {{/if}}
+    {{#if isGM}}
+      <select name="lp-ator" aria-label="Comprar como" data-tooltip="Comprar como">
+        <option value="">Visão do mestre</option>
+        {{#each atores}}<option value="{{id}}" {{#if sel}}{{#if ../mestreComoJogador}}selected{{/if}}{{/if}}>{{nome}}</option>{{/each}}
+      </select>
+      {{#if podeAjustar}}<button type="button" class="{{#if ajustando}}lp-ativo{{/if}}" data-action="ajustar" data-tooltip="Ajustar as prateleiras" aria-label="Ajustar as prateleiras"><i class="fa-solid fa-vector-square"></i></button>{{/if}}
+      <button type="button" data-action="mostrarEstante" data-tooltip="Mostrar aos jogadores" aria-label="Mostrar aos jogadores"><i class="fa-solid fa-eye"></i></button>
+      <button type="button" data-action="abrirLojaCompleta" data-tooltip="Abrir a loja completa" aria-label="Abrir a loja completa"><i class="fa-solid fa-store"></i></button>
+      <button type="button" data-action="gerenciar" data-tooltip="Gerenciar" aria-label="Gerenciar"><i class="fa-solid fa-gear"></i></button>
+    {{/if}}
+  </header>
+
+  {{#if fechadaTxt}}<div class="lp-aviso">{{fechadaTxt}}</div>{{/if}}
+  {{#if recusaTxt}}<div class="lp-aviso">“{{recusaTxt}}”</div>{{/if}}
+  {{#if modoRoubo}}<div class="lp-aviso">Escolha o item que vai tentar furtar.</div>{{/if}}
+
+  <div class="lp-e-area">
+    <div class="lp-e-palco {{#unless imagemEstante}}lp-e-padrao{{/unless}} {{#if ajustando}}lp-e-ajustando{{/if}}">
+      {{#if imagemEstante}}<img class="lp-e-fundo" src="{{imagemEstante}}" alt="">{{/if}}
+      {{#each prateleiras}}
+        <div class="lp-e-prat {{#if coberta}}lp-e-coberta{{/if}}" data-id="{{id}}" style="{{estilo}}">
+          {{#if ../ajustando}}
+            <div class="lp-e-rotulo">
+              <select aria-label="Seção desta prateleira">{{#each opcoes}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+              <button type="button" data-action="removerPrateleira" data-id="{{id}}" aria-label="Remover prateleira"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <span class="lp-e-alca" aria-hidden="true"></span>
+          {{/if}}
+          {{#if coberta}}
+            <div class="lp-e-cortina"><i class="fa-solid fa-lock"></i> Algo escondido atrás da cortina…</div>
+          {{else}}
+            <div class="lp-e-itens">
+              {{#each itens}}
+                <button type="button" class="lp-e-item lp-rar-{{raridade}} {{#if esgotado}}lp-esgotado{{/if}} {{#if sel}}lp-sel{{/if}}" data-action="estanteItem" data-secao="{{secaoId}}" data-uid="{{uid}}" data-tooltip="{{dica}}" aria-label="{{nome}}">
+                  <img src="{{img}}" alt="">
+                  <span class="lp-e-etiqueta">{{precoTxt}}</span>
+                  {{#if combina}}<i class="lp-e-combina fa-solid fa-star" aria-hidden="true"></i>{{/if}}
+                </button>
+              {{else}}
+                {{#if ../../ajustando}}{{else}}<span class="lp-e-vazia">vazia</span>{{/if}}
+              {{/each}}
+            </div>
+          {{/if}}
+        </div>
+      {{/each}}
+    </div>
+
+    {{#if cartao}}
+      <aside class="lp-e-cartao lp-rar-{{cartao.raridade}}">
+        <button type="button" class="lp-e-x" data-action="fecharCartao" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+        <div class="lp-e-c-topo">
+          <button type="button" class="lp-e-c-img" data-action="verItem" data-uuid="{{cartao.uuid}}" data-tooltip="Abrir a ficha do item" aria-label="Abrir a ficha do item"><img src="{{cartao.img}}" alt=""></button>
+          <div>
+            <h3>{{cartao.nome}}</h3>
+            <div class="lp-e-chips">
+              {{#if cartao.raridadeTxt}}<span>{{cartao.raridadeTxt}}</span>{{/if}}
+              {{#if cartao.patamarTxt}}<span>{{cartao.patamarTxt}}</span>{{/if}}
+              {{#if cartao.categoriaTxt}}<span>{{cartao.categoriaTxt}}</span>{{/if}}
+              {{#if cartao.combina}}<span class="lp-e-chip-combina"><i class="fa-solid fa-star"></i> Combina com você</span>{{/if}}
+            </div>
+          </div>
+        </div>
+        {{#if cartao.resumo}}<p class="lp-e-resumo">{{cartao.resumo}}</p>{{/if}}
+        {{#if cartao.descricao}}<p class="lp-e-desc">{{cartao.descricao}}</p>{{/if}}
+        <div class="lp-e-preco" data-tooltip="{{#if cartao.partesTxt}}{{cartao.partesTxt}}{{else}}{{cartao.precoTxt}}{{/if}}">
+          {{#if cartao.mudou}}<s>{{cartao.precoBaseTxt}}</s>{{/if}}<b>{{cartao.precoTxt}}</b><small>estoque {{cartao.estoqueTxt}}</small>
+        </div>
+        {{#if acoesJogador}}
+          {{#if cartao.podeRoubar}}
+            <button type="button" class="lp-e-principal lp-roubar" data-action="roubar" data-secao="{{cartao.secaoId}}" data-uid="{{cartao.uid}}"><i class="fa-solid fa-mask"></i> Tentar furtar</button>
+          {{else if cartao.podeComprar}}
+            <div class="lp-e-qtd">
+              <button type="button" data-action="quantidade" data-passo="-1" {{#unless cartao.podeMenos}}disabled{{/unless}} aria-label="Menos"><i class="fa-solid fa-minus"></i></button>
+              <span>{{cartao.qtd}}</span>
+              <button type="button" data-action="quantidade" data-passo="1" {{#unless cartao.podeMais}}disabled{{/unless}} aria-label="Mais"><i class="fa-solid fa-plus"></i></button>
+              <b>{{cartao.totalTxt}}</b>
+            </div>
+            <button type="button" class="lp-e-principal" data-action="comprarJa" {{#if cartao.semDinheiro}}disabled{{/if}}>{{#if cartao.semAtor}}Sem personagem{{else if cartao.semDinheiro}}Dinheiro insuficiente{{else}}<i class="fa-solid fa-coins"></i> Comprar{{/if}}</button>
+          {{else if cartao.podeEncomendar}}
+            <button type="button" class="lp-e-principal" data-action="encomendar" data-secao="{{cartao.secaoId}}" data-uid="{{cartao.uid}}"><i class="fa-solid fa-truck"></i> Encomendar</button>
+          {{else if cartao.esgotado}}
+            <p class="lp-dica">Esgotado.</p>
+          {{/if}}
+          {{#if cartao.podeComparar}}<button type="button" data-action="comparar" data-secao="{{cartao.secaoId}}" data-uid="{{cartao.uid}}"><i class="fa-solid fa-scale-balanced"></i> Comparar com o equipado</button>{{/if}}
+        {{else}}
+          <p class="lp-dica">Para comprar por um personagem, escolha-o em “Comprar como”, no topo.</p>
+        {{/if}}
+      </aside>
+    {{/if}}
+  </div>
+
+  {{#if ajustando}}
+    <footer class="lp-e-rodape">
+      <small>Arraste uma prateleira para mover e puxe o canto de baixo para mudar o tamanho. Cada prateleira mostra uma seção.</small>
+      <span class="lp-espaco"></span>
+      <button type="button" data-action="novaPrateleira"><i class="fa-solid fa-plus"></i> Prateleira</button>
+      <button type="button" data-action="refazerPrateleiras"><i class="fa-solid fa-rotate"></i> Uma por seção</button>
+      <button type="button" data-action="ajustar"><i class="fa-solid fa-check"></i> Pronto</button>
+    </footer>
+  {{/if}}
+  {{/if}}
+</div>

@@ -5,6 +5,7 @@ import { todasLojas, obterLoja, alterarLoja, salvarLoja, novaLoja, propagarGrupo
 import { ligarCliqueNoToken, colocarNaCena } from './cena.mjs';
 import { ligarLojaEmCena, redesenharIcones } from './cena-loja.mjs';
 import { LojaApp } from './apps/loja-app.mjs';
+import { EstanteApp } from './apps/estante-app.mjs';
 import { GerenciarApp } from './apps/gerenciar-app.mjs';
 import { LojasApp } from './apps/lojas-app.mjs';
 import { LivroApp, LivretoApp } from './apps/livro-app.mjs';
@@ -16,6 +17,14 @@ const instancia = (id) => foundry.applications.instances.get(id);
 function abrirLoja(lojaId) {
     if (!obterLoja(lojaId)) return aviso('Loja não encontrada.', 'warn');
     const app = instancia(`loja-premium-${lojaId}`) ?? new LojaApp(lojaId);
+    app.render({ force: true });
+    return app;
+}
+
+/** Estante: janela com a imagem da estante e os itens nas prateleiras. */
+function abrirEstante(lojaId) {
+    if (!obterLoja(lojaId)) return aviso('Loja não encontrada.', 'warn');
+    const app = instancia(`loja-premium-estante-${lojaId}`) ?? new EstanteApp(lojaId);
     app.render({ force: true });
     return app;
 }
@@ -105,7 +114,7 @@ function registrarConfiguracoes() {
 
 function montarApi() {
     game.modules.get(MOD).api = {
-        abrirLoja, gerenciar, livro, lojas, colocarNaCena, eventos,
+        abrirLoja, abrirEstante, gerenciar, livro, lojas, colocarNaCena, eventos,
         listarLojas: () => Object.values(todasLojas()),
         obterLoja, alterarLoja, novaLoja, salvarLoja, sortearSecao, grupos,
         livreto: (lojaId) => new LivretoApp(lojaId).render({ force: true })
@@ -175,7 +184,7 @@ export async function devBoot(base) {
     }
     registrarConfiguracoes();
     // Os templates desta versão entram no cache do Handlebars com o caminho normal do módulo
-    for (const t of ['loja-dh', 'loja-eem', 'gerenciar', 'lojas', 'livro', 'livreto', 'painel']) {
+    for (const t of ['loja-dh', 'loja-eem', 'gerenciar', 'lojas', 'livro', 'livreto', 'painel', 'estante']) {
         const texto = await fetch(`${base}templates/${t}.hbs`).then((r) => r.text());
         Handlebars.registerPartial(`modules/${MOD}/templates/${t}.hbs`, Handlebars.compile(texto));
     }

@@ -69,7 +69,8 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             livro: LojaApp.prototype._onLivro,
             liberarSecao: LojaApp.prototype._onLiberarSecao,
             entregar: LojaApp.prototype._onEntregar,
-            verComoJogador: LojaApp.prototype._onVerComoJogador
+            verComoJogador: LojaApp.prototype._onVerComoJogador,
+            estante: LojaApp.prototype._onEstante
         }
     };
 
@@ -124,31 +125,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const fechada = comoJogador && lojaFechadaPara(loja, ator);
         const recusa = comoJogador && regraPovo(loja, ator)?.acao === 'recusar';
 
-        let itens = (secao?.itens ?? []).map((it) => {
-            const { preco, partes } = precoFinal(loja, it, ator);
-            const esgotado = it.estoque != null && it.estoque <= 0;
-            const equipado = s.equipado(ator, it.categoria);
-            return {
-                ...it,
-                secaoId: secao.id,
-                precoFinal: preco,
-                precoTxt: s.formatarPreco(preco),
-                precoBaseTxt: s.formatarPreco(it.preco),
-                partesTxt: partes.length ? [`Preço base: ${s.formatarPreco(it.preco)}`, ...partes.map((p) => `${p.nome}: ${p.pct > 0 ? '+' : ''}${p.pct}%`)].join('<br>') : '',
-                mudou: preco != null && it.preco != null && preco !== it.preco,
-                estoqueTxt: it.estoque == null ? '∞' : `×${it.estoque}`,
-                esgotado,
-                raridadeTxt: RARIDADE[it.raridade] ?? '',
-                patamarTxt: it.patamar ? `Patamar ${it.patamar}` : '',
-                categoriaTxt: s.categorias.find((c) => c.id === it.categoria)?.nome ?? '',
-                combina: comoJogador && s.combina(ator, it),
-                podeComparar: !!equipado,
-                podeComprar: !fechada && !recusa && !esgotado && preco != null,
-                podeEncomendar: !fechada && !recusa && esgotado && loja.encomendas?.ativa && preco != null,
-                podeRoubar: this.modoRoubo && !fechada && !esgotado,
-                noCarrinho: this.carrinho.some((c) => c.uid === it.uid)
-            };
-        });
+        let itens = (secao?.itens ?? []).map((it) => this._montarItem(it, secao, { loja, s, ator, comoJogador, fechada, recusa }));
         if (this.busca) {
             const b = this.busca.toLowerCase();
             itens = itens.filter((i) => i.nome.toLowerCase().includes(b) || i.resumo?.toLowerCase().includes(b));
@@ -204,6 +181,33 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             encomendas: (loja.encomendas?.lista ?? []).length,
             caixaTxt: loja.caixa?.limitado ? s.formatarPreco(loja.caixa.valor) : 'ilimitado',
             tags: loja.tags ?? []
+        };
+    }
+
+    /** Dados de um item para os modelos (preço final, estoque, o que dá para fazer). */
+    _montarItem(it, secao, { loja, s, ator, comoJogador, fechada, recusa }) {
+        const { preco, partes } = precoFinal(loja, it, ator);
+        const esgotado = it.estoque != null && it.estoque <= 0;
+        const equipado = s.equipado(ator, it.categoria);
+        return {
+            ...it,
+            secaoId: secao.id,
+            precoFinal: preco,
+            precoTxt: s.formatarPreco(preco),
+            precoBaseTxt: s.formatarPreco(it.preco),
+            partesTxt: partes.length ? [`Preço base: ${s.formatarPreco(it.preco)}`, ...partes.map((p) => `${p.nome}: ${p.pct > 0 ? '+' : ''}${p.pct}%`)].join('<br>') : '',
+            mudou: preco != null && it.preco != null && preco !== it.preco,
+            estoqueTxt: it.estoque == null ? '∞' : `×${it.estoque}`,
+            esgotado,
+            raridadeTxt: RARIDADE[it.raridade] ?? '',
+            patamarTxt: it.patamar ? `Patamar ${it.patamar}` : '',
+            categoriaTxt: s.categorias.find((c) => c.id === it.categoria)?.nome ?? '',
+            combina: comoJogador && s.combina(ator, it),
+            podeComparar: !!equipado,
+            podeComprar: !fechada && !recusa && !esgotado && preco != null,
+            podeEncomendar: !fechada && !recusa && esgotado && loja.encomendas?.ativa && preco != null,
+            podeRoubar: this.modoRoubo && !fechada && !esgotado,
+            noCarrinho: this.carrinho.some((c) => c.uid === it.uid)
         };
     }
 
@@ -470,6 +474,10 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     _onGerenciar() {
         game.modules.get(MOD).api.gerenciar(this.lojaId);
+    }
+
+    _onEstante() {
+        game.modules.get(MOD).api.abrirEstante(this.lojaId);
     }
 
     _onLivro() {

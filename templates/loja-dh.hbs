@@ -103,6 +103,7 @@
           {{#if secao.secreta}}<button type="button" data-action="liberarSecao" data-secao="{{secao.id}}"><i class="fa-solid fa-unlock"></i> {{#if secao.liberada}}Trancar de novo{{else}}Liberar para todos{{/if}}</button>{{/if}}
           <button type="button" data-action="abrirFechar"><i class="fa-solid {{#if loja.aberta}}fa-door-closed{{else}}fa-door-open{{/if}}"></i> {{#if loja.aberta}}Fechar loja{{else}}Abrir loja{{/if}}</button>
           <button type="button" data-action="mostrar"><i class="fa-solid fa-eye"></i> Mostrar aos jogadores</button>
+          <button type="button" data-action="estante"><i class="fa-solid fa-boxes-stacked"></i> Abrir a estante</button>
           <button type="button" data-action="gerenciar"><i class="fa-solid fa-gear"></i> Gerenciar</button>
           <button type="button" data-action="livro"><i class="fa-solid fa-book"></i> Livro-caixa</button>
           {{#if encomendas}}<button type="button" data-action="entregar"><i class="fa-solid fa-truck"></i> Entregar encomendas ({{encomendas}})</button>{{/if}}
