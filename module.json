@@ -1,0 +1,40 @@
+{
+  "id": "loja-premium",
+  "title": "Loja Premium",
+  "description": "Lojas completas para o Foundry VTT, em português: catálogo importado dos compêndios com preço automático, seções com sorteio, temas, humor do lojista, pechincha, roubo, sala secreta, compra em grupo, encomendas e livro-caixa. Feito para Daggerheart e Land of Eem.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "Pedro Tostes",
+      "url": "https://github.com/pedronaraujo"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.369"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "daggerheart",
+        "type": "system",
+        "compatibility": { "minimum": "2.13.0" }
+      },
+      {
+        "id": "land-of-eem-rpg",
+        "type": "system",
+        "compatibility": { "minimum": "2.2.0" }
+      }
+    ]
+  },
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/loja.css"],
+  "languages": [
+    { "lang": "pt-BR", "name": "Português (Brasil)", "path": "lang/pt-BR.json" },
+    { "lang": "en", "name": "English", "path": "lang/pt-BR.json" }
+  ],
+  "socket": true,
+  "url": "https://github.com/pedronaraujo/loja-premium",
+  "manifest": "https://github.com/pedronaraujo/loja-premium/releases/latest/download/module.json",
+  "download": "https://github.com/pedronaraujo/loja-premium/releases/download/v0.1.0/module.zip"
+}

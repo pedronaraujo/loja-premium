@@ -1,0 +1,173 @@
+import { textoPuro } from '../util.mjs';
+
+/** Valor de cada moeda em Cobre (troca de 3:1). */
+const VALOR = { copper: 1, silver: 3, gold: 9, ancient: 27 };
+const NOME = { copper: 'Cobre', silver: 'Prata', gold: 'Ouro', ancient: 'Antiga' };
+const DE_TEXTO = { copper: 'copper', cobre: 'copper', silver: 'silver', prata: 'silver', gold: 'gold', ouro: 'gold', ancient: 'ancient', antiga: 'ancient' };
+
+const TRACO_CATEGORIA = {
+    bladed: 'laminas', blunt: 'impacto', polearm: 'haste', ranged: 'distancia', flexible: 'flexiveis',
+    armorLight: 'armaduras', armorMedium: 'armaduras', armorHeavy: 'armaduras', armorPiecemeal: 'armaduras', armorMount: 'armaduras',
+    armorSmallShield: 'escudos', armorMediumShield: 'escudos', armorLargeShield: 'escudos',
+    clothing: 'roupas', containerSmall: 'recipientes', containerMedium: 'recipientes', containerLarge: 'recipientes',
+    tool: 'ferramentas', trinket: 'bugigangas', alchemical: 'alquimicos', consumable: 'consumiveis'
+};
+
+const TRACO_NOME = {
+    alchemical: 'Alquímico', armorHeavy: 'Armadura pesada', armorLargeShield: 'Escudo grande', armorLight: 'Armadura leve', armorMedium: 'Armadura média',
+    armorMediumShield: 'Escudo médio', armorMount: 'Armadura de montaria', armorPiecemeal: 'Armadura improvisada', armorSmallShield: 'Escudo pequeno',
+    bladed: 'Lâmina', blunt: 'Impacto', clothing: 'Roupa', consumable: 'Consumível', containerLarge: 'Recipiente grande', containerMedium: 'Recipiente médio',
+    containerSmall: 'Recipiente pequeno', flexible: 'Flexível', polearm: 'Haste', ranged: 'À distância', tool: 'Ferramenta', trinket: 'Bugiganga'
+};
+
+/** "Silver x2" → 6 (em Cobre). Devolve null se não houver custo. */
+export function lerCusto(texto) {
+    const m = String(texto ?? '').trim().toLowerCase().match(/^([a-zà-ú]+)\s*(?:x\s*(\d+))?$/);
+    if (!m) return null;
+    const chave = DE_TEXTO[m[1]];
+    if (!chave) return null;
+    return VALOR[chave] * Number(m[2] ?? 1);
+}
+
+function eMagico(e, pacote) {
+    if (pacote && /magic|magico|mágico/i.test(pacote)) return true;
+    return /item m[aá]gico|magic item/i.test(String(e.system?.description ?? ''));
+}
+
+export const eem = {
+    id: 'land-of-eem-rpg',
+    estilo: 'eem',
+    nomeCarisma: 'Charme',
+    nomePovo: 'Povo',
+    tiposAtor: ['player'],
+    tiposItem: ['gear'],
+    usaPatamar: false,
+    usaRaridade: false,
+    categorias: [
+        { id: 'laminas', nome: 'Lâminas' }, { id: 'impacto', nome: 'Impacto' }, { id: 'haste', nome: 'Haste' },
+        { id: 'distancia', nome: 'À distância' }, { id: 'flexiveis', nome: 'Flexíveis' }, { id: 'armaduras', nome: 'Armaduras' },
+        { id: 'escudos', nome: 'Escudos' }, { id: 'roupas', nome: 'Roupas' }, { id: 'recipientes', nome: 'Recipientes' },
+        { id: 'ferramentas', nome: 'Ferramentas' }, { id: 'bugigangas', nome: 'Bugigangas' }, { id: 'alquimicos', nome: 'Alquímicos' },
+        { id: 'consumiveis', nome: 'Consumíveis' }, { id: 'outros', nome: 'Outros' }
+    ],
+    raridades: [],
+    camposIndice: ['type', 'system.traitType', 'system.cost', 'system.slots', 'system.description'],
+    pacotesPadrao: ['land-of-eem-rpg.mundane-items'],
+
+    async preparar() {},
+
+    classificar(e, pacote) {
+        const sys = e.system ?? {};
+        const magico = eMagico(e, pacote);
+        const custo = lerCusto(sys.cost);
+        const resumo = [TRACO_NOME[sys.traitType] ?? null, sys.slots != null ? `${sys.slots} ${sys.slots === 1 ? 'espaço' : 'espaços'}` : null].filter(Boolean).join(' · ');
+        return { categoria: TRACO_CATEGORIA[sys.traitType] ?? 'outros', patamar: null, raridade: magico ? 'magico' : null, magico, resumo, custo, traitNome: TRACO_NOME[sys.traitType] ?? '—', espacos: sys.slots ?? null };
+    },
+
+    /** O Land of Eem traz o custo exato no item. Itens mágicos vêm sem preço. */
+    precoPadrao(info) {
+        return info.custo ?? null;
+    },
+
+    descricaoCurta(doc) {
+        return textoPuro(doc.system?.description).slice(0, 160);
+    },
+
+    /* ---------------------------------- Moeda ---------------------------------- */
+    unidade: 'cobre',
+
+    saldo(actor) {
+        const c = actor?.system?.coins ?? {};
+        return Object.entries(VALOR).reduce((t, [k, v]) => t + (c[k] || 0) * v, 0);
+    },
+
+    /** Devolve o troco em moedas, preferindo as maiores. */
+    atualizacaoSaldo(total) {
+        total = Math.max(0, Math.round(total));
+        const out = {};
+        for (const k of ['ancient', 'gold', 'silver', 'copper']) {
+            out[`system.coins.${k}`] = Math.floor(total / VALOR[k]);
+            total %= VALOR[k];
+        }
+        return out;
+    },
+
+    /** Paga ou recebe mexendo o mínimo nas moedas que o personagem já tem (troco nas menores). */
+    atualizacaoDelta(actor, delta) {
+        const c = { copper: 0, silver: 0, gold: 0, ancient: 0, ...(actor?.system?.coins ?? {}) };
+        const ordem = ['copper', 'silver', 'gold', 'ancient'];
+        if (delta >= 0) {
+            let r = delta;
+            for (const k of [...ordem].reverse()) { const q = Math.floor(r / VALOR[k]); c[k] += q; r -= q * VALOR[k]; }
+        } else {
+            let p = -delta;
+            for (const k of ordem) { const q = Math.min(c[k], Math.floor(p / VALOR[k])); c[k] -= q; p -= q * VALOR[k]; }
+            while (p > 0) {
+                const k = ordem.find((x) => c[x] > 0 && VALOR[x] >= p) ?? ordem.find((x) => c[x] > 0);
+                if (!k) break;
+                c[k] -= 1;
+                let troco = VALOR[k] - p;
+                p = Math.max(0, p - VALOR[k]);
+                for (const m of [...ordem].reverse()) { if (VALOR[m] >= VALOR[k]) continue; const q = Math.floor(troco / VALOR[m]); c[m] += q; troco -= q * VALOR[m]; }
+            }
+        }
+        return Object.fromEntries(ordem.map((k) => [`system.coins.${k}`, c[k]]));
+    },
+
+    formatarPreco(total) {
+        if (total == null) return 'Sem preço';
+        return this.formatarDenominacoes(total);
+    },
+
+    formatarDenominacoes(total) {
+        const partes = [];
+        let t = Math.round(total);
+        for (const k of ['ancient', 'gold', 'silver', 'copper']) {
+            const q = Math.floor(t / VALOR[k]);
+            t %= VALOR[k];
+            if (q) partes.push(`${q} ${NOME[k]}`);
+        }
+        return partes.join(', ') || '0 Cobre';
+    },
+
+    moedasDetalhe(actor) {
+        const c = actor?.system?.coins ?? {};
+        return ['copper', 'silver', 'gold', 'ancient'].map((k) => ({ chave: k, nome: NOME[k], quantidade: c[k] || 0 }));
+    },
+
+    /* ------------------------------- Personagem -------------------------------- */
+    carisma(actor) {
+        return Number(actor?.system?.skills?.charm ?? 0);
+    },
+
+    povo(actor) {
+        return actor?.system?.folk ?? '';
+    },
+
+    async listaPovos() {
+        const nomes = new Set(game.actors.filter((a) => a.type === 'player').map((a) => a.system.folk).filter(Boolean));
+        return [...nomes].sort();
+    },
+
+    combina() {
+        return false;
+    },
+
+    equipado() {
+        return null;
+    },
+
+    extras(e) {
+        return { traitNome: TRACO_NOME[e.system?.traitType] ?? '—', espacos: e.system?.slots ?? null };
+    },
+
+    /** Teste de perícia do Land of Eem: d12 + perícia (vantagem 2d12kh). */
+    async testar(actor, { pericia = 'charm', dificuldade = 9, modificador = 0, vantagem = 0, titulo = 'Teste' } = {}) {
+        const valor = Number(actor?.system?.skills?.[pericia] ?? 0);
+        const dado = vantagem > 0 ? '2d12kh' : vantagem < 0 ? '2d12kl' : '1d12';
+        const roll = await new Roll(`${dado} + ${valor} + ${modificador}`).evaluate();
+        const sucesso = roll.total >= dificuldade;
+        await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${titulo} (${({ charm: 'Charme', trickery: 'Trapaça', sneak: 'Furtividade', nimbleness: 'Agilidade' })[pericia] ?? pericia}) — alvo ${dificuldade}: ${sucesso ? 'sucesso' : 'falha'}` });
+        return { total: roll.total, sucesso, critico: roll.dice[0]?.total === 12, detalhe: '' };
+    }
+};
