@@ -6,7 +6,10 @@ Lojas completas para o Foundry VTT (v14), em português, para **Daggerheart** e 
 - Temas e layouts por sistema, com seletor de peças e sorteio de tema.
 - Humor do lojista, Presença/Charme, eventos de mercado, pechincha e roubo aprovados pelo mestre, sala secreta, compra em grupo com votação, venda com contraproposta, encomendas, regras por ancestralidade/povo, grupos de lojas e livro-caixa com livreto manuscrito.
 
-Abra pela aba **Atores → Lojas**, ou por macro: `LojaPremium.lojas()`.
+Abra pelo ícone de loja na barra de ferramentas da esquerda, pela aba **Atores → Lojas**, ou por macro: `LojaPremium.lojas()`.
+
+## Loja em cena
+A loja também pode viver dentro de uma cena. No painel da loja, aba **Loja em cena**: escolha a cena e marque as áreas (Regiões do Foundry) como **prateleira** (mostra uma seção) ou **balcão** (conversa, venda, pechincha, furto e pagamento). Quando o token do jogador entra numa área, os itens aparecem num painel lateral, numa caixa perto do token ou numa janela pequena; o mundo, a loja e cada jogador podem escolher. As prateleiras podem mostrar os ícones dos itens sobre o mapa, com padrão para a cena inteira. As falas do lojista aparecem em balões sobre o token.
 
 Escopo completo: [docs/ESCOPO.md](docs/ESCOPO.md).
 
