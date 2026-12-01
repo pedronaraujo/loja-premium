@@ -516,4 +516,8 @@ aoAviso('abrirLoja', ({ lojaId }) => {
     game.modules.get(MOD).api.abrirLoja(lojaId);
 });
 
+aoAviso('abrirEstante', ({ lojaId }) => {
+    game.modules.get(MOD).api.abrirEstante(lojaId);
+});
+
 export { todasLojas };

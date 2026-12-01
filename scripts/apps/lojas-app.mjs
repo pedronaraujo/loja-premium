@@ -19,7 +19,8 @@ export class LojasApp extends HandlebarsApplicationMixin(ApplicationV2) {
             duplicar: LojasApp.prototype._onDuplicar,
             apagar: LojasApp.prototype._onApagar,
             alternar: LojasApp.prototype._onAlternar,
-            cena: LojasApp.prototype._onCena
+            cena: LojasApp.prototype._onCena,
+            estante: LojasApp.prototype._onEstante
         }
     };
 
@@ -52,6 +53,10 @@ export class LojasApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     _onAbrir(_e, t) {
         game.modules.get(MOD).api.abrirLoja(t.dataset.id);
+    }
+
+    _onEstante(_e, t) {
+        game.modules.get(MOD).api.abrirEstante(t.dataset.id);
     }
 
     _onGerenciar(_e, t) {

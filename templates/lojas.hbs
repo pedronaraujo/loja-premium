@@ -9,6 +9,7 @@
         {{#if ../isGM}}
           <button type="button" class="lp-lojas-estado {{#if aberta}}lp-aberta{{/if}}" data-action="alternar" data-id="{{id}}">{{#if aberta}}Aberta{{else}}Fechada{{/if}}</button>
           <button type="button" data-action="abrir" data-id="{{id}}" aria-label="Abrir" data-tooltip="Abrir em janela"><i class="fa-solid fa-store"></i></button>
+          <button type="button" data-action="estante" data-id="{{id}}" aria-label="Abrir a estante" data-tooltip="Abrir a estante"><i class="fa-solid fa-boxes-stacked"></i></button>
           {{#if temCena}}<button type="button" data-action="cena" data-id="{{id}}" aria-label="Ir para a cena" data-tooltip="Ir para a cena da loja"><i class="fa-solid fa-map"></i></button>{{/if}}
           <button type="button" data-action="gerenciar" data-id="{{id}}" aria-label="Gerenciar"><i class="fa-solid fa-gear"></i></button>
           <button type="button" data-action="duplicar" data-id="{{id}}" aria-label="Duplicar"><i class="fa-solid fa-copy"></i></button>

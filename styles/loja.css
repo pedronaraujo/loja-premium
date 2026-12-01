@@ -464,3 +464,79 @@
 .lp-g-area select { width: auto; flex: 0 1 200px; }
 .lp-g-cor { width: 14px; height: 14px; border-radius: 3px; flex: none; }
 .lp-g-area-nome { flex: 0 1 180px; min-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ------------------------------------------------------------------ */
+/*  Estante: janela com a imagem da estante e os itens nas prateleiras */
+/* ------------------------------------------------------------------ */
+.lp-estante-app .window-content { padding: 0; overflow: hidden; }
+.lp-estante {
+  --e-fundo: var(--lp-panel, var(--lp-paper)); --e-fundo2: var(--lp-panel2, var(--lp-paper2)); --e-texto: var(--lp-text, var(--lp-ink));
+  --e-fraco: var(--lp-dim, var(--lp-ink2)); --e-linha: var(--lp-line, var(--lp-gold)); --e-destaque: var(--lp-accent, var(--lp-gold-dark)); --e-sobre: var(--lp-on-accent, #fff);
+  background: var(--lp-bg); color: var(--e-texto); font-family: var(--lp-font-b);
+}
+.lp-estante .lp-e-barra { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--e-fundo); border-bottom: 1px solid var(--e-linha); flex: none; min-width: 0; }
+.lp-estante .lp-e-retrato { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--e-destaque); flex: none; }
+.lp-estante .lp-e-titulos { display: flex; flex-direction: column; min-width: 0; flex: 0 1 auto; }
+.lp-estante .lp-e-titulos b { font-family: var(--lp-font-d); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-estante .lp-e-titulos small { color: var(--e-fraco); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-estante .lp-e-saldo { padding: 4px 10px; border-radius: 99px; border: 1px solid var(--e-linha); background: var(--e-fundo2); white-space: nowrap; font-size: 13px; flex: none; }
+.lp-estante .lp-e-saldo span { color: var(--e-fraco); }
+.lp-estante .lp-e-barra > button { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--e-linha); background: var(--e-fundo2); padding: 0; }
+.lp-estante .lp-e-barra > button.lp-ativo { background: var(--e-destaque); color: var(--e-sobre); border-color: var(--e-destaque); }
+.lp-estante .lp-e-barra select { width: auto; max-width: 160px; height: 32px; flex: 0 1 auto; }
+
+.lp-estante .lp-e-area { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; padding: 8px; }
+.lp-estante .lp-e-palco { --e-ar: 1.7778; position: relative; aspect-ratio: var(--e-ar); width: min(100cqw - 16px, (100cqh - 16px) * var(--e-ar)); border-radius: 8px; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+.lp-estante .lp-e-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
+/* Sem imagem: uma estante de madeira desenhada em CSS */
+.lp-estante .lp-e-padrao { background: repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 2px, transparent 2px 64px), linear-gradient(180deg, #5b3a22, #3e2716); border: 10px solid #2c1b0f; }
+.lp-estante .lp-e-padrao .lp-e-prat::after { content: ''; position: absolute; left: -2%; right: -2%; bottom: -10px; height: 12px; background: linear-gradient(180deg, #a06a3d, #6d4423); border-radius: 2px; box-shadow: 0 6px 10px rgba(0,0,0,.45); }
+
+.lp-estante .lp-e-prat { position: absolute; container-type: size; }
+.lp-estante .lp-e-itens { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: max(4px, 6cqh); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding: 0 2px; }
+.lp-estante .lp-e-item { position: relative; flex: none; height: min(86cqh, 110px); aspect-ratio: 1; padding: 6%; border-radius: 10%; border: 2px solid var(--lp-rar, #9a8f80); background: rgba(0,0,0,.45); box-shadow: 0 3px 8px rgba(0,0,0,.5), 0 0 10px color-mix(in srgb, var(--lp-rar, #000) 45%, transparent); transition: transform .12s, box-shadow .12s; }
+.lp-estante .lp-e-item.lp-rar-incomum { --lp-rar: #62c56d; } .lp-estante .lp-e-item.lp-rar-raro { --lp-rar: #5aa3ee; } .lp-estante .lp-e-item.lp-rar-lendario { --lp-rar: #f2a63a; } .lp-estante .lp-e-item.lp-rar-magico { --lp-rar: #9b6fd6; }
+.lp-estante .lp-e-item:hover, .lp-estante .lp-e-item.lp-sel { transform: translateY(-4px) scale(1.05); box-shadow: 0 8px 16px rgba(0,0,0,.55), 0 0 16px var(--lp-rar, #e0aa45); }
+.lp-estante .lp-e-item.lp-sel { outline: 2px solid #fff; outline-offset: 2px; }
+.lp-estante .lp-e-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.lp-estante .lp-e-item.lp-esgotado { opacity: .4; filter: grayscale(.8); }
+.lp-estante .lp-e-etiqueta { position: absolute; left: 50%; bottom: -2px; transform: translate(-50%, 40%); padding: 1px 6px; border-radius: 4px; background: #f1e4c8; color: #3b2412; font-size: clamp(9px, 13cqh, 12px); font-weight: 700; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.4); pointer-events: none; }
+.lp-estante .lp-e-combina { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--e-destaque); color: var(--e-sobre); font-size: 10px; }
+.lp-estante .lp-e-vazia { align-self: center; color: rgba(255,255,255,.55); font-style: italic; font-size: 13px; text-shadow: 0 1px 2px #000; }
+.lp-estante .lp-e-cortina { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: repeating-linear-gradient(90deg, #5a1f22 0 14px, #6e2629 14px 28px); color: #f1e4c8; font-style: italic; border-radius: 4px; box-shadow: inset 0 -8px 12px rgba(0,0,0,.4); }
+
+/* Ajuste das prateleiras (mestre) */
+.lp-estante .lp-e-ajustando .lp-e-prat { outline: 2px dashed #e0aa45; background: rgba(224,170,69,.12); cursor: move; }
+.lp-estante .lp-e-ajustando .lp-e-item { pointer-events: none; }
+.lp-estante .lp-e-rotulo { position: absolute; left: 0; top: 0; z-index: 2; display: flex; gap: 4px; padding: 3px; background: rgba(15,12,10,.85); border-radius: 0 0 6px 0; }
+.lp-estante .lp-e-rotulo select { height: 24px; width: auto; max-width: 180px; font-size: 12px; }
+.lp-estante .lp-e-rotulo button { width: 24px; height: 24px; padding: 0; color: #f1e4c8; background: none; border: 1px solid #8a6a3e; border-radius: 4px; }
+.lp-estante .lp-e-alca { position: absolute; right: -7px; bottom: -7px; z-index: 2; width: 14px; height: 14px; border-radius: 3px; background: #e0aa45; border: 2px solid #3b2412; cursor: nwse-resize; }
+.lp-estante .lp-e-rodape { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--e-fundo); border-top: 1px solid var(--e-linha); flex: none; }
+.lp-estante .lp-e-rodape small { color: var(--e-fraco); }
+.lp-estante .lp-e-rodape button { width: auto; white-space: nowrap; }
+
+/* Cartão do item */
+.lp-estante .lp-e-cartao { position: absolute; right: 16px; top: 16px; bottom: 16px; width: min(320px, 45%); z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 14px; overflow-y: auto; background: var(--e-fundo); color: var(--e-texto); border: 2px solid var(--lp-rar, var(--e-linha)); border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+.lp-estante .lp-e-cartao.lp-rar-incomum { --lp-rar: #62c56d; } .lp-estante .lp-e-cartao.lp-rar-raro { --lp-rar: #5aa3ee; } .lp-estante .lp-e-cartao.lp-rar-lendario { --lp-rar: #f2a63a; } .lp-estante .lp-e-cartao.lp-rar-magico { --lp-rar: #9b6fd6; }
+.lp-estante .lp-e-x { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--e-linha); background: var(--e-fundo2); }
+.lp-estante .lp-e-c-topo { display: flex; gap: 10px; align-items: flex-start; padding-right: 24px; }
+.lp-estante .lp-e-c-img { flex: none; width: 72px; height: 72px; padding: 6px; border-radius: 8px; border: 2px solid var(--lp-rar, var(--e-linha)); background: rgba(0,0,0,.35); }
+.lp-estante .lp-e-c-img img { width: 100%; height: 100%; object-fit: contain; }
+.lp-estante .lp-e-cartao h3 { margin: 0 0 4px; border: 0; font-family: var(--lp-font-d); font-size: 19px; line-height: 1.1; }
+.lp-estante .lp-e-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.lp-estante .lp-e-chips span { padding: 1px 7px; border-radius: 99px; border: 1px solid var(--e-linha); font-size: 11px; color: var(--e-fraco); }
+.lp-estante .lp-e-chips .lp-e-chip-combina { background: var(--e-destaque); color: var(--e-sobre); border-color: var(--e-destaque); }
+.lp-estante .lp-e-resumo { margin: 0; font-weight: 700; font-size: 13px; }
+.lp-estante .lp-e-desc { margin: 0; font-size: 13px; color: var(--e-fraco); flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.lp-estante .lp-e-preco { display: flex; align-items: baseline; gap: 8px; padding-top: 6px; border-top: 1px solid var(--e-linha); margin-top: auto; }
+.lp-estante .lp-e-preco b { font-size: 20px; font-family: var(--lp-font-d); }
+.lp-estante .lp-e-preco s { color: var(--e-fraco); font-size: 13px; }
+.lp-estante .lp-e-preco small { margin-left: auto; color: var(--e-fraco); }
+.lp-estante .lp-e-qtd { display: flex; align-items: center; gap: 6px; }
+.lp-estante .lp-e-qtd button { width: 28px; height: 28px; padding: 0; border-radius: 6px; border: 1px solid var(--e-linha); background: var(--e-fundo2); }
+.lp-estante .lp-e-qtd span { min-width: 22px; text-align: center; font-weight: 700; }
+.lp-estante .lp-e-qtd b { margin-left: auto; }
+.lp-estante .lp-e-cartao > button { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--e-linha); background: var(--e-fundo2); }
+.lp-estante .lp-e-cartao > .lp-e-principal { background: var(--e-destaque); color: var(--e-sobre); border-color: var(--e-destaque); font-weight: 700; font-size: 15px; }
+.lp-estante .lp-e-cartao > .lp-roubar { background: #7a2222; border-color: #c0392b; color: #fff; }
