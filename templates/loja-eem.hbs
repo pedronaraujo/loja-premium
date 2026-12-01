@@ -18,7 +18,7 @@
     <div class="lp-caixa lp-cesta">
       <span class="lp-h3">Cesta</span>
       {{#each carrinho}}
-        <div class="lp-carrinho-linha"><span>{{#if (gt qtd 1)}}{{qtd}}× {{/if}}{{nome}}</span><b>{{valorTxt}}</b><button type="button" class="lp-btn-icone" data-action="tirarCarrinho" data-uid="{{uid}}" aria-label="Tirar"><i class="fa-solid fa-minus"></i></button></div>
+        <div class="lp-carrinho-linha"><span data-tooltip="{{nome}}">{{#if (gt qtd 1)}}{{qtd}}× {{/if}}{{nome}}</span><b>{{valorTxt}}</b><button type="button" class="lp-btn-icone" data-action="tirarCarrinho" data-uid="{{uid}}" aria-label="Tirar"><i class="fa-solid fa-minus"></i></button></div>
       {{else}}<small>Use o + de um item para pôr na cesta.</small>{{/each}}
       <span class="lp-espaco"></span>
       {{#if acoesJogador}}
@@ -35,9 +35,15 @@
           {{#if podeRoubar}}<button type="button" class="lp-btn {{#if modoRoubo}}lp-marrom{{/if}}" data-action="modoRoubo">{{#if modoRoubo}}Desistir{{else}}Furtar{{/if}}</button>{{/if}}
         </div>
       {{/if}}
-      {{#if isGM}}
+      {{#if mestreComoJogador}}
         <div class="lp-mestre">
-          <select name="lp-ator" aria-label="Ver como"><option value="">Ver como…</option>{{#each atores}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+          <small>Você está vendo como um jogador.</small>
+          <select name="lp-ator" aria-label="Personagem">{{#each atores}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+          <button type="button" class="lp-btn lp-voltar-mestre" data-action="verComoJogador">Voltar à visão do mestre</button>
+        </div>
+      {{else if isGM}}
+        <div class="lp-mestre">
+          <button type="button" class="lp-btn" data-action="verComoJogador">Ver como um jogador</button>
           <button type="button" class="lp-btn" data-action="abrirFechar">{{#if loja.aberta}}Fechar loja{{else}}Abrir loja{{/if}}</button>
           <button type="button" class="lp-btn" data-action="mostrar">Mostrar aos jogadores</button>
           <div class="lp-linha-botoes"><button type="button" class="lp-btn" data-action="gerenciar">Gerenciar</button><button type="button" class="lp-btn" data-action="livro">Livro-caixa</button></div>
@@ -62,7 +68,7 @@
       {{#each secoes}}<button type="button" class="lp-aba {{#if ativa}}lp-ativo{{/if}}" data-action="secao" data-id="{{id}}"><span>{{#if secreta}}<i class="fa-solid fa-key"></i> {{/if}}{{nome}}</span></button>{{/each}}
       <span class="lp-espaco"></span>
       {{#each trancadas}}<span class="lp-aba-trancada"><i class="fa-solid fa-lock"></i> {{nome}}</span>{{/each}}
-      {{#if isGM}}
+      {{#if controlesMestre}}
         <button type="button" class="lp-btn" data-action="sortear"><i class="fa-solid fa-dice"></i> Sortear</button>
         {{#if secao.secreta}}<button type="button" class="lp-btn" data-action="liberarSecao" data-secao="{{secao.id}}">{{#if secao.liberada}}Trancar{{else}}Liberar{{/if}}</button>{{/if}}
       {{/if}}
@@ -84,14 +90,14 @@
 
     <div class="lp-tabela {{#if modoRoubo}}lp-roubando{{/if}} {{#if controlesMestre}}lp-gm{{/if}}">
       <div class="lp-thead"><span></span><span class="lp-col-nome">Nome</span><span class="lp-col-traco">Tipo de traço</span><span class="lp-col-esp">Espaços</span><span class="lp-col-custo">Custo</span><span class="lp-col-acao"></span></div>
-      {{#unless itens.length}}<p class="lp-vazio">{{#if isGM}}Seção vazia. Use “Sortear” ou arraste itens para cá.{{else}}Nada nesta prateleira.{{/if}}</p>{{/unless}}
+      {{#unless itens.length}}<p class="lp-vazio">{{#if controlesMestre}}Seção vazia. Use “Sortear” ou arraste itens para cá.{{else}}Nada nesta prateleira.{{/if}}</p>{{/unless}}
       {{#each itens}}
         <div class="lp-linha-item {{#if magico}}lp-magico{{/if}} {{#if esgotado}}lp-esgotado{{/if}}">
           <button type="button" class="lp-item-icone" data-action="verItem" data-uuid="{{uuid}}" aria-label="Ver {{nome}}"><img src="{{img}}" alt=""></button>
-          <span class="lp-col-nome"><b>{{nome}}</b><small>{{#if magico}}Item mágico{{else}}Equipamento{{/if}} · {{estoqueTxt}}</small></span>
-          <span class="lp-col-traco">{{traitNome}}</span>
+          <span class="lp-col-nome"><b data-tooltip="{{nome}}">{{nome}}</b><small>{{#if magico}}Item mágico{{else}}Equipamento{{/if}} · {{estoqueTxt}}</small></span>
+          <span class="lp-col-traco" data-tooltip="{{traitNome}}">{{traitNome}}</span>
           <span class="lp-col-esp">{{espacos}}</span>
-          <span class="lp-col-custo" title="{{partesTxt}}">{{#if mudou}}<s>{{precoBaseTxt}}</s> {{/if}}{{precoTxt}}</span>
+          <span class="lp-col-custo" data-tooltip="{{#if partesTxt}}{{partesTxt}}{{else}}{{precoTxt}}{{/if}}">{{#if mudou}}<s>{{precoBaseTxt}}</s> {{/if}}{{precoTxt}}</span>
           <span class="lp-col-acao">
             {{#if ../controlesMestre}}
               <input class="lp-mini" type="number" data-editar="preco" data-secao="{{secaoId}}" data-uid="{{uid}}" value="{{preco}}" title="Preço base em Cobre" aria-label="Preço base">
