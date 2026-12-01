@@ -158,6 +158,7 @@
         {{#if podeRoubar}}<button type="button" class="lp-btn-secundario {{#if modoRoubo}}lp-ativo{{/if}}" data-action="modoRoubo"><i class="fa-solid fa-mask"></i> {{#if modoRoubo}}Desistir do furto{{else}}Tentar furtar{{/if}}</button>{{/if}}
         {{#if temCarrinho}}
           {{#if podeGrupo}}<button type="button" class="lp-btn-secundario" data-action="comprarGrupo"><i class="fa-solid fa-users"></i> Comprar em grupo</button>{{/if}}
+          {{#if temFundo}}<button type="button" class="lp-btn-secundario" data-action="comprar" data-fundo="1"><i class="fa-solid fa-sack-dollar"></i> Pagar com o fundo do grupo</button>{{/if}}
           <button type="button" class="lp-btn-principal" data-action="comprar" {{#if semDinheiro}}disabled{{/if}}>Comprar</button>
         {{/if}}
       {{/if}}

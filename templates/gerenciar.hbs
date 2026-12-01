@@ -160,6 +160,18 @@
       {{/each}}
       <p class="lp-dica">Eventos concluídos pelos jogadores se espalham sozinhos pelo grupo; eventos de cenário só se você marcar “Espalhar”.</p>
     </section>
+    {{#if faixas}}
+    <section>
+      <div class="lp-g-linha"><h3>Tabela de preços do Daggerheart</h3><span class="lp-espaco"></span><button type="button" data-action="restaurarFaixas">Voltar ao padrão</button><button type="button" data-action="recalcular"><i class="fa-solid fa-dice"></i> Recalcular os preços desta loja</button></div>
+      <p class="lp-dica">Em moedas (1 Punhado = 10, 1 Bolsa = 100, 1 Baú = 1000). Vale para todas as lojas. O preço é sorteado na faixa, com mais chance no meio.</p>
+      <div class="lp-g-faixas">
+        <div><b>Armas e armaduras</b>{{#each faixas.equipamento}}<label class="lp-g-faixa"><span>{{rotulo}}</span><input type="number" data-faixa="{{caminho}}" data-lado="min" value="{{min}}"> a <input type="number" data-faixa="{{caminho}}" data-lado="max" value="{{max}}"></label>{{/each}}</div>
+        <div><b>Consumíveis</b>{{#each faixas.consumivel}}<label class="lp-g-faixa"><span>{{rotulo}}</span><input type="number" data-faixa="{{caminho}}" data-lado="min" value="{{min}}"> a <input type="number" data-faixa="{{caminho}}" data-lado="max" value="{{max}}"></label>{{/each}}</div>
+        <div><b>Itens</b>{{#each faixas.item}}<label class="lp-g-faixa"><span>{{rotulo}}</span><input type="number" data-faixa="{{caminho}}" data-lado="min" value="{{min}}"> a <input type="number" data-faixa="{{caminho}}" data-lado="max" value="{{max}}"></label>{{/each}}</div>
+      </div>
+      <div class="lp-g-linha"><b>Raridade pelo número da tabela de rolagem:</b> comum até <input class="lp-g-corte" type="number" data-faixa="cortes" data-lado="0" value="{{faixas.cortes.[0]}}">, incomum até <input class="lp-g-corte" type="number" data-faixa="cortes" data-lado="1" value="{{faixas.cortes.[1]}}">, raro até <input class="lp-g-corte" type="number" data-faixa="cortes" data-lado="2" value="{{faixas.cortes.[2]}}">, lendário acima.</div>
+    </section>
+    {{/if}}
     <section>
       <h3>Venda pelos jogadores</h3>
       <div class="lp-linha">

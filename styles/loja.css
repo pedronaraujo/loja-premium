@@ -364,3 +364,9 @@
 .lp-lojas-estado { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: rgba(127,127,127,.2); }
 .lp-lojas-estado.lp-aberta { background: rgba(58,166,85,.3); }
 .chat-message:has(.lp-chat) .message-content { padding: 0; }
+
+.lp-g-faixas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.lp-g-faixas > div { display: flex; flex-direction: column; gap: 4px; }
+.lp-g-faixa { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.lp-g-faixa span { width: 72px; }
+.lp-g-faixa input, .lp-g-corte { width: 64px !important; flex: none; }

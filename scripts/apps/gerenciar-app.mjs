@@ -2,7 +2,7 @@ import { MOD, path, novoId, personagensJogadores, aviso } from '../util.mjs';
 import { sistema } from '../sistemas/index.mjs';
 import { obterLoja, alterarLoja, salvarLoja, grupos, novaSecao, regraPadrao, propagarGrupo, humorRotulo, fatorHumor } from '../loja.mjs';
 import { temasDoEstilo, opcoesSeletor, sortearPecas, pecasDoTema, variaveisTema, estiloInline } from '../temas.mjs';
-import { pacotesDisponiveis, sortearSecao, contarCandidatos } from '../catalogo.mjs';
+import { pacotesDisponiveis, sortearSecao, contarCandidatos, limparCache, entradasDoPacote } from '../catalogo.mjs';
 import { colocarNaCena } from '../cena.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
@@ -57,6 +57,8 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
             desbarrar: GerenciarApp.prototype._onDesbarrar,
             limparPechinchas: GerenciarApp.prototype._onLimparPechinchas,
             naCena: GerenciarApp.prototype._onNaCena,
+            recalcular: GerenciarApp.prototype._onRecalcular,
+            restaurarFaixas: GerenciarApp.prototype._onRestaurarFaixas,
             abrirLoja: GerenciarApp.prototype._onAbrirLoja
         }
     };
@@ -96,6 +98,17 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const guardas = await Promise.all((loja.guardas ?? []).map(async (u) => { const a = await fromUuid(u); return { uuid: u, nome: a?.name ?? '(ficha apagada)', img: a?.img }; }));
         const dh = estilo === 'dh';
         const exemploPreco = dh ? 100 : 9;
+        let faixas = null;
+        if (dh) {
+            const f = s.faixas();
+            const R = { comum: 'Comum', incomum: 'Incomum', raro: 'Raro', lendario: 'Lendário' };
+            faixas = {
+                equipamento: [1, 2, 3, 4].map((n) => ({ rotulo: `Patamar ${n}`, caminho: `equipamento.${n}`, min: f.equipamento[n][0], max: f.equipamento[n][1] })),
+                consumivel: Object.keys(R).map((k) => ({ rotulo: R[k], caminho: `consumivel.${k}`, min: f.consumivel[k][0], max: f.consumivel[k][1] })),
+                item: Object.keys(R).map((k) => ({ rotulo: R[k], caminho: `item.${k}`, min: f.item[k][0], max: f.item[k][1] })),
+                cortes: f.cortes
+            };
+        }
         return {
             loja, s, dh, eem: !dh, aba: this.aba,
             abas: [['identidade', 'Identidade'], ['visual', 'Visual'], ['secoes', 'Seções e sorteio'], ['economia', 'Economia'], ['regras', 'Regras e reações'], ['falas', 'Falas do lojista']].map(([id, nome]) => ({ id, nome, ativa: id === this.aba })),
@@ -115,7 +128,7 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
             grupos: gruposMundo.map((g) => ({ ...g, sel: loja.grupos?.includes(g.id) })),
             barrados: (loja.barrados ?? []).map((id) => ({ id, nome: game.actors.get(id)?.name ?? '?' })),
             pechinchas: Object.entries(loja.pechinchas ?? {}).map(([id, p]) => ({ nome: game.actors.get(id)?.name ?? '?', pct: p.pct })),
-            unidade: s.unidade
+            unidade: s.unidade, faixas
         };
     }
 
@@ -124,6 +137,25 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const el = this.element;
         for (const inp of el.querySelectorAll('[data-campo]')) {
             inp.addEventListener('change', (ev) => this._onCampo(ev.currentTarget));
+        }
+        for (const inp of el.querySelectorAll('[data-faixa]')) {
+            inp.addEventListener('change', async (ev) => {
+                const { faixa, lado } = ev.currentTarget.dataset;
+                const atual = foundry.utils.deepClone(game.settings.get(MOD, 'faixasDaggerheart') ?? {});
+                const f = sistema().faixas();
+                if (faixa === 'cortes') {
+                    const c = [...f.cortes];
+                    c[Number(lado)] = Number(ev.currentTarget.value);
+                    atual.cortes = c;
+                } else {
+                    const par = [...foundry.utils.getProperty(f, faixa)];
+                    par[lado === 'min' ? 0 : 1] = Number(ev.currentTarget.value);
+                    foundry.utils.setProperty(atual, faixa, par);
+                }
+                await game.settings.set(MOD, 'faixasDaggerheart', atual);
+                limparCache();
+                this.render();
+            });
         }
         const drop = el.querySelector('[data-soltar-guardas]');
         drop?.addEventListener('dragover', (ev) => ev.preventDefault());
@@ -308,6 +340,28 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         g.push({ id, nome });
         await game.settings.set(MOD, 'grupos', g);
         await alterarLoja(this.lojaId, (l) => { l.grupos.push(id); });
+    }
+
+    /** Sorteia de novo o preço de todos os itens da loja pela tabela atual. */
+    async _onRecalcular() {
+        const ok = await DialogV2.confirm({ window: { title: 'Recalcular preços' }, content: '<p>Sortear de novo o preço de todos os itens desta loja pela tabela atual? Preços que você digitou à mão serão trocados.</p>' });
+        if (!ok) return;
+        const s = sistema();
+        await alterarLoja(this.lojaId, async (l) => {
+            for (const sec of l.secoes) for (const it of sec.itens) {
+                const doc = await fromUuid(it.uuid);
+                if (!doc) continue;
+                const e = { _id: doc.id, uuid: doc.uuid, name: doc.name, img: doc.img, type: doc.type, system: doc.system };
+                it.preco = s.precoPadrao(s.classificar(e, doc.pack ?? ''));
+            }
+        });
+        aviso('Preços recalculados.');
+    }
+
+    async _onRestaurarFaixas() {
+        await game.settings.set(MOD, 'faixasDaggerheart', {});
+        limparCache();
+        this.render();
     }
 
     async _onNaCena() {

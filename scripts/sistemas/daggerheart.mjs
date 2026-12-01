@@ -72,7 +72,7 @@ export const daggerheart = {
         { id: 'raro', nome: 'Raro' },
         { id: 'lendario', nome: 'Lendário' }
     ],
-    camposIndice: ['type', 'system.tier', 'system.secondary', 'system.burden', 'system.attack', 'system.armor', 'system.baseThresholds'],
+    camposIndice: ['type', 'system.tier', 'system.secondary', 'system.burden', 'system.attack', 'system.armor', 'system.baseThresholds', 'system.description'],
     pacotesPadrao: ['daggerheart.weapons', 'daggerheart.armors', 'daggerheart.consumables', 'daggerheart.loot'],
 
     async preparar() {
@@ -111,6 +111,8 @@ export const daggerheart = {
             magico = true;
             raridade = raridadePorRank(RANKS.get(e.uuid), f.cortes);
             faixa = f[categoria][raridade];
+            const d = textoPuro(sys.description);
+            resumo = d.length > 110 ? `${d.slice(0, 107).trim()}…` : d;
         }
         if (!raridade) raridade = ['comum', 'comum', 'incomum', 'raro', 'lendario'][patamar] ?? 'comum';
         return { categoria, patamar, raridade, magico, resumo, faixa };

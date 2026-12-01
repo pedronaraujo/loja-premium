@@ -173,6 +173,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             podePechinchar: loja.pechincha?.ativa && !fechada && !recusa,
             podeRoubar: loja.roubo?.ativo && !fechada,
             podeGrupo: loja.compraGrupo?.ativa,
+            temFundo: game.actors.some((a) => a.type === 'party' && (a.isOwner || isGM)),
             modoRoubo: this.modoRoubo,
             encomendas: (loja.encomendas?.lista ?? []).length,
             caixaTxt: loja.caixa?.limitado ? s.formatarPreco(loja.caixa.valor) : 'ilimitado',
@@ -263,7 +264,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!this.carrinho.length) return;
         let pagador = null;
         if (t.dataset.fundo) {
-            const grupos = game.actors.filter((a) => a.type === 'party' && a.isOwner);
+            const grupos = game.actors.filter((a) => a.type === 'party' && (a.isOwner || game.user.isGM));
             if (!grupos.length) return aviso('Nenhum fundo de grupo disponível para você.', 'warn');
             pagador = grupos[0].id;
         }
