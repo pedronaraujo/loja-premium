@@ -376,3 +376,40 @@
 .lp-raiz .lp-carrinho-linha span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lp-estilo-dh .lp-secao span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .lp-raiz .lp-voltar-mestre { border-color: var(--lp-accent, var(--lp-gold)) !important; font-weight: 700; }
+
+/* ================================================================ */
+/*  Janelas menores                                                 */
+/* ================================================================ */
+.lp-raiz { container-type: inline-size; container-name: loja; }
+@container loja (max-width: 980px) {
+  .lp-estilo-dh .lp-lateral { width: 150px; }
+  .lp-estilo-dh .lp-carrinho { width: 200px; }
+  .lp-estilo-dh .lp-banner-texto { right: 200px; }
+  .lp-estilo-dh .lp-banner-texto .lp-nome { font-size: 30px; }
+  .lp-estilo-dh .lp-humor { right: 186px; width: 150px; }
+  .lp-estilo-dh .lp-busca { width: 200px; }
+  .lp-estilo-dh .lp-lista .lp-resumo { display: none; }
+  .lp-estilo-eem .lp-eem-esquerda { width: 220px; }
+}
+@container loja (max-width: 760px) {
+  .lp-estilo-dh .lp-corpo { flex-wrap: wrap; overflow-y: auto; }
+  .lp-estilo-dh .lp-lateral { width: 100%; flex-direction: row; flex-wrap: wrap; overflow: visible; }
+  .lp-estilo-dh .lp-lateral-titulo, .lp-estilo-dh .lp-lateral .lp-espaco { display: none; }
+  .lp-estilo-dh .lp-secao { width: auto; }
+  .lp-estilo-dh .lp-trancada small { display: none; }
+  .lp-estilo-dh .lp-mestre { flex-direction: row; flex-wrap: wrap; width: 100%; margin-top: 4px; }
+  .lp-estilo-dh .lp-grade { flex: 1 1 100%; overflow: visible; min-height: 220px; }
+  .lp-estilo-dh .lp-carrinho { width: 100%; overflow: visible; }
+  .lp-estilo-dh .lp-humor { display: none; }
+  .lp-estilo-dh .lp-retrato-grande { width: 120px; height: 150px; }
+  .lp-estilo-dh .lp-banner-texto { right: 150px; }
+  .lp-estilo-dh .lp-barra { flex-wrap: wrap; }
+  .lp-estilo-dh .lp-busca { flex: 1 1 160px; width: auto; }
+  .lp-estilo-dh .lp-lista .lp-cartao-topo { flex: 1 1 auto; }
+  .lp-estilo-eem { flex-direction: column; overflow-y: auto; }
+  .lp-estilo-eem .lp-eem-esquerda { width: 100%; overflow: visible; }
+  .lp-estilo-eem .lp-eem-retrato { height: 100px; }
+  .lp-estilo-eem .lp-eem-principal { overflow: visible; min-height: 420px; }
+  .lp-estilo-eem .lp-thead, .lp-estilo-eem .lp-linha-item { grid-template-columns: 28px minmax(100px, 1fr) minmax(60px, 90px) minmax(60px, 90px) var(--lp-acao, 90px); }
+  .lp-estilo-eem .lp-col-esp { display: none; }
+}
