@@ -169,7 +169,10 @@ export async function desenharIcones() {
         const vao = Math.round(tam * 0.18);
         const cols = Math.max(1, Math.floor((b.width - vao) / (tam + vao)));
         const linhas = Math.max(1, Math.floor((b.height - vao) / (tam + vao)));
-        const itens = secao.itens.filter((x) => !x.oculto).slice(0, cols * linhas);
+        const todos = secao.itens.filter((x) => !x.oculto);
+        const cabem = cols * linhas;
+        const sobra = todos.length > cabem ? todos.length - cabem + 1 : 0;
+        const itens = sobra ? todos.slice(0, cabem - 1) : todos;
         const usadoL = Math.min(itens.length, cols) * (tam + vao) - vao;
         const usadoA = Math.ceil(itens.length / cols) * (tam + vao) - vao;
         const x0 = b.x + (b.width - usadoL) / 2;
@@ -208,6 +211,26 @@ export async function desenharIcones() {
             });
             CAMADA.addChild(caixa);
         }
+        if (sobra) {
+            // Selo "+N" no último lugar: há mais itens do que cabem na área
+            const n = itens.length;
+            const x = x0 + (n % cols) * (tam + vao);
+            const y = y0 + Math.floor(n / cols) * (tam + vao);
+            const selo = new PIXI.Container();
+            selo.position.set(x, y);
+            const g = new PIXI.Graphics();
+            g.beginFill(0x000000, 0.6).lineStyle(2, 0xe0aa45, 1).drawRoundedRect(0, 0, tam, tam, tam / 8).endFill();
+            const txt = new PIXI.Text(`+${sobra}`, { fontFamily: 'Signika', fontSize: Math.round(tam * 0.38), fill: 0xf1e4c8, fontWeight: 'bold' });
+            txt.anchor.set(0.5);
+            txt.position.set(tam / 2, tam / 2);
+            selo.addChild(g, txt);
+            selo.eventMode = 'static';
+            selo.cursor = 'pointer';
+            selo.on('pointerover', (ev) => mostrarDica(`<b>Mais ${sobra} itens</b>Chegue perto para ver todos.`, ev.clientX, ev.clientY));
+            selo.on('pointerout', esconderDica);
+            selo.on('pointertap', (ev) => { ev.stopPropagation(); clicarIcone(r, i.lojaId, secao.id, null); });
+            CAMADA.addChild(selo);
+        }
     }
 }
 
@@ -216,7 +239,7 @@ async function clicarIcone(regiao, lojaId, secaoId, item) {
     const tok = canvas.tokens.controlled.find((t) => t.document.regions?.has(regiao)) ?? null;
     if (!tok && !game.user.isGM) return aviso('Chegue perto da prateleira para pegar o item.', 'info');
     const { carrinhoDe, definirCarrinho } = await import('./apps/loja-app.mjs');
-    const esgotado = item.estoque != null && item.estoque <= 0;
+    const esgotado = !item || (item.estoque != null && item.estoque <= 0);
     if (!esgotado) {
         const lista = carrinhoDe(lojaId).map((c) => ({ ...c }));
         const c = lista.find((x) => x.uid === item.uid);
