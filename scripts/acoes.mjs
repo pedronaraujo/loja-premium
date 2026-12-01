@@ -480,6 +480,35 @@ export async function entregarEncomendas(lojaId) {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Conversar com o lojista                                            */
+/* ------------------------------------------------------------------ */
+
+aoPedido('conversar', async ({ lojaId, actorId }) => {
+    const loja = obterLoja(lojaId);
+    const actor = game.actors.get(actorId);
+    if (!loja || !actor) throw new Error('Loja ou personagem não encontrado.');
+    const sugestao = falaDoLojista(loja, 'conversa');
+    const content = `<div class="lp-dialogo"><p><b>${esc(actor.name)}</b> puxa conversa com <b>${esc(loja.lojista.nome)}</b>.</p>
+      <label class="lp-campo">O que ${esc(loja.lojista.nome)} responde <textarea name="texto" rows="3">${esc(sugestao)}</textarea></label>
+      <button type="button" data-lp-sortear><i class="fa-solid fa-dice"></i> Sortear outra fala</button></div>`;
+    const r = await DialogV2.wait({
+        window: { title: `Conversa — ${loja.nome}` }, content, rejectClose: false,
+        render: (_e, d) => {
+            d.element.querySelector('[data-lp-sortear]')?.addEventListener('click', () => {
+                d.element.querySelector('[name=texto]').value = falaDoLojista(obterLoja(lojaId), 'conversa');
+            });
+        },
+        buttons: [
+            { action: 'responder', label: 'Responder', icon: 'fa-solid fa-comment', default: true, callback: (_e, b) => b.form.elements.texto.value },
+            { action: 'ignorar', label: 'Ignorar', icon: 'fa-solid fa-xmark', callback: () => null }
+        ]
+    });
+    if (!r?.trim()) return { status: 'ignorada' };
+    await cartaoLojista(loja, { tipo: 'conversa', fala: r.trim() });
+    return { status: 'ok' };
+});
+
+/* ------------------------------------------------------------------ */
 /*  Abrir a loja para os jogadores                                     */
 /* ------------------------------------------------------------------ */
 

@@ -10,17 +10,33 @@ import { falaDoLojista } from '../chat.mjs';
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const esc = (t) => foundry.utils.escapeHTML?.(String(t ?? '')) ?? String(t ?? '');
 
+/** Carrinho de cada loja neste cliente, o mesmo na janela e na cena. */
+const CARRINHOS = new Map();
+export function carrinhoDe(lojaId) {
+    if (!CARRINHOS.has(lojaId)) CARRINHOS.set(lojaId, []);
+    return CARRINHOS.get(lojaId);
+}
+export function definirCarrinho(lojaId, lista) {
+    CARRINHOS.set(lojaId, lista);
+}
+
 const RARIDADE = { comum: 'Comum', incomum: 'Incomum', raro: 'Raro', lendario: 'Lendário', magico: 'Item mágico' };
+
+/** Re-renderiza as outras janelas/painéis da mesma loja (ex.: carrinho mudou). */
+function atualizarJanelasDaLoja(lojaId, exceto) {
+    for (const app of foundry.applications.instances.values()) {
+        if (app !== exceto && app.lojaId === lojaId && app.rendered && app instanceof LojaApp) app.render();
+    }
+}
 
 export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     constructor(lojaId, options = {}) {
-        super({ ...options, id: `loja-premium-${lojaId}` });
+        super({ ...options, id: options.id ?? `loja-premium-${lojaId}` });
         this.lojaId = lojaId;
         this.secaoAtual = null;
         this.busca = '';
         this.ordem = 'loja';
         this.vista = 'cartoes';
-        this.carrinho = [];
         this.modoRoubo = false;
         this.atorId = null;
     }
@@ -61,6 +77,15 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         dh: { template: path('templates/loja-dh.hbs'), scrollable: ['.lp-grade', '.lp-lateral'] },
         eem: { template: path('templates/loja-eem.hbs'), scrollable: ['.lp-tabela'] }
     };
+
+    get carrinho() {
+        return carrinhoDe(this.lojaId);
+    }
+
+    set carrinho(lista) {
+        definirCarrinho(this.lojaId, lista);
+        atualizarJanelasDaLoja(this.lojaId, this);
+    }
 
     get loja() {
         return obterLoja(this.lojaId);
@@ -135,7 +160,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
         // Carrinho (limpa o que saiu da prateleira)
         const todos = new Map(loja.secoes.flatMap((sec) => sec.itens.map((i) => [i.uid, { ...i, secaoId: sec.id }])));
-        this.carrinho = this.carrinho.filter((c) => todos.has(c.uid));
+        if (this.carrinho.some((c) => !todos.has(c.uid))) definirCarrinho(this.lojaId, this.carrinho.filter((c) => todos.has(c.uid)));
         const carrinho = this.carrinho.map((c) => {
             const it = todos.get(c.uid);
             const p = precoFinal(loja, it, ator).preco ?? 0;
@@ -244,18 +269,22 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     _onAddCarrinho(_e, t) {
         const { uid, secao } = t.dataset;
-        const c = this.carrinho.find((x) => x.uid === uid);
+        const lista = [...this.carrinho];
+        const c = lista.find((x) => x.uid === uid);
         if (c) c.qtd++;
-        else this.carrinho.push({ uid, secaoId: secao, qtd: 1 });
+        else lista.push({ uid, secaoId: secao, qtd: 1 });
+        this.carrinho = lista;
         this.render();
     }
 
     _onTirarCarrinho(_e, t) {
-        const i = this.carrinho.findIndex((x) => x.uid === t.dataset.uid);
+        const lista = this.carrinho.map((x) => ({ ...x }));
+        const i = lista.findIndex((x) => x.uid === t.dataset.uid);
         if (i >= 0) {
-            this.carrinho[i].qtd--;
-            if (this.carrinho[i].qtd <= 0) this.carrinho.splice(i, 1);
+            lista[i].qtd--;
+            if (lista[i].qtd <= 0) lista.splice(i, 1);
         }
+        this.carrinho = lista;
         this.render();
     }
 

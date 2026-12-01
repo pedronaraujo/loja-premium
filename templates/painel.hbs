@@ -1,0 +1,63 @@
+<div class="lp-raiz lp-estilo-{{estilo}} lp-painel {{temaClasses}}" style="{{temaEstilo}}">
+  {{#if vazio}}<p class="lp-vazio">Loja não encontrada.</p>{{else}}
+  <header class="lp-p-topo">
+    {{#if ehBalcao}}{{#if loja.lojista.retrato}}<img class="lp-p-retrato" src="{{loja.lojista.retrato}}" alt="">{{/if}}{{else}}<i class="fa-solid fa-boxes-stacked lp-p-icone"></i>{{/if}}
+    <div class="lp-p-titulos"><b data-tooltip="{{tituloPainel}}">{{tituloPainel}}</b><small>{{subtituloPainel}}</small></div>
+    <button type="button" class="lp-p-x" data-action="abrirJanela" data-tooltip="Abrir a loja em janela" aria-label="Abrir a loja em janela"><i class="fa-solid fa-up-right-from-square"></i></button>
+    {{#if semMoldura}}<button type="button" class="lp-p-x" data-action="fecharPainel" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>{{/if}}
+  </header>
+
+  {{#if fechadaTxt}}<div class="lp-aviso">{{fechadaTxt}}</div>{{/if}}
+  {{#if recusaTxt}}<div class="lp-aviso">“{{recusaTxt}}”</div>{{/if}}
+
+  {{#if ehBalcao}}
+    <div class="lp-p-humor"><span>{{humorTxt}} · {{humorPctTxt}}</span>{{#if carismaTxt}}<small>{{carismaTxt}}</small>{{/if}}</div>
+    {{#if acoesJogador}}
+    <div class="lp-p-acoes">
+      <button type="button" data-action="conversar"><i class="fa-solid fa-comment-dots"></i> Conversar</button>
+      {{#if podePechinchar}}<button type="button" data-action="pechinchar"><i class="fa-solid fa-comments-dollar"></i> Pechinchar</button>{{/if}}
+      {{#if podeVender}}<button type="button" data-action="vender"><i class="fa-solid fa-hand-holding-dollar"></i> Vender</button>{{/if}}
+      {{#if podeRoubar}}<button type="button" class="{{#if modoRoubo}}lp-ativo{{/if}}" data-action="modoRoubo"><i class="fa-solid fa-mask"></i> {{#if modoRoubo}}Desistir do furto{{else}}Furtar{{/if}}</button>{{/if}}
+    </div>
+    {{/if}}
+  {{else}}
+    {{#if secaoBloqueada}}<p class="lp-vazio">Uma cortina cobre esta prateleira.</p>{{/if}}
+    <div class="lp-p-lista">
+      {{#each itens}}
+        <div class="lp-p-item lp-rar-{{raridade}} {{#if esgotado}}lp-esgotado{{/if}}">
+          <button type="button" class="lp-p-img" data-action="verItem" data-uuid="{{uuid}}" aria-label="Ver {{nome}}"><img src="{{img}}" alt=""></button>
+          <div class="lp-p-info"><b data-tooltip="{{nome}}">{{nome}}</b><small data-tooltip="{{resumo}}">{{#if raridadeTxt}}{{raridadeTxt}} · {{/if}}{{estoqueTxt}}{{#if resumo}} · {{resumo}}{{/if}}</small></div>
+          <span class="lp-p-preco" data-tooltip="{{#if partesTxt}}{{partesTxt}}{{else}}{{precoTxt}}{{/if}}">{{precoTxt}}</span>
+          {{#if ../acoesJogador}}
+            {{#if podeRoubar}}<button type="button" class="lp-p-btn lp-roubar" data-action="roubar" data-secao="{{secaoId}}" data-uid="{{uid}}" aria-label="Furtar"><i class="fa-solid fa-mask"></i></button>
+            {{else if podeComprar}}<button type="button" class="lp-p-btn {{#if noCarrinho}}lp-ativo{{/if}}" data-action="addCarrinho" data-secao="{{secaoId}}" data-uid="{{uid}}" aria-label="Pôr no carrinho"><i class="fa-solid fa-cart-plus"></i></button>
+            {{else if podeEncomendar}}<button type="button" class="lp-p-btn" data-action="encomendar" data-secao="{{secaoId}}" data-uid="{{uid}}" data-tooltip="Encomendar" aria-label="Encomendar"><i class="fa-solid fa-truck"></i></button>{{/if}}
+          {{/if}}
+        </div>
+      {{else}}
+        {{#unless secaoBloqueada}}<p class="lp-vazio">Prateleira vazia.</p>{{/unless}}
+      {{/each}}
+    </div>
+  {{/if}}
+
+  <footer class="lp-p-rodape">
+    <div class="lp-p-saldo"><i class="fa-solid fa-coins"></i> {{#if ator}}{{ator.name}}: {{/if}}<b>{{saldoTxt}}</b></div>
+    {{#if temCarrinho}}
+      <div class="lp-p-carrinho">
+        {{#each carrinho}}<div class="lp-carrinho-linha"><span data-tooltip="{{nome}}">{{#if (gt qtd 1)}}{{qtd}}× {{/if}}{{nome}}</span><b>{{valorTxt}}</b><button type="button" class="lp-btn-icone" data-action="tirarCarrinho" data-uid="{{uid}}" aria-label="Tirar"><i class="fa-solid fa-minus"></i></button></div>{{/each}}
+        <div class="lp-p-total"><span>Total</span><b>{{totalTxt}}</b></div>
+      </div>
+      {{#if acoesJogador}}
+        {{#if podePagarAqui}}
+          <div class="lp-p-pagar">
+            {{#if podeGrupo}}<button type="button" data-action="comprarGrupo"><i class="fa-solid fa-users"></i> Em grupo</button>{{/if}}
+            <button type="button" class="lp-p-principal" data-action="comprar" {{#if semDinheiro}}disabled{{/if}}>{{#if semDinheiro}}Dinheiro insuficiente{{else}}Pagar{{/if}}</button>
+          </div>
+        {{else}}
+          <small class="lp-dica">Leve até o balcão de {{loja.lojista.nome}} para pagar.</small>
+        {{/if}}
+      {{/if}}
+    {{/if}}
+  </footer>
+  {{/if}}
+</div>

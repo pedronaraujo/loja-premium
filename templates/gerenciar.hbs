@@ -232,6 +232,49 @@
     </section>
   {{/if}}
 
+  {{#if (eq aba "cena")}}
+    <section>
+      <h3>Loja em cena</h3>
+      <p class="lp-dica">A loja também pode ficar dentro de uma cena: o jogador anda com o token e, ao chegar numa prateleira ou no balcão, vê os itens e as opções. A janela da loja continua funcionando normalmente.</p>
+      <div class="lp-linha">
+        <label class="lp-campo">Cena da loja <select data-campo="cena.sceneId"><option value="">— nenhuma —</option>{{#each cenas}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+        <label class="lp-campo">Como mostrar os itens <select data-campo="cena.exibicao">{{#each exibicoes}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+      </div>
+      <p class="lp-dica">Cada jogador ainda pode escolher o próprio jeito nas configurações do módulo.</p>
+    </section>
+    {{#if cenaLigada}}
+    <section>
+      <div class="lp-g-linha"><h3>Ícones nas prateleiras — padrão da cena</h3><span class="lp-espaco"></span><button type="button" data-action="irParaCena"><i class="fa-solid fa-map"></i> Ir para a cena</button></div>
+      <div class="lp-linha">
+        <label class="lp-check"><input type="checkbox" data-c-campo="icones" {{#if cenaIcones}}checked{{/if}}> Mostrar os ícones dos itens sobre as prateleiras</label>
+        <label class="lp-campo lp-curto">Tamanho (quadrados) <select data-c-campo="tamanho">{{#each tamanhos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{v}}</option>{{/each}}</select></label>
+        <button type="button" data-action="aplicarIconesCena"><i class="fa-solid fa-wand-magic-sparkles"></i> Aplicar este padrão a todas as prateleiras</button>
+      </div>
+    </section>
+    <section>
+      <div class="lp-g-linha"><h3>Áreas da cena “{{cenaNome}}”</h3><span class="lp-espaco"></span>
+        <button type="button" data-action="novaArea" data-tipo="prateleira"><i class="fa-solid fa-plus"></i> Nova prateleira</button>
+        <button type="button" data-action="novaArea" data-tipo="balcao"><i class="fa-solid fa-plus"></i> Novo balcão</button></div>
+      <p class="lp-dica">Desenhe áreas com a ferramenta <b>Regiões</b> do Foundry (ou use os botões acima) e diga aqui o que cada uma é. Prateleira mostra uma seção; balcão abre conversa, venda, pechincha e o pagamento.</p>
+      {{#each regioes}}
+        <div class="lp-g-area">
+          <span class="lp-g-cor" style="background: {{cor}}"></span><b class="lp-g-area-nome" data-tooltip="{{nome}}">{{nome}}</b>
+          {{#if deOutraLoja}}<small>(usada por outra loja)</small>{{else}}
+          <select data-regiao="{{id}}" data-r-campo="tipo" aria-label="Uso da área"><option value="" {{#unless tipo}}selected{{/unless}}>— não usar —</option><option value="prateleira" {{#if prateleira}}selected{{/if}}>Prateleira</option><option value="balcao" {{#if balcao}}selected{{/if}}>Balcão do lojista</option></select>
+          {{#if prateleira}}
+            <select data-regiao="{{id}}" data-r-campo="secaoId" aria-label="Seção">{{#each secoes}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+            <select data-regiao="{{id}}" data-r-campo="icones" aria-label="Ícones"><option value="cena" {{#if (eq icones "cena")}}selected{{/if}}>Ícones: padrão da cena</option><option value="sim" {{#if (eq icones "sim")}}selected{{/if}}>Com ícones</option><option value="nao" {{#if (eq icones "nao")}}selected{{/if}}>Sem ícones</option></select>
+          {{/if}}
+          {{#if balcao}}
+            <select data-regiao="{{id}}" data-r-campo="tokenId" aria-label="Token do lojista"><option value="">Token do lojista…</option>{{#each tokens}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+          {{/if}}
+          {{/if}}
+        </div>
+      {{else}}<p class="lp-dica">Nenhuma área nesta cena ainda.</p>{{/each}}
+    </section>
+    {{/if}}
+  {{/if}}
+
   {{#if (eq aba "falas")}}
     <p class="lp-dica">As mensagens no chat saem em nome do lojista. Marque as falas que podem aparecer; a loja sorteia entre elas.</p>
     {{#each falas}}
