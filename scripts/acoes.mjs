@@ -1,7 +1,7 @@
 import { MOD, novoId, limitar } from './util.mjs';
 import { sistema } from './sistemas/index.mjs';
 import { aoPedido, aoAviso, avisar, pedir } from './socket.mjs';
-import { obterLoja, salvarLoja, precoFinal, regraPovo, lojaFechadaPara, secaoVisivel, variarHumor, propagarGrupo, registrar, humorRotulo, fatorHumor, todasLojas } from './loja.mjs';
+import { obterLoja, salvarLoja, precoFinal, regraPovo, lojaFechadaPara, secaoVisivel, variarHumor, propagarGrupo, registrar, humorRotulo, fatorHumor, todasLojas, humorDaCompra } from './loja.mjs';
 import { cartaoLojista, falaDoLojista } from './chat.mjs';
 import { itemDeUuid } from './catalogo.mjs';
 
@@ -84,7 +84,7 @@ aoPedido('comprar', async ({ lojaId, actorId, itens, pagador }) => {
         if (item.estoque != null) item.estoque -= qtd;
     }
     if (loja.caixa?.limitado) loja.caixa.valor += total;
-    const ganho = Math.min(5, Math.floor(total / (s.estilo === 'eem' ? 9 : 100)) * (loja.humorPorCompra ?? 1));
+    const ganho = humorDaCompra(loja, total);
     if (ganho) variarHumor(loja, ganho);
     registrar(loja, { tipo: 'compra', quem: actor.name, texto: linhas.map((l) => `${l.qtd}× ${l.item.nome}`).join(', '), valor: total });
     await salvarLoja(loja);
@@ -384,8 +384,11 @@ aoPedido('compraGrupo', async ({ lojaId, actorId, itens, pagadores, divisao }) =
         if (item?.estoque != null) item.estoque -= l.qtd;
     }
     if (l2.caixa?.limitado) l2.caixa.valor += total;
+    const ganhoGrupo = humorDaCompra(l2, total);
+    if (ganhoGrupo) variarHumor(l2, ganhoGrupo);
     registrar(l2, { tipo: 'compra', quem: atores.map((a) => a.name).join(', '), texto: `(em grupo) ${resumo.itens.join(', ')}`, valor: total });
     await salvarLoja(l2);
+    if (ganhoGrupo) await propagarGrupo(l2, { humor: ganhoGrupo });
     await cartaoLojista(l2, { tipo: 'compra', titulo: 'Compra em grupo', linhas: linhas.map((l) => ({ img: l.item.img, nome: l.item.nome, valor: s.formatarPreco(l.preco * l.qtd) })), total: s.formatarPreco(total), rodape: resumo.partes.join(' · ') });
     return { status: 'aprovada' };
 });

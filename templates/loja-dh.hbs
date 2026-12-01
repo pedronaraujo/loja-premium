@@ -66,8 +66,8 @@
     </select>
     <button type="button" class="lp-ferramenta {{#unless vistaLista}}lp-ativo{{/unless}}" data-action="vista" data-vista="cartoes" aria-label="Cartões"><i class="fa-solid fa-grip"></i></button>
     <button type="button" class="lp-ferramenta {{#if vistaLista}}lp-ativo{{/if}}" data-action="vista" data-vista="lista" aria-label="Lista"><i class="fa-solid fa-list"></i></button>
-    {{#if isGM}}
-      <select name="lp-ator" aria-label="Ver como"><option value="">Ver como…</option>{{#each atores}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+    {{#if mestreComoJogador}}
+      <select name="lp-ator" aria-label="Personagem" data-tooltip="Personagem que você está usando">{{#each atores}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
     {{/if}}
     <span class="lp-espaco"></span>
     <div class="lp-carteira" title="{{saldoDen}}">
@@ -84,15 +84,21 @@
       <div class="lp-lateral-titulo">Seções</div>
       {{#each secoes}}
         <button type="button" class="lp-secao {{#if ativa}}lp-ativo{{/if}} {{#if secreta}}lp-secreta{{/if}}" data-action="secao" data-id="{{id}}">
-          <span>{{#if secreta}}<i class="fa-solid fa-key"></i> {{/if}}{{nome}}</span><small>{{n}}</small>
+          <span data-tooltip="{{nome}}">{{#if secreta}}<i class="fa-solid fa-key"></i> {{/if}}{{nome}}</span><small>{{n}}</small>
         </button>
       {{/each}}
       <span class="lp-espaco"></span>
       {{#each trancadas}}
         <div class="lp-trancada"><i class="fa-solid fa-lock"></i><span><b>{{nome}}</b><small>Algo escondido atrás da cortina…</small></span></div>
       {{/each}}
-      {{#if isGM}}
+      {{#if mestreComoJogador}}
         <div class="lp-mestre">
+          <small>Você está vendo como um jogador.</small>
+          <button type="button" class="lp-voltar-mestre" data-action="verComoJogador"><i class="fa-solid fa-crown"></i> Voltar à visão do mestre</button>
+        </div>
+      {{else if isGM}}
+        <div class="lp-mestre">
+          <button type="button" data-action="verComoJogador"><i class="fa-solid fa-user"></i> Ver como um jogador</button>
           <button type="button" data-action="sortear"><i class="fa-solid fa-dice"></i> Sortear seção</button>
           {{#if secao.secreta}}<button type="button" data-action="liberarSecao" data-secao="{{secao.id}}"><i class="fa-solid fa-unlock"></i> {{#if secao.liberada}}Trancar de novo{{else}}Liberar para todos{{/if}}</button>{{/if}}
           <button type="button" data-action="abrirFechar"><i class="fa-solid {{#if loja.aberta}}fa-door-closed{{else}}fa-door-open{{/if}}"></i> {{#if loja.aberta}}Fechar loja{{else}}Abrir loja{{/if}}</button>
@@ -106,21 +112,21 @@
     </nav>
 
     <div class="lp-grade {{#if vistaLista}}lp-lista{{/if}} {{#if modoRoubo}}lp-roubando{{/if}}">
-      {{#unless itens.length}}<p class="lp-vazio">{{#if isGM}}Seção vazia. Use “Sortear seção” ou arraste itens para cá.{{else}}Nada nesta prateleira.{{/if}}</p>{{/unless}}
+      {{#unless itens.length}}<p class="lp-vazio">{{#if controlesMestre}}Seção vazia. Use “Sortear seção” ou arraste itens para cá.{{else}}Nada nesta prateleira.{{/if}}</p>{{/unless}}
       {{#each itens}}
         <article class="lp-cartao lp-rar-{{raridade}} {{#if esgotado}}lp-esgotado{{/if}} {{#if travado}}lp-travado{{/if}}">
           {{#if combina}}<span class="lp-combina"><i class="fa-solid fa-star"></i> Combina com você</span>{{/if}}
           <div class="lp-cartao-topo">
             <button type="button" class="lp-icone" data-action="verItem" data-uuid="{{uuid}}" aria-label="Ver {{nome}}"><img src="{{img}}" alt=""></button>
             <div class="lp-cartao-titulo">
-              <span class="lp-item-nome" title="{{nome}}">{{nome}}</span>
-              <small>{{categoriaTxt}}{{#if patamarTxt}} · {{patamarTxt}}{{/if}}</small>
+              <span class="lp-item-nome" data-tooltip="{{nome}}">{{nome}}</span>
+              <small data-tooltip="{{categoriaTxt}}{{#if patamarTxt}} · {{patamarTxt}}{{/if}}">{{categoriaTxt}}{{#if patamarTxt}} · {{patamarTxt}}{{/if}}</small>
               <span class="lp-raridade">{{raridadeTxt}}{{#if raridadeTxt}} · {{/if}}{{estoqueTxt}}</span>
             </div>
           </div>
-          <p class="lp-resumo">{{resumo}}</p>
+          <p class="lp-resumo" data-tooltip="{{resumo}}">{{resumo}}</p>
           <div class="lp-cartao-base">
-            <span class="lp-preco" title="{{partesTxt}}">{{#if mudou}}<s>{{precoBaseTxt}}</s>{{/if}}{{precoTxt}}</span>
+            <span class="lp-preco" data-tooltip="{{#if partesTxt}}{{partesTxt}}{{else}}{{precoTxt}}{{/if}}">{{#if mudou}}<s>{{precoBaseTxt}}</s>{{/if}}{{precoTxt}}</span>
             <span class="lp-espaco"></span>
             {{#if ../controlesMestre}}
               <input class="lp-mini" type="number" data-editar="preco" data-secao="{{secaoId}}" data-uid="{{uid}}" value="{{preco}}" aria-label="Preço base" title="Preço base">
@@ -142,7 +148,7 @@
     <aside class="lp-carrinho" aria-label="Carrinho">
       <div class="lp-carrinho-titulo"><i class="fa-solid fa-cart-shopping"></i> Carrinho</div>
       {{#each carrinho}}
-        <div class="lp-carrinho-linha"><span>{{#if (gt qtd 1)}}{{qtd}}× {{/if}}{{nome}}</span><b>{{valorTxt}}</b><button type="button" class="lp-btn-icone" data-action="tirarCarrinho" data-uid="{{uid}}" aria-label="Tirar"><i class="fa-solid fa-minus"></i></button></div>
+        <div class="lp-carrinho-linha"><span data-tooltip="{{nome}}">{{#if (gt qtd 1)}}{{qtd}}× {{/if}}{{nome}}</span><b>{{valorTxt}}</b><button type="button" class="lp-btn-icone" data-action="tirarCarrinho" data-uid="{{uid}}" aria-label="Tirar"><i class="fa-solid fa-minus"></i></button></div>
       {{else}}
         <p class="lp-dica">Clique no carrinho de um item para adicioná-lo.</p>
       {{/each}}

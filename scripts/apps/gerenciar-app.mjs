@@ -73,6 +73,7 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const loja = obterLoja(this.lojaId);
         const s = sistema();
         if (!loja) return { vazio: true };
+        loja.humorACada ??= s.estilo === 'eem' ? 9 : 100;
         const estilo = s.estilo;
         const pecas = pecasDoTema(loja, estilo);
         const temas = Object.entries(temasDoEstilo(estilo)).map(([id, t]) => ({ id, nome: t.nome, sel: id === loja.tema.base }));
@@ -122,7 +123,12 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
             vendaCats: marcar(cats, loja.venda.categorias),
             humorTxt: humorRotulo(loja.humor), humorPct: Math.round((fatorHumor(loja) - 1) * 100),
             exemploTxt: `${s.formatarPreco(exemploPreco)} sai por ${s.formatarPreco(Math.round(exemploPreco * fatorHumor(loja)))}`,
-            povos, regrasPovo: (loja.regrasPovo ?? []).map((r, i) => ({ ...r, i, povosLista: povos.map((p) => ({ nome: p, sel: p === r.povo })) })),
+            humorCompraTxt: loja.humorACada > 0 ? `Uma compra de ${s.formatarPreco(loja.humorACada * 10)} sobe o humor em 10 pontos; a sobra não acumula para a próxima compra.` : 'Compras não mudam o humor.',
+            povos, regrasPovo: (loja.regrasPovo ?? []).map((r, i) => ({
+                ...r, i, porPersonagem: r.tipo === 'personagem',
+                povosLista: povos.map((p) => ({ nome: p, sel: p === r.povo })),
+                personagens: game.actors.filter((a) => s.tiposAtor.includes(a.type)).map((a) => ({ id: a.id, nome: a.name, sel: a.id === r.actorId }))
+            })),
             guardas,
             falas: Object.entries(TIPOS_FALA).map(([tipo, nome]) => ({ tipo, nome, lista: loja.lojista.falas?.[tipo] ?? [] })),
             grupos: gruposMundo.map((g) => ({ ...g, sel: loja.grupos?.includes(g.id) })),
@@ -308,7 +314,7 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /* Regras */
     async _onNovaRegra() {
-        await alterarLoja(this.lojaId, (l) => { l.regrasPovo.push({ povo: '', acao: 'sobretaxa', pct: 25 }); });
+        await alterarLoja(this.lojaId, (l) => { l.regrasPovo.push({ tipo: 'povo', povo: '', actorId: '', acao: 'sobretaxa', pct: 25 }); });
     }
     async _onRemoverRegra(_e, t) {
         await alterarLoja(this.lojaId, (l) => { l.regrasPovo.splice(Number(t.dataset.regra), 1); });

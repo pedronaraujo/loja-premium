@@ -74,7 +74,7 @@ export function novaLoja(dados = {}) {
         barrados: [],
         humor: 50,
         humorVariacao: 25,
-        humorPorCompra: 1,
+        humorACada: s?.estilo === 'eem' ? 9 : 100,
         carismaPorPonto: 2,
         eventos: [],
         grupos: [],
@@ -138,11 +138,15 @@ function pctEventos(loja, item) {
     return eventosAtivos(loja).reduce((t, e) => (e.categorias?.length && !e.categorias.includes(item.categoria) ? t : t + Number(e.pct || 0)), 0);
 }
 
+/** Regra do lojista para este personagem: primeiro a regra pessoal, depois a de ancestralidade/povo. */
 export function regraPovo(loja, actor) {
     const s = sistema();
     if (!actor || !s) return null;
+    const regras = loja.regrasPovo ?? [];
+    const pessoal = regras.find((r) => r.tipo === 'personagem' && r.actorId === actor.id);
+    if (pessoal) return { ...pessoal, povo: actor.name };
     const povo = s.povo(actor).toLowerCase();
-    return (loja.regrasPovo ?? []).find((r) => r.povo && r.povo.toLowerCase() === povo) ?? null;
+    return regras.find((r) => (r.tipo ?? 'povo') === 'povo' && r.povo && r.povo.toLowerCase() === povo) ?? null;
 }
 
 export function pechinchaAtiva(loja, actor) {
@@ -212,6 +216,13 @@ export function lojasDoGrupo(loja) {
 }
 
 /** Aplica uma mudança de humor na loja e no grupo. */
+/** Pontos de humor que uma compra rende: 1 a cada X gastos na mesma compra (a sobra não acumula). */
+export function humorDaCompra(loja, total) {
+    const cada = Number(loja.humorACada ?? (sistema()?.estilo === 'eem' ? 9 : 100));
+    if (!cada || cada <= 0) return 0;
+    return Math.floor(total / cada);
+}
+
 export function variarHumor(loja, delta) {
     loja.humor = limitar(Math.round(loja.humor + delta), 0, 100);
 }

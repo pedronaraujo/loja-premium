@@ -15,9 +15,9 @@
       <label class="lp-campo">Título do lojista <input type="text" data-campo="lojista.titulo" value="{{loja.lojista.titulo}}" placeholder="Ferreiro, Boticária…"></label>
     </section>
     <section class="lp-g-imagens">
-      <div class="lp-g-imagem"><span>Imagem da loja (banner)</span>{{#if loja.imagem}}<img src="{{loja.imagem}}" alt="">{{else}}<div class="lp-g-sem">sem imagem</div>{{/if}}<button type="button" data-action="imagem" data-alvo="imagem">Escolher</button></div>
-      <div class="lp-g-imagem"><span>Retrato do lojista</span>{{#if loja.lojista.retrato}}<img src="{{loja.lojista.retrato}}" alt="">{{else}}<div class="lp-g-sem">sem imagem</div>{{/if}}<button type="button" data-action="imagem" data-alvo="lojista.retrato">Escolher</button></div>
-      <div class="lp-g-imagem"><span>Imagem do token na cena</span>{{#if loja.tokenImg}}<img src="{{loja.tokenImg}}" alt="">{{else}}<div class="lp-g-sem">usa o retrato</div>{{/if}}<button type="button" data-action="imagem" data-alvo="tokenImg">Escolher</button></div>
+      <div class="lp-g-imagem"><span>Imagem da loja (banner)</span><small class="lp-dica">{{#if dh}}Proporção 5:1, ex.: 2000 × 400 px. O lado direito fica atrás do retrato no layout Vitrine.{{else}}Proporção 5:1, ex.: 2000 × 400 px.{{/if}}</small>{{#if loja.imagem}}<img src="{{loja.imagem}}" alt="">{{else}}<div class="lp-g-sem">sem imagem</div>{{/if}}<button type="button" data-action="imagem" data-alvo="imagem">Escolher</button></div>
+      <div class="lp-g-imagem"><span>Retrato do lojista</span><small class="lp-dica">{{#if dh}}Proporção 4:5 (vertical), ex.: 800 × 1000 px.{{else}}PNG com fundo transparente, proporção 3:2 (deitada), ex.: 600 × 400 px, como as artes da ficha.{{/if}}</small>{{#if loja.lojista.retrato}}<img src="{{loja.lojista.retrato}}" alt="">{{else}}<div class="lp-g-sem">sem imagem</div>{{/if}}<button type="button" data-action="imagem" data-alvo="lojista.retrato">Escolher</button></div>
+      <div class="lp-g-imagem"><span>Imagem do token na cena</span><small class="lp-dica">Quadrada 1:1, ex.: 400 × 400 px.</small>{{#if loja.tokenImg}}<img src="{{loja.tokenImg}}" alt="">{{else}}<div class="lp-g-sem">usa o retrato</div>{{/if}}<button type="button" data-action="imagem" data-alvo="tokenImg">Escolher</button></div>
     </section>
     <section>
       <h3>Na cena</h3>
@@ -136,9 +136,9 @@
       <div class="lp-linha">
         <label class="lp-campo">Humor ({{loja.humor}} · {{humorTxt}}) <input type="range" min="0" max="100" data-campo="humor" value="{{loja.humor}}"></label>
         <label class="lp-campo">Variação máxima de preço (%) <input type="number" min="0" max="90" data-campo="humorVariacao" value="{{loja.humorVariacao}}"></label>
-        <label class="lp-campo">Humor ganho por compra grande <input type="number" min="0" max="10" data-campo="humorPorCompra" value="{{loja.humorPorCompra}}"></label>
+        <label class="lp-campo">Humor sobe 1 ponto a cada ({{unidade}} gastas numa compra) <input type="number" min="0" data-campo="humorACada" value="{{loja.humorACada}}" placeholder="0 = não sobe"></label>
       </div>
-      <p class="lp-dica">Agora: {{exemploTxt}} ({{humorPct}}%).</p>
+      <p class="lp-dica">Agora: {{exemploTxt}} ({{humorPct}}%). {{humorCompraTxt}}</p>
       <label class="lp-campo">Desconto por ponto de {{s.nomeCarisma}} com humor neutro (%) <input type="number" step="0.5" data-campo="carismaPorPonto" value="{{loja.carismaPorPonto}}"></label>
       <p class="lp-dica">Com humor 100 cada ponto vale o dobro; com humor 0, nada.</p>
     </section>
@@ -214,10 +214,16 @@
       </div>
     </section>
     <section>
-      <div class="lp-g-linha"><h3>Regras por {{s.nomePovo}}</h3><span class="lp-espaco"></span><button type="button" data-action="novaRegra"><i class="fa-solid fa-plus"></i> Nova regra</button></div>
+      <div class="lp-g-linha"><h3>Regras por {{s.nomePovo}} ou personagem</h3><span class="lp-espaco"></span><button type="button" data-action="novaRegra"><i class="fa-solid fa-plus"></i> Nova regra</button></div>
+      <p class="lp-dica">A regra de um personagem vale mais que a da {{s.nomePovo}} dele.</p>
       {{#each regrasPovo}}
         <div class="lp-linha">
-          <label class="lp-campo">{{../s.nomePovo}} <select data-campo="povo" data-regra="{{i}}"><option value="">—</option>{{#each povosLista}}<option value="{{nome}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+          <label class="lp-campo lp-curto">Vale para <select data-campo="tipo" data-regra="{{i}}"><option value="povo" {{#unless porPersonagem}}selected{{/unless}}>{{../s.nomePovo}}</option><option value="personagem" {{#if porPersonagem}}selected{{/if}}>Personagem</option></select></label>
+          {{#if porPersonagem}}
+            <label class="lp-campo">Personagem <select data-campo="actorId" data-regra="{{i}}"><option value="">—</option>{{#each personagens}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+          {{else}}
+            <label class="lp-campo">{{../s.nomePovo}} <select data-campo="povo" data-regra="{{i}}"><option value="">—</option>{{#each povosLista}}<option value="{{nome}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+          {{/if}}
           <label class="lp-campo">O lojista <select data-campo="acao" data-regra="{{i}}"><option value="recusar" {{#if (eq acao "recusar")}}selected{{/if}}>se recusa a vender</option><option value="sobretaxa" {{#if (eq acao "sobretaxa")}}selected{{/if}}>cobra mais caro</option></select></label>
           <label class="lp-campo lp-curto">% a mais <input type="number" data-campo="pct" data-regra="{{i}}" value="{{pct}}"></label>
           <button type="button" data-action="removerRegra" data-regra="{{i}}" aria-label="Remover"><i class="fa-solid fa-trash"></i></button>

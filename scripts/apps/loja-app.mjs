@@ -52,7 +52,8 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             gerenciar: LojaApp.prototype._onGerenciar,
             livro: LojaApp.prototype._onLivro,
             liberarSecao: LojaApp.prototype._onLiberarSecao,
-            entregar: LojaApp.prototype._onEntregar
+            entregar: LojaApp.prototype._onEntregar,
+            verComoJogador: LojaApp.prototype._onVerComoJogador
         }
     };
 
@@ -108,7 +109,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
                 precoFinal: preco,
                 precoTxt: s.formatarPreco(preco),
                 precoBaseTxt: s.formatarPreco(it.preco),
-                partesTxt: partes.map((p) => `${p.nome}: ${p.pct > 0 ? '+' : ''}${p.pct}%`).join('\n'),
+                partesTxt: partes.length ? [`Preço base: ${s.formatarPreco(it.preco)}`, ...partes.map((p) => `${p.nome}: ${p.pct > 0 ? '+' : ''}${p.pct}%`)].join('<br>') : '',
                 mudou: preco != null && it.preco != null && preco !== it.preco,
                 estoqueTxt: it.estoque == null ? '∞' : `×${it.estoque}`,
                 esgotado,
@@ -149,7 +150,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const eventos = eventosAtivos(loja).map((e) => ({ nome: e.nome, pctTxt: e.pct ? `${e.pct > 0 ? '+' : ''}${e.pct}%` : '' }));
 
         return {
-            loja, s, isGM, estilo: s.estilo, controlesMestre: visaoMestre, acoesJogador: comoJogador,
+            loja, s, isGM, estilo: s.estilo, controlesMestre: visaoMestre, acoesJogador: comoJogador, mestreComoJogador: isGM && !!this.atorId,
             temaEstilo: estiloInline(vars), temaClasses: vars.classes ?? '',
             layout: loja.layout ?? 'vitrine',
             ehVitrine: (loja.layout ?? 'vitrine') === 'vitrine', ehBalcao: loja.layout === 'balcao', ehLetreiro: loja.layout === 'letreiro', ehCompacto: loja.layout === 'compacto',
@@ -451,6 +452,23 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             const sec = l.secoes.find((x) => x.id === t.dataset.secao);
             if (sec) sec.liberada = !sec.liberada;
         });
+    }
+
+    /** O mestre passa a ver e usar a loja como um jogador (ou volta à visão do mestre). */
+    _onVerComoJogador() {
+        if (this.atorId) {
+            this.atorId = null;
+        } else {
+            const s = sistema();
+            const doJogador = game.users.find((u) => !u.isGM && u.character)?.character;
+            const qualquer = game.actors.find((a) => s.tiposAtor.includes(a.type) && a.hasPlayerOwner) ?? game.actors.find((a) => s.tiposAtor.includes(a.type));
+            const a = doJogador ?? qualquer;
+            if (!a) return aviso('Não há fichas de personagem no mundo.', 'warn');
+            this.atorId = a.id;
+            aviso(`Vendo a loja como ${a.name}. Troque o personagem na lista ao lado.`);
+        }
+        this.carrinho = [];
+        this.render();
     }
 
     async _onEntregar() {
