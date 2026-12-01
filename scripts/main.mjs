@@ -130,6 +130,22 @@ Hooks.once('init', aoIniciar);
 Hooks.once('ready', aoFicarPronto);
 Hooks.on('renderActorDirectory', botaoLojas);
 
+/** Atalho "Lojas" na barra de ferramentas da esquerda (controles de token), para mestre e jogadores. */
+Hooks.on('getSceneControlButtons', (controles) => {
+    if (!sistema()) return;
+    const tokens = controles.tokens ?? controles.token;
+    if (!tokens?.tools) return;
+    tokens.tools.lojaPremium = {
+        name: 'lojaPremium',
+        title: 'Lojas',
+        icon: 'fa-solid fa-store',
+        order: Object.keys(tokens.tools).length + 1,
+        button: true,
+        visible: true,
+        onChange: () => lojas()
+    };
+});
+
 /**
  * Teste sem instalar: carrega esta versão por cima da página atual.
  * import(`${base}scripts/main.mjs`).then(m => m.devBoot(base))
