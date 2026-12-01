@@ -519,7 +519,7 @@
 /* Cartão do item */
 .lp-estante .lp-e-cartao { position: absolute; right: 16px; top: 16px; bottom: 16px; width: min(320px, 45%); z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 14px; overflow-y: auto; background: var(--e-fundo); color: var(--e-texto); border: 2px solid var(--lp-rar, var(--e-linha)); border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
 .lp-estante .lp-e-cartao.lp-rar-incomum { --lp-rar: #62c56d; } .lp-estante .lp-e-cartao.lp-rar-raro { --lp-rar: #5aa3ee; } .lp-estante .lp-e-cartao.lp-rar-lendario { --lp-rar: #f2a63a; } .lp-estante .lp-e-cartao.lp-rar-magico { --lp-rar: #9b6fd6; }
-.lp-estante .lp-e-x { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--e-linha); background: var(--e-fundo2); }
+.lp-estante .lp-e-cartao > .lp-e-x { position: absolute; z-index: 1; right: 8px; top: 8px; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--e-linha); background: var(--e-fundo2); }
 .lp-estante .lp-e-c-topo { display: flex; gap: 10px; align-items: flex-start; padding-right: 24px; }
 .lp-estante .lp-e-c-img { flex: none; display: grid; place-items: center; width: 72px; height: 72px; padding: 6px; border-radius: 8px; border: 2px solid var(--lp-rar, var(--e-linha)); background: rgba(0,0,0,.35); }
 .lp-estante .lp-e-c-img img { width: 100%; height: 100%; object-fit: contain; }
@@ -537,6 +537,6 @@
 .lp-estante .lp-e-qtd button { width: 28px; height: 28px; padding: 0; border-radius: 6px; border: 1px solid var(--e-linha); background: var(--e-fundo2); }
 .lp-estante .lp-e-qtd span { min-width: 22px; text-align: center; font-weight: 700; }
 .lp-estante .lp-e-qtd b { margin-left: auto; }
-.lp-estante .lp-e-cartao > button { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--e-linha); background: var(--e-fundo2); }
+.lp-estante .lp-e-cartao > button:not(.lp-e-x) { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--e-linha); background: var(--e-fundo2); }
 .lp-estante .lp-e-cartao > .lp-e-principal { background: var(--e-destaque); color: var(--e-sobre); border-color: var(--e-destaque); font-weight: 700; font-size: 15px; }
 .lp-estante .lp-e-cartao > .lp-roubar { background: #7a2222; border-color: #c0392b; color: #fff; }
