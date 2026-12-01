@@ -73,9 +73,11 @@ export class PainelLojaApp extends LojaApp {
         if (!this.element || this.modo === 'janela') return;
         const largura = 360;
         if (this.modo === 'painel') {
-            const lateral = ui.sidebar?.element?.getBoundingClientRect?.();
+            const lateral = document.getElementById('sidebar')?.getBoundingClientRect();
             const direita = lateral && lateral.left > 0 ? lateral.left : window.innerWidth;
-            this.setPosition({ left: Math.max(10, direita - largura - 12), top: 70 });
+            const left = Math.max(10, direita - largura - 12);
+            this.setPosition({ left, top: 70 });
+            Object.assign(this.element.style, { left: `${left}px`, top: '70px' });
             return;
         }
         const t = this.token?.object;
@@ -87,6 +89,7 @@ export class PainelLojaApp extends LojaApp {
         if (left + largura > window.innerWidth - 10) left = p.x - tam - largura - 14;
         const top = Math.min(Math.max(10, p.y - alt / 2), window.innerHeight - alt - 10);
         this.setPosition({ left, top });
+        Object.assign(this.element.style, { left: `${left}px`, top: `${top}px` });
     }
 
     _onFecharPainel() {
