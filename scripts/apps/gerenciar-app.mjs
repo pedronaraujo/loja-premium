@@ -4,6 +4,7 @@ import { obterLoja, alterarLoja, salvarLoja, grupos, novaSecao, regraPadrao, pro
 import { temasDoEstilo, opcoesSeletor, sortearPecas, pecasDoTema, variaveisTema, estiloInline } from '../temas.mjs';
 import { pacotesDisponiveis, sortearSecao, contarCandidatos, limparCache, entradasDoPacote } from '../catalogo.mjs';
 import { colocarNaCena } from '../cena.mjs';
+import { infoRegiao, infoCena } from '../cena-loja.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
@@ -16,7 +17,7 @@ const PRESETS_EVENTO = [
     { nome: 'Praga', pct: 40, categorias: ['consumivel', 'consumiveis', 'alquimicos'] }
 ];
 
-const TIPOS_FALA = { boasVindas: 'Boas-vindas', compra: 'Compra', venda: 'Venda', recusa: 'Recusa', pechinchaSucesso: 'Pechincha bem-sucedida', pechinchaFalha: 'Pechincha que falhou', roubo: 'Roubo descoberto', fechada: 'Loja fechada' };
+const TIPOS_FALA = { conversa: 'Conversa (boatos, dicas)', boasVindas: 'Boas-vindas', compra: 'Compra', venda: 'Venda', recusa: 'Recusa', pechinchaSucesso: 'Pechincha bem-sucedida', pechinchaFalha: 'Pechincha que falhou', roubo: 'Roubo descoberto', fechada: 'Loja fechada' };
 
 export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     constructor(lojaId, options = {}) {
@@ -59,7 +60,10 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
             naCena: GerenciarApp.prototype._onNaCena,
             recalcular: GerenciarApp.prototype._onRecalcular,
             restaurarFaixas: GerenciarApp.prototype._onRestaurarFaixas,
-            abrirLoja: GerenciarApp.prototype._onAbrirLoja
+            abrirLoja: GerenciarApp.prototype._onAbrirLoja,
+            irParaCena: GerenciarApp.prototype._onIrParaCena,
+            novaArea: GerenciarApp.prototype._onNovaArea,
+            aplicarIconesCena: GerenciarApp.prototype._onAplicarIconesCena
         }
     };
 
@@ -112,7 +116,7 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         }
         return {
             loja, s, dh, eem: !dh, aba: this.aba,
-            abas: [['identidade', 'Identidade'], ['visual', 'Visual'], ['secoes', 'Seções e sorteio'], ['economia', 'Economia'], ['regras', 'Regras e reações'], ['falas', 'Falas do lojista']].map(([id, nome]) => ({ id, nome, ativa: id === this.aba })),
+            abas: [['identidade', 'Identidade'], ['visual', 'Visual'], ['secoes', 'Seções e sorteio'], ['economia', 'Economia'], ['regras', 'Regras e reações'], ['falas', 'Falas do lojista'], ['cena', 'Loja em cena']].map(([id, nome]) => ({ id, nome, ativa: id === this.aba })),
             temas, seletor, pecas, temEdicao: !!loja.tema.pecas,
             previa: estiloInline(variaveisTema(loja, estilo)), previaClasses: variaveisTema(loja, estilo).classes,
             layouts: [['vitrine', 'Vitrine', 'Banner largo e retrato grande'], ['balcao', 'Balcão', 'Lojista à esquerda'], ['letreiro', 'Letreiro', 'Placa no centro'], ['compacto', 'Compacto', 'Faixa fina']].map(([id, nome, dica]) => ({ id, nome, dica, sel: id === (loja.layout ?? 'vitrine') })),
@@ -134,13 +138,17 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
             grupos: gruposMundo.map((g) => ({ ...g, sel: loja.grupos?.includes(g.id) })),
             barrados: (loja.barrados ?? []).map((id) => ({ id, nome: game.actors.get(id)?.name ?? '?' })),
             pechinchas: Object.entries(loja.pechinchas ?? {}).map(([id, p]) => ({ nome: game.actors.get(id)?.name ?? '?', pct: p.pct })),
-            unidade: s.unidade, faixas
+            unidade: s.unidade, faixas,
+            ...this._contextoCena(loja)
         };
     }
 
     _onRender(context, options) {
         super._onRender(context, options);
         const el = this.element;
+        for (const inp of el.querySelectorAll('[data-regiao], [data-c-campo]')) {
+            inp.addEventListener('change', (ev) => this._onCampoCena(ev.currentTarget));
+        }
         for (const inp of el.querySelectorAll('[data-campo]')) {
             inp.addEventListener('change', (ev) => this._onCampo(ev.currentTarget));
         }
@@ -207,6 +215,86 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
             this._espalhar = null;
             await propagarGrupo(obterLoja(this.lojaId), { evento: ev });
         }
+    }
+
+    /** Dados da aba "Loja em cena". */
+    _contextoCena(loja) {
+        const cena = game.scenes.get(loja.cena?.sceneId) ?? null;
+        const ic = infoCena(cena);
+        const exib = loja.cena?.exibicao ?? 'modulo';
+        const regioes = cena ? cena.regions.contents.map((r) => {
+            const i = infoRegiao(r) ?? {};
+            const minha = i.lojaId === loja.id;
+            const tipo = minha ? i.tipo ?? '' : '';
+            return {
+                id: r.id, nome: r.name, cor: r.color?.css ?? r.color ?? '#888',
+                deOutraLoja: !!i.lojaId && !minha && !!i.tipo,
+                tipo, prateleira: tipo === 'prateleira', balcao: tipo === 'balcao',
+                secoes: loja.secoes.map((x) => ({ id: x.id, nome: x.nome, sel: minha && x.id === i.secaoId })),
+                icones: minha ? i.icones ?? 'cena' : 'cena',
+                tamanho: minha ? i.tamanho ?? '' : '',
+                tokens: cena.tokens.contents.map((t) => ({ id: t.id, nome: t.name, sel: minha && t.id === i.tokenId }))
+            };
+        }) : [];
+        return {
+            cenas: game.scenes.contents.map((c) => ({ id: c.id, nome: c.name, sel: c.id === cena?.id })),
+            cenaLigada: !!cena, cenaNome: cena?.name,
+            cenaIcones: ic.icones !== false, tamanhos: [0.4, 0.5, 0.6, 0.75, 1].map((v) => ({ v, sel: Number(ic.tamanho) === v })),
+            exibicoes: [['modulo', 'Padrão do mundo'], ['painel', 'Painel na lateral'], ['flutuante', 'Caixa perto do token'], ['janela', 'Janela pequena']].map(([id, nome]) => ({ id, nome, sel: id === exib })),
+            regioes
+        };
+    }
+
+    async _onIrParaCena() {
+        const c = game.scenes.get(obterLoja(this.lojaId).cena?.sceneId);
+        if (c) await c.view();
+    }
+
+    /** Cria uma área retangular no centro da tela, já ligada a esta loja. */
+    async _onNovaArea(_e, t) {
+        const loja = obterLoja(this.lojaId);
+        const cena = game.scenes.get(loja.cena?.sceneId);
+        if (!cena) return aviso('Escolha a cena da loja primeiro.', 'warn');
+        if (canvas.scene !== cena) await cena.view();
+        const gs = cena.grid.size;
+        const { x, y } = canvas.stage.pivot;
+        const balcao = t.dataset.tipo === 'balcao';
+        const w = gs * (balcao ? 3 : 2);
+        const h = gs * (balcao ? 3 : 1);
+        const flags = balcao ? { lojaId: loja.id, tipo: 'balcao', tokenId: cena.tokens.find((k) => k.actor?.flags?.[MOD]?.lojaId === loja.id)?.id ?? '' } : { lojaId: loja.id, tipo: 'prateleira', secaoId: loja.secoes[0]?.id ?? '', icones: 'cena' };
+        await cena.createEmbeddedDocuments('Region', [{
+            name: balcao ? `Balcão — ${loja.lojista.nome}` : `Prateleira — ${loja.secoes[0]?.nome ?? ''}`,
+            color: balcao ? '#e0aa45' : '#62c56d',
+            shapes: [{ type: 'rectangle', x: Math.round(x - w / 2), y: Math.round(y - h / 2), width: w, height: h }],
+            flags: { [MOD]: flags }
+        }]);
+        aviso('Área criada no centro da tela. Ajuste o tamanho e a posição com a ferramenta de Regiões.');
+        this.render();
+    }
+
+    async _onAplicarIconesCena() {
+        const cena = game.scenes.get(obterLoja(this.lojaId).cena?.sceneId);
+        if (!cena) return;
+        const ups = cena.regions.filter((r) => infoRegiao(r)?.tipo === 'prateleira').map((r) => ({ _id: r.id, [`flags.${MOD}.icones`]: 'cena', [`flags.${MOD}.tamanho`]: '' }));
+        if (ups.length) await cena.updateEmbeddedDocuments('Region', ups);
+        aviso(`${ups.length} prateleira(s) passaram a seguir o padrão da cena.`);
+        this.render();
+    }
+
+    async _onCampoCena(inp) {
+        const loja = obterLoja(this.lojaId);
+        const cena = game.scenes.get(loja.cena?.sceneId);
+        const { regiao, rCampo, cCampo } = inp.dataset;
+        const v = inp.type === 'checkbox' ? inp.checked : inp.value;
+        if (cCampo && cena) {
+            await cena.update({ [`flags.${MOD}.${cCampo}`]: cCampo === 'tamanho' ? Number(v) || 0.6 : v });
+        } else if (regiao && cena) {
+            const r = cena.regions.get(regiao);
+            const up = { [`flags.${MOD}.${rCampo}`]: v, [`flags.${MOD}.lojaId`]: v || rCampo !== 'tipo' ? loja.id : '' };
+            if (rCampo === 'tipo' && v === 'prateleira' && !infoRegiao(r)?.secaoId) up[`flags.${MOD}.secaoId`] = loja.secoes[0]?.id ?? '';
+            await r.update(up);
+        }
+        this.render();
     }
 
     _alvo(l, ds) {

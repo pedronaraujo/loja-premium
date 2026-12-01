@@ -52,7 +52,8 @@ export const FALAS_PADRAO = {
     pechinchaSucesso: ['Você é osso duro de roer… está bem, faço por menos.', 'Só porque fui com a sua cara.'],
     pechinchaFalha: ['Está achando que eu sou bobo?', 'Agora o preço subiu, espertinho.'],
     roubo: ['LADRÃO! Guardas!', 'Eu vi isso! Fora da minha loja!'],
-    fechada: ['A loja está fechada para você.']
+    fechada: ['A loja está fechada para você.'],
+    conversa: ['Dizem que a estrada do norte anda perigosa. Leve uma lâmina extra.', 'Meu avô dizia: quem compra barato compra duas vezes.', 'Vi uns encapuzados rondando o poço ontem à noite…', 'Se procura trabalho, o taverneiro sempre sabe de alguém pagando.', 'Esse tempo maluco? Coisa de bruxaria, eu aposto.']
 };
 
 export function novaLoja(dados = {}) {

@@ -18,7 +18,8 @@ export class LojasApp extends HandlebarsApplicationMixin(ApplicationV2) {
             gerenciar: LojasApp.prototype._onGerenciar,
             duplicar: LojasApp.prototype._onDuplicar,
             apagar: LojasApp.prototype._onApagar,
-            alternar: LojasApp.prototype._onAlternar
+            alternar: LojasApp.prototype._onAlternar,
+            cena: LojasApp.prototype._onCena
         }
     };
 
@@ -30,7 +31,7 @@ export class LojasApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const lojas = Object.values(todasLojas())
             .filter((l) => l.sistema === game.system.id && (isGM || l.aberta))
             .sort((a, b) => a.nome.localeCompare(b.nome))
-            .map((l) => ({ id: l.id, nome: l.nome, img: l.lojista.retrato || l.imagem, lojista: l.lojista.nome, aberta: l.aberta, itens: l.secoes.reduce((t, x) => t + x.itens.length, 0) }));
+            .map((l) => ({ id: l.id, nome: l.nome, img: l.lojista.retrato || l.imagem, lojista: l.lojista.nome, aberta: l.aberta, itens: l.secoes.reduce((t, x) => t + x.itens.length, 0), temCena: !!game.scenes.get(l.cena?.sceneId) }));
         return { isGM, lojas, suportado: !!s };
     }
 
@@ -71,6 +72,10 @@ export class LojasApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const l = obterLoja(t.dataset.id);
         const ok = await DialogV2.confirm({ window: { title: 'Apagar loja' }, content: `<p>Apagar <b>${foundry.utils.escapeHTML(l.nome)}</b> para sempre? Isso não pode ser desfeito.</p>` });
         if (ok) await apagarLoja(t.dataset.id);
+    }
+
+    async _onCena(_e, t) {
+        await game.scenes.get(obterLoja(t.dataset.id)?.cena?.sceneId)?.view();
     }
 
     async _onAlternar(_e, t) {

@@ -1,12 +1,37 @@
-import { obterLoja } from './loja.mjs';
+import { obterLoja, FALAS_PADRAO } from './loja.mjs';
+import { MOD } from './util.mjs';
 import { sistema } from './sistemas/index.mjs';
 import { variaveisTema, estiloInline } from './temas.mjs';
 
 /** Sorteia uma fala ativa do tipo pedido. */
 export function falaDoLojista(loja, tipo) {
-    const lista = (loja.lojista?.falas?.[tipo] ?? []).filter((f) => f.ativa && f.texto?.trim());
+    const propria = loja.lojista?.falas?.[tipo];
+    const lista = propria ? propria.filter((f) => f.ativa && f.texto?.trim()).map((f) => f.texto) : FALAS_PADRAO[tipo] ?? [];
     if (!lista.length) return '';
-    return lista[Math.floor(Math.random() * lista.length)].texto;
+    return lista[Math.floor(Math.random() * lista.length)];
+}
+
+/** Token do lojista na cena atual: o escolhido no balcão, senão o token da loja. */
+export function tokenDoLojista(loja) {
+    const cena = canvas?.scene;
+    if (!cena) return null;
+    for (const r of cena.regions) {
+        const i = r.flags?.[MOD];
+        if (i?.lojaId === loja.id && i.tipo === 'balcao' && i.tokenId) {
+            const t = cena.tokens.get(i.tokenId);
+            if (t) return t;
+        }
+    }
+    return cena.tokens.find((t) => t.actor?.flags?.[MOD]?.lojaId === loja.id) ?? null;
+}
+
+/** Balão de fala sobre o token do lojista (para todos, se quem chama é o mestre). */
+export function balaoDoLojista(loja, texto, paraTodos = true) {
+    const t = tokenDoLojista(loja);
+    if (!t?.object || !texto) return;
+    const bolhas = canvas.hud?.bubbles;
+    if (!bolhas) return;
+    return paraTodos ? bolhas.broadcast(t, texto) : bolhas.say(t.object, texto);
 }
 
 const esc = (t) => foundry.utils.escapeHTML?.(String(t ?? '')) ?? String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -37,5 +62,6 @@ export async function cartaoLojista(lojaOuId, { tipo = 'compra', titulo = '', li
         flags: { 'loja-premium': { lojaId: loja.id, tipo } }
     };
     if (sussurro) data.whisper = sussurro;
+    if (texto && !sussurro) balaoDoLojista(loja, texto);
     return ChatMessage.create(data);
 }

@@ -3,6 +3,7 @@ import { sistema } from './sistemas/index.mjs';
 import { iniciarSocket, aoAviso } from './socket.mjs';
 import { todasLojas, obterLoja, alterarLoja, salvarLoja, novaLoja, propagarGrupo, grupos } from './loja.mjs';
 import { ligarCliqueNoToken, colocarNaCena } from './cena.mjs';
+import { ligarLojaEmCena, redesenharIcones } from './cena-loja.mjs';
 import { LojaApp } from './apps/loja-app.mjs';
 import { GerenciarApp } from './apps/gerenciar-app.mjs';
 import { LojasApp } from './apps/lojas-app.mjs';
@@ -39,6 +40,7 @@ function lojas() {
 
 /** Re-renderiza as janelas abertas do módulo quando as lojas mudam. */
 const atualizarJanelas = debounce(() => {
+    redesenharIcones?.();
     for (const app of foundry.applications.instances.values()) {
         if (app.element && app.options.classes?.includes('loja-premium')) app.render();
     }
@@ -88,6 +90,17 @@ function registrarConfiguracoes() {
     reg('grupos', { scope: 'world', config: false, type: Array, default: [], onChange: () => atualizarJanelas() });
     reg('temasProprios', { scope: 'world', config: false, type: Object, default: {}, onChange: () => atualizarJanelas() });
     reg('faixasDaggerheart', { scope: 'world', config: false, type: Object, default: {} });
+    const MODOS = { painel: 'Painel na lateral da tela', flutuante: 'Caixa flutuando perto do token', janela: 'Janela pequena' };
+    reg('exibicaoPadrao', {
+        name: 'Loja em cena: como mostrar os itens (padrão do mundo)',
+        hint: 'Quando um token chega numa prateleira ou no balcão. Cada loja pode ter o seu padrão, e cada jogador pode escolher o dele.',
+        scope: 'world', config: true, type: String, choices: MODOS, default: 'painel'
+    });
+    reg('exibicaoJogador', {
+        name: 'Loja em cena: como eu quero ver os itens',
+        hint: 'Só para você. "Como a loja preferir" segue o padrão da loja e do mundo.',
+        scope: 'client', config: true, type: String, choices: { loja: 'Como a loja preferir', ...MODOS }, default: 'loja'
+    });
 }
 
 function montarApi() {
@@ -121,6 +134,7 @@ async function aoFicarPronto() {
     if (!sistema()) return;
     iniciarSocket();
     ligarCliqueNoToken();
+    ligarLojaEmCena();
     await sistema().preparar();
     aoAviso('livreto', ({ lojaId }) => new LivretoApp(lojaId).render({ force: true }));
     globalThis.LojaPremium = game.modules.get(MOD).api;
@@ -161,7 +175,7 @@ export async function devBoot(base) {
     }
     registrarConfiguracoes();
     // Os templates desta versão entram no cache do Handlebars com o caminho normal do módulo
-    for (const t of ['loja-dh', 'loja-eem', 'gerenciar', 'lojas', 'livro', 'livreto']) {
+    for (const t of ['loja-dh', 'loja-eem', 'gerenciar', 'lojas', 'livro', 'livreto', 'painel']) {
         const texto = await fetch(`${base}templates/${t}.hbs`).then((r) => r.text());
         Handlebars.registerPartial(`modules/${MOD}/templates/${t}.hbs`, Handlebars.compile(texto));
     }
