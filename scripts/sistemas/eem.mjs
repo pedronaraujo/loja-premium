@@ -69,6 +69,25 @@ export const eem = {
         return info.custo ?? null;
     },
 
+    /** O que o item faz, para a ficha ao passar o mouse. */
+    ficha(doc) {
+        const sys = doc.system ?? {};
+        const lista = (v) => (Array.isArray(v) ? v.map((x) => x?.name ?? x?.label ?? x).filter((x) => typeof x === 'string').join(', ') : null);
+        const atributos = [
+            ['Tipo', TRACO_NOME[sys.traitType]],
+            ['Espaços', sys.slots],
+            ['Custo de tabela', sys.cost || null],
+            ['Marcas', lista(sys.tags) || lista(sys.qualities) || null]
+        ];
+        const habilidades = [];
+        for (const e of doc.effects ?? []) {
+            const texto = textoPuro(e.description);
+            if (texto) habilidades.push({ nome: e.name, texto });
+        }
+        const d = textoPuro(sys.description);
+        return { atributos, habilidades, descricao: d.length > 420 ? `${d.slice(0, 417).trim()}…` : d };
+    },
+
     descricaoCurta(doc) {
         return textoPuro(doc.system?.description).slice(0, 160);
     },
