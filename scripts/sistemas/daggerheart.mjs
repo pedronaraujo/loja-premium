@@ -140,10 +140,10 @@ export const daggerheart = {
             const formula = v.custom?.enabled ? v.custom.formula : `${v.dice ?? ''}${v.bonus ? `+${v.bonus}` : ''}`;
             const magico = [...(dano?.type ?? [])].includes('magical');
             atributos.push(['Tipo', sys.secondary ? 'Arma secundária' : 'Arma primária'], ['Traço', TRACOS[atk.roll?.trait]], ['Alcance', ALCANCES[atk.range]],
-                ['Dano', formula ? `${formula} ${magico ? 'mágico' : 'físico'}` : null], ['Carga', CARGA[sys.burden]], ['Patamar', sys.tier]);
+                ['Dano', formula ? `${formula} ${magico ? 'mágico' : 'físico'}` : null], ['Carga', CARGA[sys.burden]]);
         } else if (doc.type === 'armor') {
             const th = sys.baseThresholds ?? {};
-            atributos.push(['Armadura', sys.armor?.max], ['Limiares', th.major ? `${th.major} / ${th.severe}` : null], ['Patamar', sys.tier]);
+            atributos.push(['Armadura', sys.armor?.max], ['Limiares', th.major ? `${th.major} / ${th.severe}` : null]);
         }
         // Ações e efeitos próprios do item (os de recursos já entraram acima)
         for (const [id, a] of Object.entries(sys.actions ?? {})) {
