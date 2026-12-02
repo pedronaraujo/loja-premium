@@ -115,19 +115,19 @@
     <div class="lp-grade {{#if vistaLista}}lp-lista{{/if}} {{#if modoRoubo}}lp-roubando{{/if}}">
       {{#unless itens.length}}<p class="lp-vazio">{{#if controlesMestre}}Seção vazia. Use “Sortear seção” ou arraste itens para cá.{{else}}Nada nesta prateleira.{{/if}}</p>{{/unless}}
       {{#each itens}}
-        <article class="lp-cartao lp-rar-{{raridade}} {{#if esgotado}}lp-esgotado{{/if}} {{#if travado}}lp-travado{{/if}}">
+        <article class="lp-cartao lp-rar-{{raridade}} {{#if esgotado}}lp-esgotado{{/if}} {{#if travado}}lp-travado{{/if}}" data-lp-ficha="{{@root.loja.id}}|{{secaoId}}|{{uid}}">
           {{#if combina}}<span class="lp-combina"><i class="fa-solid fa-star"></i> Combina com você</span>{{/if}}
           <div class="lp-cartao-topo">
-            <button type="button" class="lp-icone" data-action="verItem" data-uuid="{{uuid}}" aria-label="Ver {{nome}}"><img src="{{img}}" alt=""></button>
+            <button type="button" class="lp-icone lp-com-ficha" data-action="verItem" data-uuid="{{uuid}}" aria-label="Ver {{nome}}"><img src="{{img}}" alt=""></button>
             <div class="lp-cartao-titulo">
-              <span class="lp-item-nome" data-tooltip="{{nome}}">{{nome}}</span>
-              <small data-tooltip="{{categoriaTxt}}{{#if patamarTxt}} · {{patamarTxt}}{{/if}}">{{categoriaTxt}}{{#if patamarTxt}} · {{patamarTxt}}{{/if}}</small>
+              <span class="lp-item-nome">{{nome}}</span>
+              <small>{{categoriaTxt}}{{#if patamarTxt}} · {{patamarTxt}}{{/if}}</small>
               <span class="lp-raridade">{{raridadeTxt}}{{#if raridadeTxt}} · {{/if}}{{estoqueTxt}}</span>
             </div>
           </div>
-          <p class="lp-resumo" data-tooltip="{{resumo}}">{{resumo}}</p>
+          <p class="lp-resumo">{{resumo}}</p>
           <div class="lp-cartao-base">
-            <span class="lp-preco" data-tooltip="{{#if partesTxt}}{{partesTxt}}{{else}}{{precoTxt}}{{/if}}">{{#if mudou}}<s>{{precoBaseTxt}}</s>{{/if}}{{precoTxt}}</span>
+            <span class="lp-preco">{{#if mudou}}<s>{{precoBaseTxt}}</s>{{/if}}{{precoTxt}}</span>
             <span class="lp-espaco"></span>
             {{#if ../controlesMestre}}
               <input class="lp-mini" type="number" data-editar="preco" data-secao="{{secaoId}}" data-uid="{{uid}}" value="{{preco}}" aria-label="Preço base" title="Preço base">

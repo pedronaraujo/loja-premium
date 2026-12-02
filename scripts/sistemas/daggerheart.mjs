@@ -118,6 +118,48 @@ export const daggerheart = {
         return { categoria, patamar, raridade, magico, resumo, faixa };
     },
 
+    /** O que o item faz, para a ficha ao passar o mouse. */
+    ficha(doc) {
+        const sys = doc.system ?? {};
+        const loc = (t) => (t ? game.i18n.localize(t) : '');
+        const atributos = [];
+        const habilidades = [];
+        const ligadas = { acoes: new Set(), efeitos: new Set() };
+        const recursos = sys.itemFeatures ?? {};
+        const conf = doc.type === 'armor' ? CONFIG.DH?.ITEM?.armorFeatures : CONFIG.DH?.ITEM?.weaponFeatures;
+        for (const [k, f] of Object.entries(recursos)) {
+            const c = conf?.[f?.value ?? k];
+            (f?.actionIds ?? []).forEach((id) => ligadas.acoes.add(id));
+            (f?.effectIds ?? []).forEach((id) => ligadas.efeitos.add(id));
+            habilidades.push({ nome: loc(c?.label) || k, texto: textoPuro(loc(c?.description)) });
+        }
+        if (doc.type === 'weapon') {
+            const atk = sys.attack ?? {};
+            const dano = atk.damage?.main ?? atk.damage?.parts?.[0];
+            const v = dano?.value ?? {};
+            const formula = v.custom?.enabled ? v.custom.formula : `${v.dice ?? ''}${v.bonus ? `+${v.bonus}` : ''}`;
+            const magico = [...(dano?.type ?? [])].includes('magical');
+            atributos.push(['Tipo', sys.secondary ? 'Arma secundária' : 'Arma primária'], ['Traço', TRACOS[atk.roll?.trait]], ['Alcance', ALCANCES[atk.range]],
+                ['Dano', formula ? `${formula} ${magico ? 'mágico' : 'físico'}` : null], ['Carga', CARGA[sys.burden]]);
+        } else if (doc.type === 'armor') {
+            const th = sys.baseThresholds ?? {};
+            atributos.push(['Armadura', sys.armor?.max], ['Limiares', th.major ? `${th.major} / ${th.severe}` : null]);
+        }
+        // Ações e efeitos próprios do item (os de recursos já entraram acima)
+        for (const [id, a] of Object.entries(sys.actions ?? {})) {
+            if (ligadas.acoes.has(id) || ligadas.acoes.has(a?._id)) continue;
+            const texto = textoPuro(a?.description);
+            if (a?.name || texto) habilidades.push({ nome: a?.name ?? 'Ação', texto });
+        }
+        for (const e of doc.effects ?? []) {
+            if (ligadas.efeitos.has(e.id)) continue;
+            const texto = textoPuro(e.description);
+            if (texto) habilidades.push({ nome: e.name, texto });
+        }
+        const d = textoPuro(sys.description);
+        return { atributos, habilidades, descricao: d.length > 420 ? `${d.slice(0, 417).trim()}…` : d };
+    },
+
     /** Preço sorteado dentro da faixa, com peso no meio. */
     precoPadrao(info) {
         if (!info.faixa) return null;

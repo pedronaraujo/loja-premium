@@ -540,3 +540,37 @@
 .lp-estante .lp-e-cartao > button:not(.lp-e-x) { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--e-linha); background: var(--e-fundo2); }
 .lp-estante .lp-e-cartao > .lp-e-principal { background: var(--e-destaque); color: var(--e-sobre); border-color: var(--e-destaque); font-weight: 700; font-size: 15px; }
 .lp-estante .lp-e-cartao > .lp-roubar { background: #7a2222; border-color: #c0392b; color: #fff; }
+
+/* ------------------------------------------------------------------ */
+/*  Ficha do item ao passar o mouse (todas as lojas)                   */
+/* ------------------------------------------------------------------ */
+#lp-ficha { position: fixed; z-index: 10000; display: none; pointer-events: none; width: 320px; max-width: calc(100vw - 16px); }
+#lp-ficha .lp-ficha {
+  --f-fundo: var(--lp-panel, var(--lp-paper)); --f-fundo2: var(--lp-panel2, var(--lp-paper2)); --f-texto: var(--lp-text, var(--lp-ink));
+  --f-fraco: var(--lp-dim, var(--lp-ink2)); --f-linha: var(--lp-line, var(--lp-gold)); --f-destaque: var(--lp-accent, var(--lp-gold-dark));
+  display: flex; flex-direction: column; gap: 7px; padding: 11px 12px; margin: 0;
+  background: var(--f-fundo); color: var(--f-texto); font-family: var(--lp-font-b); font-size: 13px; line-height: 1.35;
+  border: 2px solid var(--lp-rar, var(--f-linha)); border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.55);
+}
+#lp-ficha .lp-ficha.lp-rar-incomum { --lp-rar: #62c56d; } #lp-ficha .lp-ficha.lp-rar-raro { --lp-rar: #5aa3ee; } #lp-ficha .lp-ficha.lp-rar-lendario { --lp-rar: #f2a63a; } #lp-ficha .lp-ficha.lp-rar-magico { --lp-rar: #9b6fd6; }
+#lp-ficha header { display: flex; gap: 9px; align-items: center; }
+#lp-ficha header img { width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid var(--f-linha); background: rgba(0,0,0,.3); flex: none; }
+#lp-ficha header b { display: block; font-family: var(--lp-font-d); font-size: 16px; line-height: 1.1; }
+#lp-ficha header small { color: var(--f-fraco); font-size: 11.5px; }
+#lp-ficha dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; padding: 6px 8px; border-radius: 6px; background: var(--f-fundo2); }
+#lp-ficha dt { color: var(--f-fraco); font-weight: 400; }
+#lp-ficha dd { margin: 0; font-weight: 700; }
+#lp-ficha .lp-f-hab { padding-left: 8px; border-left: 3px solid var(--f-destaque); }
+#lp-ficha .lp-f-hab b { color: var(--f-destaque); }
+#lp-ficha .lp-f-desc { margin: 0; color: var(--f-fraco); }
+#lp-ficha .lp-f-preco { display: flex; align-items: baseline; gap: 8px; padding-top: 6px; border-top: 1px solid var(--f-linha); }
+#lp-ficha .lp-f-preco b { font-family: var(--lp-font-d); font-size: 17px; }
+#lp-ficha .lp-f-preco s { color: var(--f-fraco); }
+#lp-ficha .lp-f-preco small { margin-left: auto; color: var(--f-fraco); }
+#lp-ficha .lp-f-porque { color: var(--f-fraco); font-size: 11.5px; margin-top: -4px; }
+#lp-ficha .lp-f-dinheiro { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 6px; background: var(--f-fundo2); }
+#lp-ficha .lp-f-din { display: flex; justify-content: space-between; gap: 10px; }
+#lp-ficha .lp-f-din span { color: var(--f-fraco); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lp-ficha .lp-f-din b { white-space: nowrap; }
+#lp-ficha .lp-f-falta b { color: #e0605a; }
+#lp-ficha .lp-f-aviso { color: #e0605a; font-size: 11.5px; }

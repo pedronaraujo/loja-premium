@@ -24,10 +24,10 @@
     {{#if secaoBloqueada}}<p class="lp-vazio">Uma cortina cobre esta prateleira.</p>{{/if}}
     <div class="lp-p-lista">
       {{#each itens}}
-        <div class="lp-p-item lp-rar-{{raridade}} {{#if esgotado}}lp-esgotado{{/if}}">
-          <button type="button" class="lp-p-img" data-action="verItem" data-uuid="{{uuid}}" aria-label="Ver {{nome}}"><img src="{{img}}" alt=""></button>
-          <div class="lp-p-info"><b data-tooltip="{{nome}}">{{nome}}</b><small data-tooltip="{{resumo}}">{{#if raridadeTxt}}{{raridadeTxt}} · {{/if}}{{estoqueTxt}}{{#if resumo}} · {{resumo}}{{/if}}</small></div>
-          <span class="lp-p-preco" data-tooltip="{{#if partesTxt}}{{partesTxt}}{{else}}{{precoTxt}}{{/if}}">{{precoTxt}}</span>
+        <div class="lp-p-item lp-rar-{{raridade}} {{#if esgotado}}lp-esgotado{{/if}}" data-lp-ficha="{{@root.loja.id}}|{{secaoId}}|{{uid}}">
+          <button type="button" class="lp-p-img lp-com-ficha" data-action="verItem" data-uuid="{{uuid}}" aria-label="Ver {{nome}}"><img src="{{img}}" alt=""></button>
+          <div class="lp-p-info"><b>{{nome}}</b><small>{{#if raridadeTxt}}{{raridadeTxt}} · {{/if}}{{estoqueTxt}}{{#if resumo}} · {{resumo}}{{/if}}</small></div>
+          <span class="lp-p-preco">{{precoTxt}}</span>
           {{#if ../acoesJogador}}
             {{#if podeRoubar}}<button type="button" class="lp-p-btn lp-roubar" data-action="roubar" data-secao="{{secaoId}}" data-uid="{{uid}}" aria-label="Furtar"><i class="fa-solid fa-mask"></i></button>
             {{else if podeComprar}}<button type="button" class="lp-p-btn {{#if noCarrinho}}lp-ativo{{/if}}" data-action="addCarrinho" data-secao="{{secaoId}}" data-uid="{{uid}}" aria-label="Pôr no carrinho"><i class="fa-solid fa-cart-plus"></i></button>

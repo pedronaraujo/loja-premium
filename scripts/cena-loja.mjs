@@ -1,6 +1,7 @@
 import { MOD, aviso, personagemDoUsuario } from './util.mjs';
-import { obterLoja, precoFinal, secaoVisivel } from './loja.mjs';
+import { obterLoja, secaoVisivel } from './loja.mjs';
 import { sistema } from './sistemas/index.mjs';
+import { mostrarFicha, moverFicha, esconderFicha } from './ficha.mjs';
 
 /*
  * Loja em cena.
@@ -199,12 +200,9 @@ export async function desenharIcones() {
             if (esgotado) caixa.alpha = 0.35;
             caixa.eventMode = 'static';
             caixa.cursor = 'pointer';
-            caixa.on('pointerover', (ev) => {
-                const preco = precoFinal(loja, it, ator).preco;
-                mostrarDica(`<b>${esc(it.nome)}</b>${esc(sistema().formatarPreco(preco))}${esgotado ? ' · esgotado' : ''}`, ev.clientX ?? ev.global.x, ev.clientY ?? ev.global.y);
-            });
-            caixa.on('pointermove', (ev) => DICA?.style.display === 'block' && mostrarDica(DICA.innerHTML, ev.clientX ?? ev.global.x, ev.clientY ?? ev.global.y));
-            caixa.on('pointerout', esconderDica);
+            caixa.on('pointerover', (ev) => mostrarFicha(`${i.lojaId}|${secao.id}|${it.uid}`, ator, ev.clientX ?? ev.global.x, ev.clientY ?? ev.global.y));
+            caixa.on('pointermove', (ev) => moverFicha(ev.clientX ?? ev.global.x, ev.clientY ?? ev.global.y));
+            caixa.on('pointerout', esconderFicha);
             caixa.on('pointertap', (ev) => {
                 ev.stopPropagation();
                 clicarIcone(r, i.lojaId, secao.id, it);

@@ -44,7 +44,7 @@
           {{else}}
             <div class="lp-e-itens">
               {{#each itens}}
-                <button type="button" class="lp-e-item lp-rar-{{raridade}} {{#if esgotado}}lp-esgotado{{/if}} {{#if sel}}lp-sel{{/if}}" data-action="estanteItem" data-secao="{{secaoId}}" data-uid="{{uid}}" data-tooltip="{{dica}}" aria-label="{{nome}}">
+                <button type="button" class="lp-e-item lp-com-ficha lp-rar-{{raridade}} {{#if esgotado}}lp-esgotado{{/if}} {{#if sel}}lp-sel{{/if}}" data-action="estanteItem" data-secao="{{secaoId}}" data-uid="{{uid}}" data-lp-ficha="{{@root.loja.id}}|{{secaoId}}|{{uid}}" aria-label="{{nome}}">
                   <img src="{{img}}" alt="">
                   <span class="lp-e-etiqueta">{{precoTxt}}</span>
                   {{#if combina}}<i class="lp-e-combina fa-solid fa-star" aria-hidden="true"></i>{{/if}}

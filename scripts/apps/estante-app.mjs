@@ -76,7 +76,7 @@ export class EstanteApp extends LojaApp {
                 estilo: `left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%`,
                 nome: secao?.nome ?? 'Seção removida',
                 coberta: !aberta,
-                itens: itens.map((i) => ({ ...i, sel: this.selecionado?.uid === i.uid, dica: `<b>${foundry.utils.escapeHTML(i.nome)}</b><br>${i.precoTxt}${i.esgotado ? ' · esgotado' : ''}` })),
+                itens: itens.map((i) => ({ ...i, sel: this.selecionado?.uid === i.uid })),
                 opcoes: loja.secoes.map((x) => ({ id: x.id, nome: x.nome, sel: x.id === p.secaoId }))
             };
         });

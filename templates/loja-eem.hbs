@@ -93,12 +93,12 @@
       <div class="lp-thead"><span></span><span class="lp-col-nome">Nome</span><span class="lp-col-traco">Tipo de traço</span><span class="lp-col-esp">Espaços</span><span class="lp-col-custo">Custo</span><span class="lp-col-acao"></span></div>
       {{#unless itens.length}}<p class="lp-vazio">{{#if controlesMestre}}Seção vazia. Use “Sortear” ou arraste itens para cá.{{else}}Nada nesta prateleira.{{/if}}</p>{{/unless}}
       {{#each itens}}
-        <div class="lp-linha-item {{#if magico}}lp-magico{{/if}} {{#if esgotado}}lp-esgotado{{/if}}">
-          <button type="button" class="lp-item-icone" data-action="verItem" data-uuid="{{uuid}}" aria-label="Ver {{nome}}"><img src="{{img}}" alt=""></button>
-          <span class="lp-col-nome"><b data-tooltip="{{nome}}">{{nome}}</b><small>{{#if magico}}Item mágico{{else}}Equipamento{{/if}} · {{estoqueTxt}}</small></span>
-          <span class="lp-col-traco" data-tooltip="{{traitNome}}">{{traitNome}}</span>
+        <div class="lp-linha-item {{#if magico}}lp-magico{{/if}} {{#if esgotado}}lp-esgotado{{/if}}" data-lp-ficha="{{@root.loja.id}}|{{secaoId}}|{{uid}}">
+          <button type="button" class="lp-item-icone lp-com-ficha" data-action="verItem" data-uuid="{{uuid}}" aria-label="Ver {{nome}}"><img src="{{img}}" alt=""></button>
+          <span class="lp-col-nome"><b>{{nome}}</b><small>{{#if magico}}Item mágico{{else}}Equipamento{{/if}} · {{estoqueTxt}}</small></span>
+          <span class="lp-col-traco">{{traitNome}}</span>
           <span class="lp-col-esp">{{espacos}}</span>
-          <span class="lp-col-custo" data-tooltip="{{#if partesTxt}}{{partesTxt}}{{else}}{{precoTxt}}{{/if}}">{{#if mudou}}<s>{{precoBaseTxt}}</s> {{/if}}{{precoTxt}}</span>
+          <span class="lp-col-custo">{{#if mudou}}<s>{{precoBaseTxt}}</s> {{/if}}{{precoTxt}}</span>
           <span class="lp-col-acao">
             {{#if ../controlesMestre}}
               <input class="lp-mini" type="number" data-editar="preco" data-secao="{{secaoId}}" data-uid="{{uid}}" value="{{preco}}" title="Preço base em Cobre" aria-label="Preço base">

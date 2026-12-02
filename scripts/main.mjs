@@ -4,6 +4,7 @@ import { iniciarSocket, aoAviso } from './socket.mjs';
 import { todasLojas, obterLoja, alterarLoja, salvarLoja, novaLoja, propagarGrupo, grupos } from './loja.mjs';
 import { ligarCliqueNoToken, colocarNaCena } from './cena.mjs';
 import { ligarLojaEmCena, redesenharIcones } from './cena-loja.mjs';
+import { ligarFicha } from './ficha.mjs';
 import { LojaApp } from './apps/loja-app.mjs';
 import { EstanteApp } from './apps/estante-app.mjs';
 import { GerenciarApp } from './apps/gerenciar-app.mjs';
@@ -144,6 +145,10 @@ async function aoFicarPronto() {
     iniciarSocket();
     ligarCliqueNoToken();
     ligarLojaEmCena();
+    if (!globalThis._lojaPremiumFicha) {
+        globalThis._lojaPremiumFicha = true;
+        ligarFicha();
+    }
     await sistema().preparar();
     aoAviso('livreto', ({ lojaId }) => new LivretoApp(lojaId).render({ force: true }));
     globalThis.LojaPremium = game.modules.get(MOD).api;
