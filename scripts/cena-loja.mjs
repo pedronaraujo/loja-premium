@@ -71,6 +71,12 @@ export async function avaliarToken(tokenDoc) {
     for (const [lojaId, r] of porLoja) {
         const i = infoRegiao(r);
         if (!obterLoja(lojaId)) continue;
+        // Prateleira de seção secreta: para quem não a conhece, ela não existe
+        const secao = i.tipo === 'prateleira' ? obterLoja(lojaId).secoes.find((x) => x.id === i.secaoId) : null;
+        if (secao && !game.user.isGM && !secaoVisivel(obterLoja(lojaId), secao, tokenDoc.actor, false)) {
+            fecharPainel(lojaId);
+            continue;
+        }
         const a = ABERTOS.get(lojaId);
         if (a?.regionId === r.id && foundry.applications.instances.get(`loja-premium-painel-${lojaId}`)?.rendered) continue;
         await abrirPainel(lojaId, { tipo: i.tipo, secaoId: i.secaoId, regionId: r.id }, tokenDoc);

@@ -266,18 +266,37 @@ export const daggerheart = {
         return ok / (144 * extras.length);
     },
 
-    /** Teste do personagem (pechincha, roubo). Rola 2d12 de Esperança e Medo + traço, com vantagem/desvantagem d6. */
-    async testar(actor, { traco = 'presence', dificuldade = 12, modificador = 0, vantagem = 0, titulo = 'Teste' } = {}) {
-        const valor = Number(actor?.system?.traits?.[traco]?.value ?? 0);
-        const adv = vantagem > 0 ? ' + 1d6' : vantagem < 0 ? ' - 1d6' : '';
-        const roll = await new Roll(`1d12 + 1d12 + ${valor} + ${modificador}${adv}`).evaluate();
-        const [esp, medo] = roll.dice.slice(0, 2).map((d) => d.total);
-        const total = roll.total;
-        const critico = esp === medo;
-        const sucesso = critico || total >= dificuldade;
-        const com = critico ? 'Crítico!' : esp > medo ? 'com Esperança' : 'com Medo';
-        await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${titulo} (${TRACOS[traco] ?? traco}) — Dificuldade ${dificuldade}: ${sucesso ? 'sucesso' : 'falha'} ${com}` });
-        return { total, sucesso, critico, detalhe: com };
+    /** Testes que o personagem pode fazer. */
+    testes(actor) {
+        return Object.entries(TRACOS).filter(([k]) => k !== 'spellcast').map(([id, nome]) => ({ id, nome, valor: Number(actor?.system?.traits?.[id]?.value ?? 0) }));
+    },
+
+    /** O bônus dado pelo mestre entra na própria rolagem. */
+    rolagemLevaBonus: true,
+
+    /** Abre a rolagem do sistema (experiências, vantagem, Esperança), com o traço já escolhido. */
+    rolar(actor, { traco, dificuldade, modificador = 0, vantagem = 0, titulo }) {
+        const roll = { type: 'trait', trait: traco };
+        if (dificuldade != null) roll.difficulty = Number(dificuldade);
+        if (vantagem) roll.advantage = Math.sign(vantagem);
+        if (modificador) roll.baseModifiers = [{ label: 'Bônus do mestre', value: Number(modificador) }];
+        return actor.rollTrait(traco, { title: titulo, roll });
+    },
+
+    /** Avisa quando este personagem rolar os dados de Dualidade, pela loja ou pela ficha. Devolve como parar. */
+    ouvirRolagem(actor, fn) {
+        const id = Hooks.on('daggerheart.postRollDuality', (config) => {
+            const quem = config?.actor?.id ?? config?.source?.actor?.split('.').at(-1);
+            if (quem !== actor.id || !config.evaluated) return;
+            fn({
+                nome: config.item?.name ?? TRACOS[config.roll?.trait],
+                ler: () => {
+                    const r = config.message?.rolls?.[0] ?? config.evaluated;
+                    return { total: r.total, critico: !!r.isCritical, detalhe: r.isCritical ? 'crítico' : r.withHope ? 'com Esperança' : 'com Medo' };
+                }
+            });
+        });
+        return () => Hooks.off('daggerheart.postRollDuality', id);
     },
     tracos: TRACOS
 };

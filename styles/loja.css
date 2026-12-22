@@ -169,7 +169,6 @@
 .lp-secao small { font-variant-numeric: tabular-nums; }
 .loja-premium :is(.window-content, .lp-painel) .lp-secao:hover { background: var(--lp-panel); color: var(--lp-text); }
 .loja-premium :is(.window-content, .lp-painel) .lp-secao.lp-ativo { background: var(--lp-panel2); color: var(--lp-text); font-weight: 700; box-shadow: inset 0 0 0 1px var(--lp-tinta); }
-.lp-trancada { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px 11px; border-radius: var(--lp-r); border: 1px dashed var(--lp-line); color: var(--lp-dim); }
 .lp-liberar { margin-top: 8px !important; }
 
 .lp-centro { container: centro / inline-size; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -280,7 +279,6 @@
 .loja-premium :is(.window-content, .lp-painel) :is(.lp-abas-arredondada, .lp-abas-reta) .lp-aba { clip-path: none; padding: 0; border: 2px solid var(--lp-brown); border-radius: 99px; overflow: hidden; background: none; }
 .loja-premium :is(.window-content, .lp-painel) .lp-abas-reta .lp-aba { border-radius: 2px; }
 :is(.lp-abas-arredondada, .lp-abas-reta) .lp-aba span { clip-path: none; }
-.lp-aba-trancada { display: flex; align-items: center; gap: 6px; min-height: 33px; padding: 0 13px; border-radius: 8px; border: 2px dashed var(--lp-gold-dark); color: var(--lp-ink2); font-family: var(--lp-font-d); font-weight: 900; font-size: 15px; }
 .lp-tabela { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 4px 4px 0; --lp-acao: 116px; }
 .lp-tabela.lp-do-mestre { --lp-acao: 196px; }
 .lp-tabela .lp-prateleira { flex: none; display: flex; flex-direction: column; gap: 5px; }
@@ -343,7 +341,6 @@
   .lp-corpo { flex-direction: column; gap: 8px; margin: 8px 8px 0; }
   .lp-lateral { width: 100%; flex-direction: row; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 1px; }
   .loja-premium :is(.window-content, .lp-painel) .lp-secao { flex: none; white-space: nowrap; }
-  .lp-trancada { flex: none; margin: 0; padding: 5px 11px; white-space: nowrap; }
   .lp-barra { flex-wrap: wrap; } .lp-busca { flex: 1 1 150px; } .lp-barra .lp-espaco { display: none; }
   .lp-prateleira { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
   .lp-lista .lp-cartao-titulo { min-width: 90px; }

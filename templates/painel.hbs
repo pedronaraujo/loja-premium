@@ -21,7 +21,7 @@
     </div>
     {{/if}}
   {{else}}
-    {{#if secaoBloqueada}}<p class="lp-vazio">Uma cortina cobre esta prateleira.</p>{{/if}}
+    {{#if secaoBloqueada}}<p class="lp-vazio">Seção secreta: só você vê este aviso. {{ator.name}} ainda não a conhece.</p>{{/if}}
     {{#if detalhe}}{{> "modules/loja-premium/templates/partes/detalhe.hbs"}}{{else}}
     <div class="lp-p-lista">
       {{#each itens}}

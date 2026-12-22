@@ -4,7 +4,7 @@ Lojas completas para o Foundry VTT (v14), em português, para **Daggerheart** e 
 
 - Loja nova em um minuto: escolha um tipo (ferraria, boticário, bazar arcano…) e ela já vem com seções, itens e preços.
 - Temas e fachadas por sistema, com galeria, prévia ao vivo e troca peça a peça.
-- Humor do lojista, Presença/Charme, eventos de mercado, pechincha e furto aprovados pelo mestre, seção secreta, compra em grupo com votação, venda com contraproposta, encomendas, regras por ancestralidade/povo, grupos de lojas e livro-caixa com livreto manuscrito.
+- Humor do lojista, Presença/Charme, eventos de mercado, pechincha e furto aprovados pelo mestre, seção secreta, compra em grupo com votação, venda com contraproposta, encomendas, regras por ancestralidade/povo, grupos de lojas e livro-caixa com livreto manuscrito. Nos testes de pechincha e furto, quem rola é o jogador, na tela dele e com a rolagem do próprio sistema (traço ou perícia, experiências, habilidades).
 
 Abra pelo ícone de loja na barra de ferramentas da esquerda, pela aba **Atores → Lojas**, ou por macro: `LojaPremium.lojas()`.
 

@@ -60,7 +60,8 @@ export class EstanteApp extends LojaApp {
         if (ctx.vazio) return ctx;
         const { loja, s, ator, acoesJogador: comoJogador, controlesMestre, fechada, recusa } = ctx;
         const visiveis = new Set(ctx.secoes.map((x) => x.id));
-        const lista = this._prateleiras(loja, loja.secoes.filter((x) => visiveis.has(x.id)));
+        // Prateleira de seção que a pessoa não conhece simplesmente não existe para ela
+        const lista = this._prateleiras(loja, loja.secoes.filter((x) => visiveis.has(x.id))).filter((p) => visiveis.has(p.secaoId) || (this.ajustando && controlesMestre));
         const prateleiras = lista.map((p) => {
             const secao = loja.secoes.find((x) => x.id === p.secaoId);
             const aberta = !!secao && visiveis.has(secao.id);
@@ -71,7 +72,7 @@ export class EstanteApp extends LojaApp {
                 nome: secao?.nome ?? 'Seção removida',
                 coberta: !aberta,
                 itens,
-                opcoes: loja.secoes.map((x) => ({ id: x.id, nome: x.nome, sel: x.id === p.secaoId }))
+                opcoes: (controlesMestre ? loja.secoes : []).map((x) => ({ id: x.id, nome: x.nome, sel: x.id === p.secaoId }))
             };
         });
 

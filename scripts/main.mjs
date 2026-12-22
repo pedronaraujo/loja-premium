@@ -214,7 +214,7 @@ export async function devBoot(base) {
     }
     registrarConfiguracoes();
     // Os templates desta versão entram no cache do Handlebars com o caminho normal do módulo
-    for (const t of ['loja-dh', 'loja-eem', 'gerenciar', 'lojas', 'livro', 'livreto', 'painel', 'estante', 'catalogo', 'nova-loja', 'partes/mestre', 'partes/filtros', 'partes/detalhe', 'partes/fachada-vazia']) {
+    for (const t of ['loja-dh', 'loja-eem', 'gerenciar', 'lojas', 'livro', 'livreto', 'painel', 'estante', 'catalogo', 'nova-loja', 'teste', 'partes/mestre', 'partes/filtros', 'partes/detalhe', 'partes/fachada-vazia']) {
         const texto = await fetch(`${base}templates/${t}.hbs`).then((r) => r.text());
         Handlebars.registerPartial(`modules/${MOD}/templates/${t}.hbs`, Handlebars.compile(texto));
     }

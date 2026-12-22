@@ -4,6 +4,7 @@ import { aoPedido, aoAviso, avisar, pedir } from './socket.mjs';
 import { obterLoja, salvarLoja, precoFinal, regraPovo, lojaFechadaPara, secaoVisivel, variarHumor, propagarGrupo, registrar, humorRotulo, fatorHumor, humorDaCompra, podeDesfazer, manterDesfazer } from './loja.mjs';
 import { cartaoLojista, falaDoLojista } from './chat.mjs';
 import { dialogo } from './dialogo.mjs';
+import { pedirTeste } from './teste.mjs';
 
 
 /* ------------------------------------------------------------------ */
@@ -179,20 +180,23 @@ async function concluirVenda({ lojaId, actorId, itemId, qtd, valor }) {
 const frente = (img, titulo, texto = '') => `<div class="lp-frente"><img src="${esc(img)}" alt=""><div><p>${titulo}</p>${texto ? `<p class="lp-dica">${texto}</p>` : ''}</div></div>`;
 
 /** Campos do teste, com atalhos de dificuldade e a chance de sucesso calculada na hora. */
-function camposDoTeste(s, dc, escolha = '') {
+function camposDoTeste(s, dc, actor, sugerido) {
+    const escolha = `<label class="lp-campo">Teste sugerido (o jogador rola e pode trocar) <select name="traco">${s.testes(actor).map((t) => `<option value="${t.id}" ${t.id === sugerido ? 'selected' : ''}>${t.nome} ${comSinal(t.valor)}</option>`).join('')}</select></label>`;
     const atalhos = s.estilo === 'eem' ? [['Fácil', 6], ['Média', 9], ['Difícil', 12]] : [['Fácil', 10], ['Média', 15], ['Difícil', 20]];
     return `<fieldset><legend>Teste</legend>
-      <div class="lp-linha">${escolha}<label class="lp-campo lp-curto">Dificuldade <input type="number" name="dc" value="${dc}"></label><label class="lp-campo lp-curto">Bônus <input type="number" name="mod" value="0"></label><label class="lp-campo">Rolagem <select name="vantagem"><option value="0">Normal</option><option value="1">Com vantagem</option><option value="-1">Com desvantagem</option></select></label></div>
+      <div class="lp-teste-campos">${escolha}<label class="lp-campo">Dificuldade <input type="number" name="dc" value="${dc}"></label><label class="lp-campo">Bônus <input type="number" name="mod" value="0"></label><label class="lp-campo">Rolagem <select name="vantagem"><option value="0">Normal</option><option value="1">Com vantagem</option><option value="-1">Com desvantagem</option></select></label></div>
       <div class="lp-atalhos">${atalhos.map(([n, v]) => `<button type="button" class="lp-b" data-dc="${v}">${n} ${v}</button>`).join('')}<span data-chance></span></div>
+      <label class="lp-check"><input type="checkbox" name="mostrar" checked> O jogador vê a dificuldade</label>
     </fieldset>`;
 }
 
-/** Liga os atalhos e a chance. valorDe(form) devolve o traço ou perícia usado. */
-function ligarTeste(f, s, valorDe) {
+/** Liga os atalhos e a chance do teste sugerido. */
+function ligarTeste(f, s, actor) {
+    const valorDe = () => s.testes(actor).find((t) => t.id === f.querySelector('[name=traco]').value)?.valor ?? 0;
     const saida = f.querySelector('[data-chance]');
     const upd = () => {
         const n = (k) => Number(f.querySelector(`[name="${k}"]`)?.value) || 0;
-        const c = s.chance({ valor: valorDe(f), dificuldade: n('dc'), modificador: n('mod'), vantagem: n('vantagem') });
+        const c = s.chance({ valor: valorDe(), dificuldade: n('dc'), modificador: n('mod'), vantagem: n('vantagem') });
         saida.innerHTML = `Chance: <b>${Math.round(c * 100)}%</b>`;
     };
     for (const b of f.querySelectorAll('[data-dc]')) b.addEventListener('click', () => { f.querySelector('[name=dc]').value = b.dataset.dc; upd(); });
@@ -203,7 +207,10 @@ function ligarTeste(f, s, valorDe) {
 
 const formDe = (d) => d.element.querySelector('form') ?? d.element;
 
-aoPedido('pechinchar', async ({ lojaId, actorId }) => {
+const opcoesDoTeste = (r, titulo) => ({ titulo, traco: r.traco, dificuldade: Number(r.dc), mostrar: r.mostrar === 'on', modificador: Number(r.mod) || 0, vantagem: Number(r.vantagem) || 0 });
+const passou = (teste, r) => teste.critico || teste.total >= Number(r.dc);
+
+aoPedido('pechinchar', async ({ lojaId, actorId }, usuario) => {
     const loja = obterLoja(lojaId);
     const actor = game.actors.get(actorId);
     if (!loja || !actor) throw new Error('Loja ou personagem não encontrado.');
@@ -212,7 +219,7 @@ aoPedido('pechinchar', async ({ lojaId, actorId }) => {
     const dc = s.estilo === 'eem' ? 9 : 12;
     const content = `<div class="lp-dialogo lp-pechincha">
       ${frente(actor.img, `<b>${esc(actor.name)}</b> quer pechinchar com <b>${esc(loja.lojista.nome)}</b>.`, `Humor agora: ${loja.humor} (${humorRotulo(loja.humor)}). ${s.nomeCarisma}: ${comSinal(s.carisma(actor))}.`)}
-      ${camposDoTeste(s, dc)}
+      ${camposDoTeste(s, dc, actor, s.estilo === 'eem' ? 'charm' : 'presence')}
       <fieldset><legend>Se conseguir</legend>
         <div class="lp-linha"><label class="lp-campo">Preço para ele (%) <input type="number" name="okPct" value="-10"></label><label class="lp-campo">Humor <input type="number" name="okHumor" value="2" data-preview="ok"></label></div>
         <p class="lp-previa" data-saida="ok"></p>
@@ -224,7 +231,7 @@ aoPedido('pechinchar', async ({ lojaId, actorId }) => {
       </fieldset></div>`;
     const preview = (dialog) => {
         const f = formDe(dialog);
-        ligarTeste(f, s, () => s.carisma(actor));
+        ligarTeste(f, s, actor);
         const upd = () => {
             for (const k of ['ok', 'falha']) {
                 const d = Number(f.querySelector(`[data-preview="${k}"]`)?.value || 0);
@@ -246,7 +253,9 @@ aoPedido('pechinchar', async ({ lojaId, actorId }) => {
         ]
     });
     if (!r) return { status: 'negada' };
-    const teste = await s.testar(actor, { dificuldade: Number(r.dc), modificador: Number(r.mod), vantagem: Number(r.vantagem), titulo: `Pechincha com ${loja.lojista.nome}` });
+    const teste = await pedirTeste(loja, actor, usuario, opcoesDoTeste(r, `Pechincha com ${loja.lojista.nome}`));
+    if (!teste) return { status: 'desistiu' };
+    teste.sucesso = passou(teste, r);
     const l2 = obterLoja(lojaId);
     const pct = Number(teste.sucesso ? r.okPct : r.falhaPct) || 0;
     const dh = Number(teste.sucesso ? r.okHumor : r.falhaHumor) || 0;
@@ -257,11 +266,11 @@ aoPedido('pechinchar', async ({ lojaId, actorId }) => {
     registrar(l2, { tipo: 'pechincha', quem: actor.name, texto: teste.sucesso ? `conseguiu ${pct}%` : `falhou (${comSinal(pct)}%)${fechar ? ', loja fechada para ele' : ''}`, valor: null, oculto: true });
     await salvarLoja(l2);
     if (dh) await propagarGrupo(l2, { humor: dh });
-    await cartaoLojista(l2, { tipo: teste.sucesso ? 'pechinchaSucesso' : 'pechinchaFalha', rodape: teste.sucesso ? `${actor.name}: ${pct}% nos preços até amanhã.` : `${actor.name}: ${comSinal(pct)}% nos preços${fechar ? ', e a loja fechou para ele' : ''}.` });
+    await cartaoLojista(l2, { tipo: teste.sucesso ? 'pechinchaSucesso' : 'pechinchaFalha', rodape: teste.sucesso ? `${actor.name} tirou ${teste.total} (${teste.nome}): ${comSinal(pct)}% nos preços até amanhã.` : `${actor.name} tirou ${teste.total} (${teste.nome}): ${comSinal(pct)}% nos preços${fechar ? ', e a loja fechou para ele' : ''}.` });
     return { status: teste.sucesso ? 'sucesso' : 'falha', pct, fechar };
 });
 
-aoPedido('roubar', async ({ lojaId, actorId, secaoId, uid }) => {
+aoPedido('roubar', async ({ lojaId, actorId, secaoId, uid }, usuario) => {
     const loja = obterLoja(lojaId);
     const actor = game.actors.get(actorId);
     const { item } = acharItem(loja, secaoId, uid);
@@ -272,7 +281,7 @@ aoPedido('roubar', async ({ lojaId, actorId, secaoId, uid }) => {
     const temGuardas = loja.guardas?.length > 0;
     const content = `<div class="lp-dialogo">
       ${frente(item.img, `<b>${esc(actor.name)}</b> tenta furtar <b>${esc(item.nome)}</b>.`, `De ${esc(loja.lojista.nome)}, em ${esc(loja.nome)}.`)}
-      ${camposDoTeste(s, dc, s.estilo === 'dh' ? `<label class="lp-campo">Traço <select name="traco">${Object.entries(s.tracos).filter(([k]) => k !== 'spellcast').map(([k, n]) => `<option value="${k}" ${k === 'finesse' ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : `<label class="lp-campo">Perícia <select name="traco"><option value="trickery" selected>Trapaça</option><option value="sneak">Furtividade</option><option value="nimbleness">Agilidade</option></select></label>`)}
+      ${camposDoTeste(s, dc, actor, s.estilo === 'eem' ? 'trickery' : 'finesse')}
       <fieldset><legend>Se for pego</legend>
         <label class="lp-check"><input type="checkbox" name="fechar" checked> A loja fecha na hora para ele (e para as lojas do grupo)</label>
         <label class="lp-campo">Humor <input type="number" name="humor" value="-25"></label>
@@ -282,18 +291,19 @@ aoPedido('roubar', async ({ lojaId, actorId, secaoId, uid }) => {
       </fieldset></div>`;
     const r = await dialogo(loja, {
         window: { title: `Furto em ${loja.nome}` }, content,
-        render: (_e, d) => ligarTeste(formDe(d), s, (f) => (s.estilo === 'dh' ? actor.system?.traits?.[f.querySelector('[name=traco]').value]?.value : actor.system?.skills?.[f.querySelector('[name=traco]').value]) ?? 0),
+        render: (_e, d) => ligarTeste(formDe(d), s, actor),
         buttons: [
             { action: 'testar', label: 'Pedir o teste', icon: 'fa-solid fa-dice', default: true, callback: (_e, b) => Object.fromEntries(new FormData(b.form)) },
             { action: 'negar', label: 'Não permitir', icon: 'fa-solid fa-xmark', callback: () => null }
         ]
     });
     if (!r) return { status: 'negado' };
-    const opts = { dificuldade: Number(r.dc), modificador: Number(r.mod), vantagem: Number(r.vantagem), titulo: `Roubo: ${item.nome}` };
-    if (s.estilo === 'dh') opts.traco = r.traco; else opts.pericia = r.traco;
-    const teste = await s.testar(actor, opts);
+    const teste = await pedirTeste(loja, actor, usuario, opcoesDoTeste(r, `Furto: ${item.nome}`));
+    if (!teste) return { status: 'desistiu' };
+    teste.sucesso = passou(teste, r);
     const l2 = obterLoja(lojaId);
     const { item: it2 } = acharItem(l2, secaoId, uid);
+    if (!it2) throw new Error('O item saiu da prateleira enquanto isso.');
     if (teste.sucesso) {
         await entregarItem(actor, it2.uuid, 1);
         if (it2.estoque != null) it2.estoque = Math.max(0, it2.estoque - 1);
@@ -308,7 +318,7 @@ aoPedido('roubar', async ({ lojaId, actorId, secaoId, uid }) => {
     registrar(l2, { tipo: 'roubo', quem: actor.name, texto: `pego tentando levar ${it2.nome}`, valor: null });
     await salvarLoja(l2);
     await propagarGrupo(l2, { humor: dh, barrar: r.fechar === 'on' ? actor.id : null });
-    await cartaoLojista(l2, { tipo: 'roubo', rodape: `${actor.name} foi pego roubando${r.fechar === 'on' ? ' e não pode mais comprar aqui' : ''}.${r.prisao === 'on' ? ' Os guardas dão voz de prisão!' : ''}` });
+    await cartaoLojista(l2, { tipo: 'roubo', rodape: `${actor.name} tirou ${teste.total} (${teste.nome}) e foi pego roubando${r.fechar === 'on' ? ', e não pode mais comprar aqui' : ''}.${r.prisao === 'on' ? ' Os guardas dão voz de prisão!' : ''}` });
     if (r.guardas === 'on') await colocarGuardas(l2, actor);
     if (r.combate === 'on') await iniciarCombate(actor);
     return { status: 'falha' };

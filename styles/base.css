@@ -154,3 +154,24 @@
 .lp-claro .lp-rar-incomum, .lp-claro.lp-rar-incomum { --lp-rar: #2f7d3a; } .lp-claro .lp-rar-raro, .lp-claro.lp-rar-raro { --lp-rar: #2563b8; } .lp-claro .lp-rar-lendario, .lp-claro.lp-rar-lendario { --lp-rar: #914805; } .lp-claro .lp-rar-magico, .lp-claro.lp-rar-magico { --lp-rar: #7446b4; }
 .lp-raridade { color: var(--lp-rar); font-weight: 700; }
 .lp-rar-comum .lp-raridade, .lp-rar-comum.lp-det .lp-raridade { color: var(--lp-dim); }
+
+/* Teste do jogador */
+.lp-teste { display: flex; flex-direction: column; gap: 12px; }
+.lp-teste-dc { font-size: 1.25em; }
+.lp-teste-op { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+.lp-dlg .lp-teste-op .lp-b { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 46px; padding: 4px 12px; text-align: left; }
+.lp-teste-muitos { max-height: 372px; overflow-y: auto; }
+.lp-dlg .lp-teste-muitos .lp-b { min-height: 38px; }
+.lp-teste-op small { display: block; font-size: 11px; opacity: .8; }
+.lp-teste-op b { font-size: 17px; }
+.lp-teste-res { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border: 1px solid var(--lp-line); border-radius: 10px; }
+.lp-teste-res small { font-size: 14px; }
+.lp-teste-res b { font-size: 34px; line-height: 1; }
+.lp-dlg .lp-teste-extra { flex-direction: row; align-items: center; justify-content: space-between; }
+.lp-dlg .lp-teste-extra input { width: 76px; flex: none; }
+.lp-teste-campos { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px 10px; }
+.lp-teste-campos > :first-child { grid-column: 1 / -1; }
+.application.lp-dlg .window-content { max-height: calc(100vh - 70px); overflow-y: auto; }
+.lp-dlg .window-content .form-footer button.lp-discreto:first-child { background: transparent; border-color: var(--lp-line); color: var(--lp-text); }
+.lp-dlg .window-content .form-footer button.lp-discreto:first-child:hover:not(:disabled) { border-color: var(--lp-tinta); background: var(--lp-panel); }
+.lp-dlg .window-content .lp-teste-op .lp-b.lp-ativo { border: 2px solid var(--lp-tinta); }
