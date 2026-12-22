@@ -1,12 +1,13 @@
-import { MOD, path, novoId, personagensJogadores, aviso } from '../util.mjs';
+import { MOD, path, novoId, personagensJogadores, aviso, comSinal, ManterFoco } from '../util.mjs';
+import { dialogo, confirmar } from '../dialogo.mjs';
 import { sistema } from '../sistemas/index.mjs';
-import { obterLoja, alterarLoja, salvarLoja, grupos, novaSecao, regraPadrao, propagarGrupo, humorRotulo, fatorHumor } from '../loja.mjs';
+import { obterLoja, alterarLoja, salvarLoja, grupos, novaSecao, regraPadrao, propagarGrupo, humorRotulo, fatorHumor, lembrar, podeDesfazer, desfazer } from '../loja.mjs';
 import { temasDoEstilo, opcoesSeletor, sortearPecas, pecasDoTema, variaveisTema, estiloInline } from '../temas.mjs';
 import { pacotesDisponiveis, sortearSecao, contarCandidatos, limparCache, entradasDoPacote } from '../catalogo.mjs';
 import { colocarNaCena } from '../cena.mjs';
 import { infoRegiao, infoCena } from '../cena-loja.mjs';
 
-const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 const PRESETS_EVENTO = [
     { nome: 'Guerra', pct: 25, categorias: ['armaPrimaria', 'armaSecundaria', 'armadura', 'laminas', 'impacto', 'haste', 'distancia', 'armaduras', 'escudos'] },
@@ -19,7 +20,7 @@ const PRESETS_EVENTO = [
 
 const TIPOS_FALA = { conversa: 'Conversa (boatos, dicas)', boasVindas: 'Boas-vindas', compra: 'Compra', venda: 'Venda', recusa: 'Recusa', pechinchaSucesso: 'Pechincha bem-sucedida', pechinchaFalha: 'Pechincha que falhou', roubo: 'Roubo descoberto', fechada: 'Loja fechada' };
 
-export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
+export class GerenciarApp extends ManterFoco(HandlebarsApplicationMixin(ApplicationV2)) {
     constructor(lojaId, options = {}) {
         super({ ...options, id: `loja-premium-gerenciar-${lojaId}` });
         this.lojaId = lojaId;
@@ -28,11 +29,16 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     static DEFAULT_OPTIONS = {
-        classes: ['loja-premium', 'lp-gerenciar'],
+        classes: ['loja-premium', 'lp-oficina', 'lp-gerenciar'],
         window: { title: 'Gerenciar loja', resizable: true, icon: 'fa-solid fa-gear' },
-        position: { width: 900, height: 760 },
+        position: { width: 960, height: 760 },
         actions: {
             aba: GerenciarApp.prototype._onAba,
+            alternar: GerenciarApp.prototype._onAlternar,
+            tema: GerenciarApp.prototype._onTema,
+            limparDestaque: GerenciarApp.prototype._onLimparDestaque,
+            desfazer: GerenciarApp.prototype._onDesfazer,
+            limparImagem: GerenciarApp.prototype._onLimparImagem,
             imagem: GerenciarApp.prototype._onImagem,
             peca: GerenciarApp.prototype._onPeca,
             sortearTema: GerenciarApp.prototype._onSortearTema,
@@ -67,7 +73,7 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         }
     };
 
-    static PARTS = { main: { template: path('templates/gerenciar.hbs'), scrollable: ['.lp-g-conteudo'] } };
+    static PARTS = { main: { template: path('templates/gerenciar.hbs'), templates: [path('templates/partes/fachada-vazia.hbs')], scrollable: ['.lp-g-conteudo'] } };
 
     get title() {
         return `Gerenciar: ${obterLoja(this.lojaId)?.nome ?? ''}`;
@@ -80,14 +86,15 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         loja.humorACada ??= s.estilo === 'eem' ? 9 : 100;
         const estilo = s.estilo;
         const pecas = pecasDoTema(loja, estilo);
-        const temas = Object.entries(temasDoEstilo(estilo)).map(([id, t]) => ({ id, nome: t.nome, sel: id === loja.tema.base }));
+        const temas = Object.entries(temasDoEstilo(estilo)).map(([id, t]) => ({ id, nome: t.nome, sel: id === loja.tema.base && !loja.tema.pecas, estilo: estiloInline(variaveisTema({ tema: { base: id } }, estilo)) }));
         const seletor = opcoesSeletor(estilo).map((g) => ({ ...g, atual: g.opcoes.find((o) => o.id === pecas[g.chave])?.nome ?? '', opcoes: g.opcoes.map((o) => ({ ...o, sel: o.id === pecas[g.chave] })) }));
         const pcs = personagensJogadores();
         const cats = s.categorias;
         this._pacotes ??= await pacotesDisponiveis();
         const marcar = (lista, ids) => lista.map((x) => ({ ...x, sel: (ids ?? []).includes(x.id) }));
         const secoes = await Promise.all(loja.secoes.map(async (sec, i) => ({
-            ...sec, indice: i, aberta: sec.id === this.secaoAberta, nItens: sec.itens.length,
+            ...sec, indice: i, aberta: sec.id === this.secaoAberta, nItens: sec.itens.length, variasLinhas: sec.regra.linhas.length > 1,
+            regraTxt: sec.regra.linhas.map((l) => `${l.qtdMin === l.qtdMax ? l.qtdMin : `${l.qtdMin}–${l.qtdMax}`} ${l.categorias?.length ? l.categorias.map((c) => cats.find((x) => x.id === c)?.nome.toLowerCase()).filter(Boolean).join(', ') : 'itens'}`).join(' + '),
             acessoLista: pcs.map((a) => ({ id: a.id, nome: a.name, sel: sec.acesso?.includes(a.id) })),
             eventosLista: loja.eventos.map((e) => ({ id: e.id, nome: e.nome, sel: e.id === sec.condicoes?.eventoId })),
             linhas: await Promise.all(sec.regra.linhas.map(async (l, j) => ({
@@ -114,20 +121,31 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
                 cortes: f.cortes
             };
         }
+        const amostra = loja.secoes.flatMap((x) => x.itens)[0];
+        const vars = variaveisTema(loja, estilo);
+        const im = (campo, nome, dica, sem, classe) => ({ campo, nome, dica, sem, classe, src: foundry.utils.getProperty(loja, campo) });
         return {
+            imagens: [
+                im('imagem', 'Fachada', '5:1, ex.: 2000 × 400 px. O texto fica à esquerda.', 'fachada desenhada', 'larga'),
+                im('lojista.retrato', 'Retrato do lojista', dh ? '4:5 em pé, ex.: 800 × 1000 px.' : 'PNG transparente, 3:2 deitado, ex.: 600 × 400 px.', 'sem retrato', 'alta'),
+                im('estante.imagem', 'Estante', '16:9, prateleiras vazias de frente, ex.: 1920 × 1080 px.', 'estante desenhada', 'media'),
+                im('tokenImg', 'Token na cena', 'Quadrada, ex.: 400 × 400 px.', 'usa o retrato', 'quadrada')
+            ],
+            amostra: { nome: amostra?.nome ?? 'Espada longa', resumo: amostra?.resumo ?? 'Corpo a corpo', img: amostra?.img, preco: s.precoHTML(amostra?.preco ?? (dh ? 38 : 7)) },
+            corDestaque: loja.tema.destaque || vars['--lp-accent'], desfazerTxt: podeDesfazer(loja),
             loja, s, dh, eem: !dh, aba: this.aba,
-            abas: [['identidade', 'Identidade'], ['visual', 'Visual'], ['secoes', 'Seções e sorteio'], ['economia', 'Economia'], ['regras', 'Regras e reações'], ['falas', 'Falas do lojista'], ['cena', 'Loja em cena']].map(([id, nome]) => ({ id, nome, ativa: id === this.aba })),
+abas: [['identidade', 'Identidade', 'fa-signature'], ['visual', 'Aparência', 'fa-palette'], ['secoes', 'Seções e sorteio', 'fa-dice'], ['precos', 'Preços e humor', 'fa-coins'], ['comercio', 'Compra e venda', 'fa-handshake'], ['regras', 'Furto e recusas', 'fa-shield-halved'], ['falas', 'Falas', 'fa-comment-dots'], ['cena', 'Loja em cena', 'fa-map']].map(([id, nome, icone]) => ({ id, nome, icone, ativa: id === this.aba })),
             temas, seletor, pecas, temEdicao: !!loja.tema.pecas,
-            previa: estiloInline(variaveisTema(loja, estilo)), previaClasses: variaveisTema(loja, estilo).classes,
+            previa: estiloInline(vars), previaClasses: vars.classes,
             layouts: [['vitrine', 'Vitrine', 'Banner largo e retrato grande'], ['balcao', 'Balcão', 'Lojista à esquerda'], ['letreiro', 'Letreiro', 'Placa no centro'], ['compacto', 'Compacto', 'Faixa fina']].map(([id, nome, dica]) => ({ id, nome, dica, sel: id === (loja.layout ?? 'vitrine') })),
             secoes, categorias: cats,
             pacotes: this._pacotes.map((p) => ({ ...p, sel: loja.fontes.includes(p.id) })),
             eventos: loja.eventos.map((e) => ({ ...e, cats: marcar(cats, e.categorias) })),
-            presets: PRESETS_EVENTO.map((p, i) => ({ i, nome: p.nome, pctTxt: `${p.pct > 0 ? '+' : ''}${p.pct}%` })),
+            presets: PRESETS_EVENTO.map((p, i) => ({ i, nome: p.nome, pctTxt: `${comSinal(p.pct)}%` })),
             vendaCats: marcar(cats, loja.venda.categorias),
             humorTxt: humorRotulo(loja.humor), humorPct: Math.round((fatorHumor(loja) - 1) * 100),
-            exemploTxt: `${s.formatarPreco(exemploPreco)} sai por ${s.formatarPreco(Math.round(exemploPreco * fatorHumor(loja)))}`,
-            humorCompraTxt: loja.humorACada > 0 ? `Uma compra de ${s.formatarPreco(loja.humorACada * 10)} sobe o humor em 10 pontos; a sobra não acumula para a próxima compra.` : 'Compras não mudam o humor.',
+            exemploTxt: `o que custa ${s.formatarPreco(exemploPreco)} sai por ${s.formatarPreco(Math.round(exemploPreco * fatorHumor(loja)))}`,
+            humorCompraTxt: loja.humorACada > 0 ? `Uma compra de ${s.formatarPreco(loja.humorACada * 10)} sobe o humor em 10; a sobra não acumula.` : 'Compras não mudam o humor.',
             povos, regrasPovo: (loja.regrasPovo ?? []).map((r, i) => ({
                 ...r, i, porPersonagem: r.tipo === 'personagem',
                 povosLista: povos.map((p) => ({ nome: p, sel: p === r.povo })),
@@ -309,7 +327,23 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         return l;
     }
 
-    _onAba(_e, t) { this.aba = t.dataset.aba; this.render(); }
+    _onAba(_e, t) {
+        this.aba = t.dataset.aba;
+        this.render().then(() => { const c = this.element.querySelector('.lp-g-conteudo'); if (c) c.scrollTop = 0; });
+    }
+
+    async _onAlternar() {
+        await alterarLoja(this.lojaId, (l) => { l.aberta = !l.aberta; });
+    }
+
+    async _onDesfazer() {
+        const r = await desfazer(this.lojaId);
+        if (r) aviso(`Desfeito: ${r}.`);
+    }
+
+    async _onLimparImagem(_e, t) {
+        await alterarLoja(this.lojaId, (l) => foundry.utils.setProperty(l, t.dataset.alvo, ''));
+    }
 
     async _onImagem(_e, t) {
         const campo = t.dataset.alvo;
@@ -322,6 +356,12 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     /* Visual */
+    async _onTema(_e, t) {
+        await alterarLoja(this.lojaId, (l) => { l.tema = { base: t.dataset.id, pecas: null, destaque: '' }; });
+    }
+    async _onLimparDestaque() {
+        await alterarLoja(this.lojaId, (l) => { l.tema.destaque = ''; });
+    }
     async _onPeca(_e, t) {
         await alterarLoja(this.lojaId, (l) => {
             const s = sistema();
@@ -335,7 +375,7 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
         await alterarLoja(this.lojaId, (l) => { l.tema.pecas = null; });
     }
     async _onSalvarTema() {
-        const nome = await DialogV2.prompt({ window: { title: 'Salvar como tema' }, content: '<label class="lp-campo">Nome do tema <input type="text" name="nome" value="Meu tema" autofocus></label>', ok: { label: 'Salvar', callback: (_e, b) => b.form.elements.nome.value }, rejectClose: false });
+        const nome = await dialogo(obterLoja(this.lojaId), { window: { title: 'Salvar como tema' }, content: '<div class="lp-dialogo"><label class="lp-campo">Nome do tema <input type="text" name="nome" value="Meu tema" placeholder="" autofocus></label></div>', buttons: [{ action: 'ok', label: 'Salvar', icon: 'fa-solid fa-check', default: true, callback: (_e, b) => b.form.elements.nome.value.trim() }, { action: 'cancelar', label: 'Cancelar', callback: () => null }] });
         if (!nome) return;
         const s = sistema();
         const loja = obterLoja(this.lojaId);
@@ -358,8 +398,8 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     _onAbrirSecao(_e, t) { this.secaoAberta = this.secaoAberta === t.dataset.secao ? null : t.dataset.secao; this.render(); }
     async _onRemoverSecao(_e, t) {
-        const ok = await DialogV2.confirm({ window: { title: 'Remover seção' }, content: '<p>Remover a seção e os itens dela?</p>' });
-        if (ok) await alterarLoja(this.lojaId, (l) => { l.secoes = l.secoes.filter((x) => x.id !== t.dataset.secao); });
+        const ok = await confirmar(obterLoja(this.lojaId), { titulo: 'Remover seção', texto: '<p>Remover a seção e os itens dela?</p>', sim: 'Remover', icone: 'fa-solid fa-trash', perigo: true });
+        if (ok) await alterarLoja(this.lojaId, (l) => { lembrar(l, 'remoção de seção'); l.secoes = l.secoes.filter((x) => x.id !== t.dataset.secao); });
     }
     async _onMoverSecao(_e, t) {
         await alterarLoja(this.lojaId, (l) => {
@@ -378,12 +418,14 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
     async _onSortearSecao(_e, t) {
         const loja = obterLoja(this.lojaId);
         const sec = loja.secoes.find((x) => x.id === t.dataset.secao);
+        lembrar(loja, `sorteio de ${sec.nome}`);
         const r = await sortearSecao(loja, sec);
         await salvarLoja(loja);
         aviso(`${sec.nome}: ${r.quantidade} itens sorteados (${sistema().formatarPreco(r.total)} no total).`);
     }
     async _onSortearTodas() {
         const loja = obterLoja(this.lojaId);
+        lembrar(loja, 'sorteio de todas as seções');
         let n = 0;
         for (const sec of loja.secoes) n += (await sortearSecao(loja, sec)).quantidade;
         await salvarLoja(loja);
@@ -402,7 +444,7 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /* Regras */
     async _onNovaRegra() {
-        await alterarLoja(this.lojaId, (l) => { l.regrasPovo.push({ tipo: 'povo', povo: '', actorId: '', acao: 'sobretaxa', pct: 25 }); });
+        await alterarLoja(this.lojaId, (l) => { (l.regrasPovo ??= []).push({ tipo: 'povo', povo: '', actorId: '', acao: 'sobretaxa', pct: 25 }); });
     }
     async _onRemoverRegra(_e, t) {
         await alterarLoja(this.lojaId, (l) => { l.regrasPovo.splice(Number(t.dataset.regra), 1); });
@@ -427,7 +469,7 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /* Grupos de lojas */
     async _onNovoGrupo() {
-        const nome = await DialogV2.prompt({ window: { title: 'Novo grupo de lojas' }, content: '<label class="lp-campo">Nome (ex.: cidade, guilda) <input type="text" name="nome" autofocus></label>', ok: { label: 'Criar', callback: (_e, b) => b.form.elements.nome.value }, rejectClose: false });
+        const nome = await dialogo(obterLoja(this.lojaId), { window: { title: 'Novo grupo de lojas' }, content: '<div class="lp-dialogo"><label class="lp-campo">Nome do grupo <input type="text" name="nome" value="" placeholder="Porto Cinzento, Guilda dos Ferreiros…" autofocus></label></div>', buttons: [{ action: 'ok', label: 'Criar', icon: 'fa-solid fa-check', default: true, callback: (_e, b) => b.form.elements.nome.value.trim() }, { action: 'cancelar', label: 'Cancelar', callback: () => null }] });
         if (!nome) return;
         const g = foundry.utils.deepClone(grupos());
         const id = novoId();
@@ -438,10 +480,11 @@ export class GerenciarApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** Sorteia de novo o preço de todos os itens da loja pela tabela atual. */
     async _onRecalcular() {
-        const ok = await DialogV2.confirm({ window: { title: 'Recalcular preços' }, content: '<p>Sortear de novo o preço de todos os itens desta loja pela tabela atual? Preços que você digitou à mão serão trocados.</p>' });
+        const ok = await confirmar(obterLoja(this.lojaId), { titulo: 'Refazer preços', texto: '<p>Sortear de novo o preço de todos os itens desta loja pela tabela atual? Os preços que você digitou serão trocados.</p>', sim: 'Refazer preços', icone: 'fa-solid fa-dice' });
         if (!ok) return;
         const s = sistema();
         await alterarLoja(this.lojaId, async (l) => {
+            lembrar(l, 'preços refeitos');
             for (const sec of l.secoes) for (const it of sec.itens) {
                 const doc = await fromUuid(it.uuid);
                 if (!doc) continue;

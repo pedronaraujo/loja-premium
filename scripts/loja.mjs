@@ -41,6 +41,42 @@ export async function alterarLoja(id, fn) {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Desfazer: volta as prateleiras a como estavam antes da última       */
+/*  mudança do mestre. Uma compra, venda ou encomenda no meio cancela.  */
+/* ------------------------------------------------------------------ */
+
+const DESFAZER = new Map(); // lojaId -> [{ rotulo, secoes, marca }]
+const marcaDoLivro = (loja) => `${loja.livro?.length ?? 0}:${loja.livro?.at(-1)?.id ?? ''}:${loja.encomendas?.lista?.length ?? 0}`;
+
+/** Guarda o estado das prateleiras antes de uma mudança. */
+export function lembrar(loja, rotulo) {
+    const pilha = DESFAZER.get(loja.id) ?? [];
+    pilha.push({ rotulo, secoes: foundry.utils.deepClone(loja.secoes), marca: marcaDoLivro(loja) });
+    DESFAZER.set(loja.id, pilha.slice(-10));
+}
+
+/** Rótulo do que pode ser desfeito agora (ou null). */
+export function podeDesfazer(loja) {
+    const u = DESFAZER.get(loja.id)?.at(-1);
+    return u && u.marca === marcaDoLivro(loja) ? u.rotulo : null;
+}
+
+/** Um registro que não mexe nas prateleiras (ex.: entrega de encomendas) não cancela o desfazer. */
+export function manterDesfazer(loja) {
+    const u = DESFAZER.get(loja.id)?.at(-1);
+    if (u) u.marca = marcaDoLivro(loja);
+}
+
+export async function desfazer(lojaId) {
+    const loja = obterLoja(lojaId);
+    if (!loja || !podeDesfazer(loja)) return null;
+    const u = DESFAZER.get(lojaId).pop();
+    loja.secoes = u.secoes;
+    await salvarLoja(loja);
+    return u.rotulo;
+}
+
+/* ------------------------------------------------------------------ */
 /*  Modelo                                                             */
 /* ------------------------------------------------------------------ */
 

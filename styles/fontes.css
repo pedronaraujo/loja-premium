@@ -1,0 +1,35 @@
+/* Fontes livres (licença OFL) embutidas no módulo: o visual não depende da internet. */
+@font-face { font-family: 'Alegreya SC'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fontes/alegreya-sc-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; font-style: normal; font-weight: 900; font-display: swap; src: url('../fontes/alegreya-sc-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fontes/alegreya-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fontes/alegreya-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fontes/alegreya-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant SC'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('../fontes/cormorant-sc-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fontes/cormorant-garamond-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fontes/cormorant-garamond-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('../fontes/cormorant-garamond-latin-500-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fontes/cinzel-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 800; font-display: swap; src: url('../fontes/cinzel-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fontes/eb-garamond-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fontes/eb-garamond-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fontes/eb-garamond-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Pirata One'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('../fontes/pirata-one-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Spectral'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fontes/spectral-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Spectral'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fontes/spectral-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Spectral'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fontes/spectral-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fontes/fraunces-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 800; font-display: swap; src: url('../fontes/fraunces-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fontes/alegreya-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fontes/alegreya-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fontes/alegreya-sans-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-style: normal; font-weight: 800; font-display: swap; src: url('../fontes/alegreya-sans-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-style: italic; font-weight: 500; font-display: swap; src: url('../fontes/alegreya-sans-latin-500-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fontes/bodoni-moda-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 800; font-display: swap; src: url('../fontes/bodoni-moda-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Jost'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fontes/jost-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Jost'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fontes/jost-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat Brush'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('../fontes/caveat-brush-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IM Fell English SC'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('../fontes/im-fell-english-sc-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fontes/im-fell-english-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fontes/im-fell-english-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Homemade Apple'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('../fontes/homemade-apple-latin-400-normal.woff2') format('woff2'); }

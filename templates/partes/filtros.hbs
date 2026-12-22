@@ -1,0 +1,20 @@
+<section class="lp-barra">
+  <label class="lp-busca"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="lp-busca" value="{{busca}}" placeholder="Buscar na loja toda" aria-label="Buscar na loja toda" autocomplete="off"></label>
+  <div class="lp-filtros" role="group" aria-label="Filtros">{{#each filtros}}<button type="button" class="lp-fichinha {{#if ativo}}lp-ativo{{/if}}" aria-pressed="{{#if ativo}}true{{else}}false{{/if}}" data-action="filtro" data-id="{{id}}" data-tooltip="{{nome}}"><i class="fa-solid {{icone}}"></i> <span>{{nome}}</span></button>{{/each}}</div>
+  <span class="lp-espaco"></span>
+  {{#if controlesMestre}}
+    <button type="button" class="lp-b" data-action="adicionar" data-tooltip="Escolher itens dos compêndios"><i class="fa-solid fa-plus"></i> <span>Adicionar</span></button>
+    <button type="button" class="lp-b lp-b-cheio" data-action="sortear" data-tooltip="{{#if ehTodas}}Sortear todas as seções{{else}}Sortear {{secao.nome}}{{/if}}. Itens com cadeado ficam."><i class="fa-solid fa-dice"></i> <span>Sortear</span></button>
+  {{/if}}
+  <select name="lp-ordem" aria-label="Ordem">
+    <option value="loja" {{#if (eq ordem "loja")}}selected{{/if}}>Ordem da loja</option>
+    <option value="nome" {{#if (eq ordem "nome")}}selected{{/if}}>Nome</option>
+    <option value="menor" {{#if (eq ordem "menor")}}selected{{/if}}>Mais baratos</option>
+    <option value="maior" {{#if (eq ordem "maior")}}selected{{/if}}>Mais caros</option>
+  </select>
+  {{#if dh}}<div class="lp-segmento" role="group" aria-label="Modo de ver">
+    <button type="button" class="{{#unless vistaLista}}lp-ativo{{/unless}}" data-action="vista" data-vista="cartoes" aria-label="Cartões" data-tooltip="Cartões"><i class="fa-solid fa-grip"></i></button>
+    <button type="button" class="{{#if vistaLista}}lp-ativo{{/if}}" data-action="vista" data-vista="lista" aria-label="Lista" data-tooltip="Lista"><i class="fa-solid fa-list"></i></button>
+  </div>{{/if}}
+  {{#if podeRecolher}}<button type="button" class="lp-b lp-so-ic" data-action="fachada" aria-label="{{#if recolhida}}Mostrar a fachada{{else}}Recolher a fachada{{/if}}" data-tooltip="{{#if recolhida}}Mostrar a fachada{{else}}Recolher a fachada{{/if}}"><i class="fa-solid {{#if recolhida}}fa-chevron-down{{else}}fa-chevron-up{{/if}}"></i></button>{{/if}}
+</section>

@@ -1,4 +1,4 @@
-import { MOD, path, novoId, sortearInt, aviso } from '../util.mjs';
+import { MOD, path, novoId, sortearInt, aviso, ManterFoco } from '../util.mjs';
 import { sistema } from '../sistemas/index.mjs';
 import { obterLoja, alterarLoja } from '../loja.mjs';
 import { entradasDoPacote } from '../catalogo.mjs';
@@ -21,7 +21,7 @@ export function nomeAleatorio() {
     return Math.random() < 0.6 ? `${n} ${pegar(SILABAS.sobre)}` : n;
 }
 
-export class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
+export class LivroApp extends ManterFoco(HandlebarsApplicationMixin(ApplicationV2)) {
     constructor(lojaId, options = {}) {
         super({ ...options, id: `loja-premium-livro-${lojaId}` });
         this.lojaId = lojaId;
@@ -29,9 +29,9 @@ export class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     static DEFAULT_OPTIONS = {
-        classes: ['loja-premium', 'lp-livro'],
+        classes: ['loja-premium', 'lp-oficina', 'lp-livro'],
         window: { title: 'Livro-caixa', resizable: true, icon: 'fa-solid fa-book' },
-        position: { width: 820, height: 680 },
+        position: { width: 900, height: 700 },
         actions: {
             gerar: LivroApp.prototype._onGerar,
             nova: LivroApp.prototype._onNova,
@@ -54,7 +54,7 @@ export class LivroApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const s = sistema();
         const t0 = Math.min(...(loja.livro ?? []).map((e) => e.tempoMundo ?? 0), 0);
         const entradas = (loja.livro ?? []).map((e, i) => ({ ...e, i, tipoTxt: TIPOS[e.tipo] ?? e.tipo, valorTxt: e.valor != null ? s.formatarPreco(e.valor) : '', dia: Math.floor(((e.tempoMundo ?? 0) - t0) / 86400) + 1 })).reverse();
-        return { loja, entradas, quantos: this.quantos, nomes: loja.nomesLivro ?? '', tipos: Object.entries(TIPOS).map(([id, nome]) => ({ id, nome })) };
+        return { loja, entradas, temGeradas: entradas.some((e) => e.gerada), unidade: s.unidade, quantos: this.quantos, nomes: loja.nomesLivro ?? '', tipos: Object.entries(TIPOS).map(([id, nome]) => ({ id, nome })) };
     }
 
     _onRender(ctx, opts) {
@@ -136,7 +136,7 @@ export class LivretoApp extends HandlebarsApplicationMixin(ApplicationV2) {
     static DEFAULT_OPTIONS = {
         classes: ['loja-premium', 'lp-livreto-janela'],
         window: { title: 'Livro de registros', resizable: true, icon: 'fa-solid fa-book-open' },
-        position: { width: 900, height: 640 },
+        position: { width: 940, height: 680 },
         actions: {
             antes: LivretoApp.prototype._onAntes,
             depois: LivretoApp.prototype._onDepois
@@ -145,10 +145,10 @@ export class LivretoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     static PARTS = { main: { template: path('templates/livreto.hbs') } };
 
-    static POR_PAGINA = 14;
+    static POR_PAGINA = 9;
 
     get title() {
-        return `Livro de registros — ${obterLoja(this.lojaId)?.nome ?? ''}`;
+        return `Livro de registros: ${obterLoja(this.lojaId)?.nome ?? ''}`;
     }
 
     async _prepareContext() {

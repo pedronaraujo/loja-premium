@@ -1,6 +1,5 @@
-import { MOD, path, aviso } from '../util.mjs';
+import { MOD, path } from '../util.mjs';
 import { obterLoja } from '../loja.mjs';
-import { pedir } from '../socket.mjs';
 import { LojaApp } from './loja-app.mjs';
 
 /**
@@ -24,12 +23,11 @@ export class PainelLojaApp extends LojaApp {
     static DEFAULT_OPTIONS = {
         actions: {
             fecharPainel: PainelLojaApp.prototype._onFecharPainel,
-            conversar: PainelLojaApp.prototype._onConversar,
             abrirJanela: PainelLojaApp.prototype._onAbrirJanela
         }
     };
 
-    static PARTS = { painel: { template: path('templates/painel.hbs'), scrollable: ['.lp-p-lista'] } };
+    static PARTS = { painel: { template: path('templates/painel.hbs'), templates: LojaApp.PARTES, scrollable: ['.lp-p-lista', '.lp-det-rolagem'] } };
 
     _configureRenderParts() {
         return { painel: this.constructor.PARTS.painel };
@@ -44,7 +42,11 @@ export class PainelLojaApp extends LojaApp {
     }
 
     async _prepareContext(options) {
+        // A cena mostra sempre a prateleira inteira, na ordem da loja
+        this.ordem = 'loja';
         if (this.alvo?.tipo === 'prateleira') this.secaoAtual = this.alvo.secaoId;
+        if (this.detalhe && this._regiao !== this.alvo?.regionId) this.detalhe = null;
+        this._regiao = this.alvo?.regionId;
         const ctx = await super._prepareContext(options);
         if (ctx.vazio) return ctx;
         const ehBalcao = this.alvo?.tipo === 'balcao';
@@ -58,6 +60,7 @@ export class PainelLojaApp extends LojaApp {
             subtituloPainel: ehBalcao ? ctx.loja.lojista.titulo || ctx.loja.nome : ctx.loja.nome,
             itens: ehBalcao || secaoBloqueada ? [] : ctx.itens,
             secaoBloqueada,
+            modoClasse: `lp-p-${this.modo}`,
             podePagarAqui: ehBalcao || !temBalcao,
             modo: this.modo, semMoldura: this.modo !== 'janela'
         };
@@ -98,19 +101,5 @@ export class PainelLojaApp extends LojaApp {
 
     _onAbrirJanela() {
         game.modules.get(MOD).api.abrirLoja(this.lojaId);
-    }
-
-    async _onConversar() {
-        const ator = this.ator;
-        if (!ator) return aviso('Você não tem um personagem atribuído.', 'warn');
-        try {
-            await pedir('conversar', { lojaId: this.lojaId, actorId: ator.id });
-        } catch (e) {
-            // Sem mestre conectado: o lojista responde com uma fala da lista
-            const { falaDoLojista, balaoDoLojista } = await import('../chat.mjs');
-            const fala = falaDoLojista(this.loja, 'conversa');
-            if (fala) balaoDoLojista(this.loja, fala, false);
-            else aviso(e.message, 'warn');
-        }
     }
 }

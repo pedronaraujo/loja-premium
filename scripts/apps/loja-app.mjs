@@ -1,14 +1,15 @@
-import { MOD, path, personagemDoUsuario, personagensJogadores, aviso } from '../util.mjs';
+import { MOD, path, personagemDoUsuario, personagensJogadores, aviso, esc, comSinal, preferencia, guardarPreferencia, ManterFoco } from '../util.mjs';
 import { sistema } from '../sistemas/index.mjs';
-import { obterLoja, alterarLoja, salvarLoja, precoFinal, humorRotulo, fatorHumor, pctCarisma, eventosAtivos, regraPovo, secaoVisivel, lojaFechadaPara, pechinchaAtiva } from '../loja.mjs';
+import { obterLoja, alterarLoja, salvarLoja, precoFinal, humorRotulo, fatorHumor, pctCarisma, eventosAtivos, regraPovo, secaoVisivel, lojaFechadaPara, pechinchaAtiva, lembrar, podeDesfazer, desfazer } from '../loja.mjs';
 import { variaveisTema, estiloInline } from '../temas.mjs';
 import { pedir, avisar } from '../socket.mjs';
 import { sortearSecao, itemDeUuid } from '../catalogo.mjs';
 import { valorReferencia, entregarEncomendas } from '../acoes.mjs';
 import { falaDoLojista } from '../chat.mjs';
+import { dialogo, confirmar } from '../dialogo.mjs';
+import { esconderFicha } from '../ficha.mjs';
 
-const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
-const esc = (t) => foundry.utils.escapeHTML?.(String(t ?? '')) ?? String(t ?? '');
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** Carrinho de cada loja neste cliente, o mesmo na janela e na cena. */
 const CARRINHOS = new Map();
@@ -20,48 +21,90 @@ export function definirCarrinho(lojaId, lista) {
     CARRINHOS.set(lojaId, lista);
 }
 
+/** Põe uma unidade no carrinho sem passar do estoque. Devolve false se já está no limite. */
+export function porNoCarrinho(loja, uid, passo = 1) {
+    const secao = loja.secoes.find((x) => x.itens.some((i) => i.uid === uid));
+    const item = secao?.itens.find((i) => i.uid === uid);
+    if (!item) return false;
+    const lista = carrinhoDe(loja.id).map((x) => ({ ...x }));
+    const c = lista.find((x) => x.uid === uid);
+    const atual = c?.qtd ?? 0;
+    const max = item.estoque ?? 99;
+    const novo = Math.min(max, atual + passo);
+    if (novo === atual) return false;
+    if (novo <= 0) lista.splice(lista.indexOf(c), 1);
+    else if (c) c.qtd = novo;
+    else lista.push({ uid, secaoId: secao.id, qtd: novo });
+    definirCarrinho(loja.id, lista);
+    return true;
+}
+
 const RARIDADE = { comum: 'Comum', incomum: 'Incomum', raro: 'Raro', lendario: 'Lendário', magico: 'Item mágico' };
+const TODAS = '*';
 
 /** Re-renderiza as outras janelas/painéis da mesma loja (ex.: carrinho mudou). */
-function atualizarJanelasDaLoja(lojaId, exceto) {
+export function atualizarJanelasDaLoja(lojaId, exceto) {
     for (const app of foundry.applications.instances.values()) {
         if (app !== exceto && app.lojaId === lojaId && app.rendered && app instanceof LojaApp) app.render();
     }
 }
 
-export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
+/** Dano médio de uma fórmula simples ("d10+3"), para a seta da comparação. */
+function mediaDoDano(t) {
+    const m = String(t ?? '').match(/(\d*)d(\d+)(?:\s*\+\s*(\d+))?/);
+    return m ? (Number(m[1] || 1) * (Number(m[2]) + 1)) / 2 + Number(m[3] ?? 0) : null;
+}
+
+export class LojaApp extends ManterFoco(HandlebarsApplicationMixin(ApplicationV2)) {
     constructor(lojaId, options = {}) {
         super({ ...options, id: options.id ?? `loja-premium-${lojaId}` });
         this.lojaId = lojaId;
         this.secaoAtual = null;
         this.busca = '';
-        this.ordem = 'loja';
-        this.vista = 'cartoes';
+        this.ordem = preferencia('ordem', 'loja');
+        this.vista = preferencia('vista', 'cartoes');
+        this.filtros = { posso: false, combina: false, estoque: false };
         this.modoRoubo = false;
         this.atorId = null;
+        this.detalhe = null; // { secaoId, uid }
+        this.qtd = 1;
+        this.carrinhoAberto = false; // só importa em janelas estreitas
+        this.ocupado = null;
     }
 
     static DEFAULT_OPTIONS = {
         classes: ['loja-premium', 'lp-janela'],
         window: { title: 'Loja', resizable: true, icon: 'fa-solid fa-store' },
-        position: { width: 1120, height: 780 },
+        position: { width: 1160, height: 800 },
         actions: {
             secao: LojaApp.prototype._onSecao,
+            filtro: LojaApp.prototype._onFiltro,
+            limparFiltros: LojaApp.prototype._onLimparFiltros,
+            fachada: LojaApp.prototype._onFachada,
+            detalhe: LojaApp.prototype._onDetalhe,
+            fecharDetalhe: LojaApp.prototype._onFecharDetalhe,
+            quantidade: LojaApp.prototype._onQuantidade,
+            comprarJa: LojaApp.prototype._onComprarJa,
             addCarrinho: LojaApp.prototype._onAddCarrinho,
             tirarCarrinho: LojaApp.prototype._onTirarCarrinho,
+            esvaziar: LojaApp.prototype._onEsvaziar,
+            verCarrinho: LojaApp.prototype._onVerCarrinho,
             comprar: LojaApp.prototype._onComprar,
             comprarGrupo: LojaApp.prototype._onComprarGrupo,
+            conversar: LojaApp.prototype._onConversar,
             vender: LojaApp.prototype._onVender,
             pechinchar: LojaApp.prototype._onPechinchar,
             modoRoubo: LojaApp.prototype._onModoRoubo,
             roubar: LojaApp.prototype._onRoubar,
             encomendar: LojaApp.prototype._onEncomendar,
-            comparar: LojaApp.prototype._onComparar,
             verItem: LojaApp.prototype._onVerItem,
             vista: LojaApp.prototype._onVista,
             // Mestre
             sortear: LojaApp.prototype._onSortear,
+            adicionar: LojaApp.prototype._onAdicionar,
+            desfazer: LojaApp.prototype._onDesfazer,
             travar: LojaApp.prototype._onTravar,
+            ocultarItem: LojaApp.prototype._onOcultarItem,
             removerItem: LojaApp.prototype._onRemoverItem,
             abrirFechar: LojaApp.prototype._onAbrirFechar,
             mostrar: LojaApp.prototype._onMostrar,
@@ -69,14 +112,16 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             livro: LojaApp.prototype._onLivro,
             liberarSecao: LojaApp.prototype._onLiberarSecao,
             entregar: LojaApp.prototype._onEntregar,
-            verComoJogador: LojaApp.prototype._onVerComoJogador,
+            voltarMestre: LojaApp.prototype._onVoltarMestre,
             estante: LojaApp.prototype._onEstante
         }
     };
 
+    static PARTES = ['mestre', 'detalhe', 'filtros', 'fachada-vazia'].map((t) => path(`templates/partes/${t}.hbs`));
+
     static PARTS = {
-        dh: { template: path('templates/loja-dh.hbs'), scrollable: ['.lp-grade', '.lp-lateral'] },
-        eem: { template: path('templates/loja-eem.hbs'), scrollable: ['.lp-tabela'] }
+        dh: { template: path('templates/loja-dh.hbs'), templates: LojaApp.PARTES, scrollable: ['.lp-grade', '.lp-lateral', '.lp-carrinho-lista', '.lp-det-rolagem'] },
+        eem: { template: path('templates/loja-eem.hbs'), templates: LojaApp.PARTES, scrollable: ['.lp-tabela', '.lp-eem-esquerda', '.lp-carrinho-lista', '.lp-det-rolagem'] }
     };
 
     get carrinho() {
@@ -113,62 +158,88 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const s = sistema();
         if (!loja || !s) return { vazio: true };
         const isGM = game.user.isGM;
-        const ator = this.ator;
         // O mestre que escolhe "Ver como" enxerga e age como aquele personagem
         const comoJogador = !isGM || !!this.atorId;
         const visaoMestre = isGM && !this.atorId;
+        // Na visão do mestre os preços não levam o Carisma de ninguém
+        const ator = visaoMestre ? null : this.ator;
         const vars = variaveisTema(loja, s.estilo);
         const secoesVisiveis = loja.secoes.filter((sec) => secaoVisivel(loja, sec, ator, visaoMestre));
         const trancadas = loja.secoes.filter((sec) => !secaoVisivel(loja, sec, ator, visaoMestre));
-        if (!secoesVisiveis.find((x) => x.id === this.secaoAtual)) this.secaoAtual = secoesVisiveis[0]?.id ?? null;
-        const secao = secoesVisiveis.find((x) => x.id === this.secaoAtual);
+        if (this.secaoAtual !== TODAS && !secoesVisiveis.find((x) => x.id === this.secaoAtual)) this.secaoAtual = secoesVisiveis[0]?.id ?? null;
+        const secao = secoesVisiveis.find((x) => x.id === this.secaoAtual) ?? null;
         const fechada = comoJogador && lojaFechadaPara(loja, ator);
         const recusa = comoJogador && regraPovo(loja, ator)?.acao === 'recusar';
+        const saldo = ator ? s.saldo(ator) : 0;
+        const montagem = { loja, s, ator, comoJogador, fechada, recusa, saldo };
 
-        let itens = (secao?.itens ?? []).map((it) => this._montarItem(it, secao, { loja, s, ator, comoJogador, fechada, recusa }));
-        if (this.busca) {
-            const b = this.busca.toLowerCase();
-            itens = itens.filter((i) => i.nome.toLowerCase().includes(b) || i.resumo?.toLowerCase().includes(b));
-        }
-        if (this.ordem === 'nome') itens.sort((a, b) => a.nome.localeCompare(b.nome));
-        else if (this.ordem === 'menor') itens.sort((a, b) => (a.precoFinal ?? 1e9) - (b.precoFinal ?? 1e9));
-        else if (this.ordem === 'maior') itens.sort((a, b) => (b.precoFinal ?? -1) - (a.precoFinal ?? -1));
-        if (comoJogador) itens = itens.filter((i) => !i.oculto);
+        // A busca olha a loja inteira; sem busca, vale a seção escolhida (ou todas)
+        const buscando = !!this.busca.trim();
+        const alvo = buscando || this.secaoAtual === TODAS ? secoesVisiveis : secao ? [secao] : [];
+        const f = this.filtros;
+        const filtrando = buscando || f.posso || f.combina || f.estoque;
+        const prateleiras = alvo.map((sec) => {
+            let itens = sec.itens.map((it) => this._montarItem(it, sec, montagem));
+            if (comoJogador) itens = itens.filter((i) => !i.oculto);
+            const total = itens.length;
+            if (buscando) {
+                const b = this.busca.trim().toLowerCase();
+                itens = itens.filter((i) => [i.nome, i.resumo, i.categoriaTxt, i.traitNome].some((t) => t?.toLowerCase().includes(b)));
+            }
+            if (f.posso) itens = itens.filter((i) => i.precoFinal != null && i.precoFinal <= saldo);
+            if (f.combina) itens = itens.filter((i) => i.combina);
+            if (f.estoque) itens = itens.filter((i) => !i.esgotado);
+            if (this.ordem === 'nome') itens.sort((a, b) => a.nome.localeCompare(b.nome));
+            else if (this.ordem === 'menor') itens.sort((a, b) => (a.precoFinal ?? 1e9) - (b.precoFinal ?? 1e9));
+            else if (this.ordem === 'maior') itens.sort((a, b) => (b.precoFinal ?? -1) - (a.precoFinal ?? -1));
+            return { id: sec.id, nome: sec.nome, secreta: sec.secreta, itens, total };
+        }).filter((p) => p.itens.length || !filtrando);
+        const itens = prateleiras.flatMap((p) => p.itens);
 
-        // Carrinho (limpa o que saiu da prateleira)
+        // Carrinho (limpa o que saiu da prateleira e respeita o estoque de agora)
         const todos = new Map(loja.secoes.flatMap((sec) => sec.itens.map((i) => [i.uid, { ...i, secaoId: sec.id }])));
-        if (this.carrinho.some((c) => !todos.has(c.uid))) definirCarrinho(this.lojaId, this.carrinho.filter((c) => todos.has(c.uid)));
-        const carrinho = this.carrinho.map((c) => {
+        const limpo = this.carrinho.filter((c) => todos.has(c.uid) && todos.get(c.uid).estoque !== 0).map((c) => ({ ...c, qtd: Math.min(c.qtd, todos.get(c.uid).estoque ?? c.qtd) }));
+        definirCarrinho(this.lojaId, limpo);
+        const carrinho = limpo.map((c) => {
             const it = todos.get(c.uid);
             const p = precoFinal(loja, it, ator).preco ?? 0;
-            return { ...c, nome: it.nome, img: it.img, valor: p * c.qtd, valorTxt: s.formatarPreco(p * c.qtd) };
+            return { ...c, nome: it.nome, img: it.img, valor: p * c.qtd, valorTxt: s.formatarPreco(p * c.qtd), valorHtml: s.precoHTML(p * c.qtd), noLimite: it.estoque != null && c.qtd >= it.estoque };
         });
         const totalCarrinho = carrinho.reduce((t, c) => t + c.valor, 0);
-        const saldo = ator ? s.saldo(ator) : 0;
 
         const humorPct = Math.round((fatorHumor(loja) - 1) * 100);
         const carismaPct = -Math.round(pctCarisma(loja, ator));
         const pech = pechinchaAtiva(loja, ator);
-        const eventos = eventosAtivos(loja).map((e) => ({ nome: e.nome, pctTxt: e.pct ? `${e.pct > 0 ? '+' : ''}${e.pct}%` : '' }));
+        const eventos = eventosAtivos(loja).map((e) => ({ nome: e.nome, pctTxt: e.pct ? `${comSinal(e.pct)}%` : '' }));
+        const layout = loja.layout ?? 'vitrine';
+        const recolhida = preferencia('fachadaRecolhida', false);
 
         return {
-            loja, s, isGM, estilo: s.estilo, controlesMestre: visaoMestre, acoesJogador: comoJogador, mestreComoJogador: isGM && !!this.atorId,
+            loja, s, isGM, estilo: s.estilo, dh: s.estilo === 'dh', controlesMestre: visaoMestre, acoesJogador: comoJogador, mestreComoJogador: isGM && !!this.atorId,
             temaEstilo: estiloInline(vars), temaClasses: vars.classes ?? '',
-            layout: loja.layout ?? 'vitrine',
-            ehVitrine: (loja.layout ?? 'vitrine') === 'vitrine', ehBalcao: loja.layout === 'balcao', ehLetreiro: loja.layout === 'letreiro', ehCompacto: loja.layout === 'compacto',
-            ator, atores: isGM ? game.actors.filter((a) => s.tiposAtor.includes(a.type)).map((a) => ({ id: a.id, nome: a.name, sel: a.id === ator?.id })) : [],
-            secoes: secoesVisiveis.map((x) => ({ id: x.id, nome: x.nome, n: x.itens.filter((i) => isGM || !i.oculto).length, ativa: x.id === this.secaoAtual, secreta: x.secreta })),
+            layout: recolhida ? 'compacto' : layout, recolhida, podeRecolher: layout !== 'compacto' || s.estilo === 'eem',
+            ehVitrine: !recolhida && layout === 'vitrine', ehBalcao: !recolhida && layout === 'balcao', ehLetreiro: !recolhida && layout === 'letreiro', ehCompacto: recolhida || layout === 'compacto',
+            ator, atores: isGM ? game.actors.filter((a) => s.tiposAtor.includes(a.type)).map((a) => ({ id: a.id, nome: a.name, sel: !!this.atorId && a.id === this.atorId, pc: a.hasPlayerOwner })).sort((a, b) => b.pc - a.pc || a.nome.localeCompare(b.nome)) : [],
+            secoes: secoesVisiveis.map((x) => ({ id: x.id, nome: x.nome, n: x.itens.filter((i) => visaoMestre || !i.oculto).length, ativa: !buscando && x.id === this.secaoAtual, secreta: x.secreta, liberada: x.liberada })),
+            temTodas: secoesVisiveis.length > 1, ehTodas: !buscando && this.secaoAtual === TODAS, nTodas: secoesVisiveis.reduce((t, x) => t + x.itens.filter((i) => visaoMestre || !i.oculto).length, 0),
             trancadas: trancadas.map((x) => ({ id: x.id, nome: x.nome })),
-            secao, itens, vazio: false,
-            busca: this.busca, ordem: this.ordem, vistaLista: this.vista === 'lista',
-            carrinho, temCarrinho: carrinho.length > 0, totalTxt: s.formatarPreco(totalCarrinho),
-            depoisTxt: ator ? s.formatarPreco(saldo - totalCarrinho) : '', depoisDen: ator ? s.formatarDenominacoes(Math.max(0, saldo - totalCarrinho)) : '',
-            semDinheiro: totalCarrinho > saldo,
-            saldoTxt: ator ? s.formatarPreco(saldo) : '—', saldoDen: ator ? s.formatarDenominacoes(saldo) : 'Sem personagem',
+            secao, prateleiras, itens, comTitulos: buscando || this.secaoAtual === TODAS, vazio: false,
+            busca: this.busca, buscando, filtrando, nada: !itens.length, ordem: this.ordem, vistaLista: this.vista === 'lista',
+            filtros: [
+                ...(comoJogador && ator ? [{ id: 'posso', nome: 'Posso pagar', icone: 'fa-coins', ativo: f.posso }] : []),
+                ...(comoJogador && ator && s.estilo === 'dh' ? [{ id: 'combina', nome: 'Combina comigo', icone: 'fa-star', ativo: f.combina }] : []),
+                { id: 'estoque', nome: 'Em estoque', icone: 'fa-box', ativo: f.estoque }
+            ],
+            detalhe: await this._montarDetalhe(montagem, visaoMestre),
+            carrinho, temCarrinho: carrinho.length > 0, nCarrinho: carrinho.reduce((t, c) => t + c.qtd, 0), carrinhoAberto: this.carrinhoAberto,
+            totalTxt: s.formatarPreco(totalCarrinho), totalHtml: s.precoHTML(totalCarrinho),
+            depoisHtml: ator ? s.trocoHTML(ator, totalCarrinho) : '', depoisDen: ator ? s.formatarDenominacoes(Math.max(0, saldo - totalCarrinho)) : '',
+            semDinheiro: totalCarrinho > saldo, faltaHtml: s.precoHTML(Math.max(0, totalCarrinho - saldo)),
+            saldoTxt: ator ? s.formatarPreco(saldo) : '—', saldoHtml: ator ? s.saldoHTML(ator) : '—', saldoDen: ator ? s.formatarDenominacoes(saldo) : 'Sem personagem',
             moedas: s.moedasDetalhe?.(ator),
-            humor: loja.humor, humorTxt: humorRotulo(loja.humor), humorPct, humorPctTxt: `${humorPct > 0 ? '+' : ''}${humorPct}%`,
-            humorBom: humorPct <= 0, carismaTxt: ator && carismaPct ? `sua ${s.nomeCarisma} ${s.carisma(ator) >= 0 ? '+' : ''}${s.carisma(ator)}: ${carismaPct > 0 ? '+' : ''}${carismaPct}%` : '',
-            pechinchaTxt: pech ? `pechincha: ${pech > 0 ? '+' : ''}${pech}%` : '',
+            humor: loja.humor, humorTxt: humorRotulo(loja.humor), humorPct, humorPctTxt: `${comSinal(humorPct)}%`, humorIcone: ['fa-face-angry', 'fa-face-frown', 'fa-face-meh', 'fa-face-smile', 'fa-face-laugh-beam'][Math.min(4, Math.floor(loja.humor / 20))],
+            humorBom: humorPct <= 0, carismaTxt: ator && carismaPct ? `${s.nomeCarisma} de ${ator.name}: ${comSinal(carismaPct)}%` : '',
+            pechinchaTxt: pech ? `Pechincha: ${comSinal(pech)}%` : '',
             eventos, fechada, recusa,
             fechadaTxt: fechada ? (loja.aberta ? falaDoLojista(loja, 'fechada') || 'A loja está fechada para você.' : 'A loja está fechada no momento.') : '',
             recusaTxt: recusa ? falaDoLojista(loja, 'recusa') || 'O lojista se recusa a vender para você.' : '',
@@ -177,71 +248,147 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             podeRoubar: loja.roubo?.ativo && !fechada,
             podeGrupo: loja.compraGrupo?.ativa,
             temFundo: game.actors.some((a) => a.type === 'party' && (a.isOwner || isGM)),
-            modoRoubo: this.modoRoubo,
+            modoRoubo: this.modoRoubo, ocupado: this.ocupado,
             encomendas: (loja.encomendas?.lista ?? []).length,
-            caixaTxt: loja.caixa?.limitado ? s.formatarPreco(loja.caixa.valor) : 'ilimitado',
+            caixaHtml: loja.caixa?.limitado ? s.precoHTML(loja.caixa.valor) : 'sem limite',
+            desfazerTxt: visaoMestre ? podeDesfazer(loja) : null,
             tags: loja.tags ?? []
         };
     }
 
     /** Dados de um item para os modelos (preço final, estoque, o que dá para fazer). */
-    _montarItem(it, secao, { loja, s, ator, comoJogador, fechada, recusa }) {
+    _montarItem(it, secao, { loja, s, ator, comoJogador, fechada, recusa, saldo = ator ? s.saldo(ator) : 0 }) {
         const { preco, partes } = precoFinal(loja, it, ator);
         const esgotado = it.estoque != null && it.estoque <= 0;
-        const equipado = s.equipado(ator, it.categoria);
+        const noCarrinho = this.carrinho.find((c) => c.uid === it.uid)?.qtd ?? 0;
         return {
             ...it,
             secaoId: secao.id,
             precoFinal: preco,
             precoTxt: s.formatarPreco(preco),
+            precoHtml: s.precoHTML(preco),
             precoBaseTxt: s.formatarPreco(it.preco),
-            partesTxt: partes.length ? [`Preço base: ${s.formatarPreco(it.preco)}`, ...partes.map((p) => `${p.nome}: ${p.pct > 0 ? '+' : ''}${p.pct}%`)].join('<br>') : '',
+            precoBaseHtml: s.precoHTML(it.preco),
+            partes: partes.map((p) => ({ nome: p.nome, pctTxt: `${comSinal(p.pct)}%`, bom: p.pct < 0 })),
             mudou: preco != null && it.preco != null && preco !== it.preco,
-            estoqueTxt: it.estoque == null ? '∞' : `×${it.estoque}`,
+            subiu: preco > it.preco,
+            caro: comoJogador && !!ator && preco != null && preco > saldo,
+            estoqueTxt: it.estoque == null ? 'sem limite' : esgotado ? 'esgotado' : it.estoque === 1 ? 'só 1' : `${it.estoque} un.`,
             esgotado,
             raridadeTxt: RARIDADE[it.raridade] ?? '',
             patamarTxt: it.patamar ? `Patamar ${it.patamar}` : '',
             categoriaTxt: s.categorias.find((c) => c.id === it.categoria)?.nome ?? '',
             combina: comoJogador && s.combina(ator, it),
-            podeComparar: !!equipado,
             podeComprar: !fechada && !recusa && !esgotado && preco != null,
             podeEncomendar: !fechada && !recusa && esgotado && loja.encomendas?.ativa && preco != null,
             podeRoubar: this.modoRoubo && !fechada && !esgotado,
-            noCarrinho: this.carrinho.some((c) => c.uid === it.uid)
+            noCarrinho, noLimite: it.estoque != null && noCarrinho >= it.estoque,
+            aberto: this.detalhe?.uid === it.uid
+        };
+    }
+
+    /** Ficha lateral do item escolhido: o que faz, comparação com o equipado, preço explicado e compra. */
+    async _montarDetalhe(montagem, visaoMestre) {
+        if (!this.detalhe) return null;
+        const { loja, s, ator } = montagem;
+        const secao = loja.secoes.find((x) => x.itens.some((i) => i.uid === this.detalhe.uid));
+        const it = secao?.itens.find((i) => i.uid === this.detalhe.uid);
+        if (!it || !secaoVisivel(loja, secao, ator, visaoMestre) || (!visaoMestre && it.oculto)) {
+            this.detalhe = null;
+            return null;
+        }
+        const d = this._montarItem(it, secao, montagem);
+        const doc = await fromUuid(it.uuid).catch(() => null);
+        const ficha = doc && s.ficha ? s.ficha(doc) : { atributos: [], habilidades: [], descricao: '' };
+        const eq = montagem.comoJogador ? s.equipado(ator, it.categoria) : null;
+        const doEq = eq && s.ficha ? new Map(s.ficha(eq).atributos) : null;
+        const max = d.esgotado ? 1 : it.estoque ?? 99;
+        this.qtd = Math.min(Math.max(1, this.qtd), max);
+        const total = d.precoFinal == null ? null : d.precoFinal * this.qtd;
+        return {
+            ...d,
+            atributos: ficha.atributos.filter(([, v]) => v != null && v !== '').map(([nome, valor]) => {
+                const outro = doEq?.get(nome);
+                const [a, b] = nome === 'Dano' ? [mediaDoDano(valor), mediaDoDano(outro)] : nome === 'Limiares' ? [parseInt(valor), parseInt(outro)] : nome === 'Armadura' ? [Number(valor), Number(outro)] : [null, null];
+                return { nome, valor, outro: outro ?? '—', difere: doEq && String(outro ?? '') !== String(valor), sobe: a != null && b != null && a > b, desce: a != null && b != null && a < b };
+            }),
+            habilidades: ficha.habilidades, descricao: ficha.descricao,
+            equipado: eq ? { nome: eq.name, img: eq.img, habilidades: s.ficha(eq).habilidades } : null,
+            qtd: this.qtd, podeMais: this.qtd < max, podeMenos: this.qtd > 1,
+            totalHtml: s.precoHTML(total), semDinheiro: !ator || (total ?? 0) > (montagem.saldo ?? 0), semAtor: !ator,
+            faltaHtml: s.precoHTML(Math.max(0, (total ?? 0) - (montagem.saldo ?? 0))),
+            mestre: visaoMestre,
+            opSecoes: loja.secoes.map((x) => ({ id: x.id, nome: x.nome, sel: x.id === secao.id })),
+            opRaridades: s.raridades.map((r) => ({ ...r, sel: r.id === it.raridade }))
         };
     }
 
     _onRender(context, options) {
         super._onRender(context, options);
         const el = this.element;
-        const busca = el.querySelector('[name="lp-busca"]');
-        busca?.addEventListener('input', (ev) => {
+        el.querySelector('[name="lp-busca"]')?.addEventListener('input', (ev) => {
             this.busca = ev.target.value;
             clearTimeout(this._tBusca);
-            this._tBusca = setTimeout(() => this.render().then(() => {
-                const b = this.element.querySelector('[name="lp-busca"]');
-                b?.focus();
-                b?.setSelectionRange(b.value.length, b.value.length);
-            }), 250);
+            this._tBusca = setTimeout(() => this.render(), 180);
         });
-        el.querySelector('[name="lp-ordem"]')?.addEventListener('change', (ev) => { this.ordem = ev.target.value; this.render(); });
-        el.querySelector('[name="lp-ator"]')?.addEventListener('change', (ev) => { this.atorId = ev.target.value || null; this.render(); });
-        // Mestre: preço e estoque direto na prateleira
+        el.querySelector('[name="lp-ordem"]')?.addEventListener('change', (ev) => {
+            this.ordem = ev.target.value;
+            guardarPreferencia('ordem', this.ordem);
+            this.render();
+        });
+        el.querySelector('[name="lp-ator"]')?.addEventListener('change', (ev) => this._verComo(ev.target.value || null));
+        // Mestre: campos do item direto na prateleira ou na ficha lateral
         for (const inp of el.querySelectorAll('[data-editar]')) {
             inp.addEventListener('change', async (ev) => {
-                const { secao, uid, editar } = ev.target.dataset;
-                const v = ev.target.value === '' ? null : Number(ev.target.value);
+                const { uid, editar } = ev.target.dataset;
+                const t = ev.target;
+                const v = t.type === 'number' ? (t.value === '' ? null : Math.max(0, Number(t.value))) : t.value;
                 await alterarLoja(this.lojaId, (l) => {
-                    const it = l.secoes.find((x) => x.id === secao)?.itens.find((i) => i.uid === uid);
-                    if (it) it[editar] = v;
+                    const sec = l.secoes.find((x) => x.itens.some((i) => i.uid === uid));
+                    const it = sec?.itens.find((i) => i.uid === uid);
+                    if (!it) return;
+                    if (editar === 'secao') {
+                        sec.itens = sec.itens.filter((i) => i.uid !== uid);
+                        l.secoes.find((x) => x.id === v)?.itens.push(it);
+                    } else it[editar] = v;
                 });
+            });
+        }
+        const humor = el.querySelector('[name="lp-humor"]');
+        humor?.addEventListener('input', () => { const o = el.querySelector('.lp-gm-humor output'); if (o) o.textContent = `${humor.value} · ${humorRotulo(Number(humor.value))}`; });
+        humor?.addEventListener('change', () => alterarLoja(this.lojaId, (l) => { l.humor = Number(humor.value); }));
+        if (context.controlesMestre) this._ligarArrasto(el);
+        if (!this._teclas) {
+            this._teclas = true;
+            el.addEventListener('keydown', (ev) => {
+                if (ev.key !== 'Escape' || !this.detalhe) return;
+                ev.stopPropagation();
+                this._onFecharDetalhe();
             });
         }
         // Mestre: soltar itens na seção
         if (game.user.isGM && !this._soltarLigado) {
             this._soltarLigado = true;
-            el.addEventListener('dragover', (ev) => ev.preventDefault());
+            el.addEventListener('dragover', (ev) => {
+                ev.preventDefault();
+                const alvo = ev.target.closest('[data-soltar-secao]');
+                for (const x of el.querySelectorAll('.lp-soltando')) if (x !== alvo) x.classList.remove('lp-soltando');
+                alvo?.classList.add('lp-soltando');
+            });
+            el.addEventListener('dragleave', (ev) => { if (!el.contains(ev.relatedTarget)) for (const x of el.querySelectorAll('.lp-soltando')) x.classList.remove('lp-soltando'); });
             el.addEventListener('drop', (ev) => this._onDrop(ev));
+        }
+    }
+
+    /** Mestre: arrastar um item para outra seção ou para antes de outro item. */
+    _ligarArrasto(el) {
+        for (const c of el.querySelectorAll('[data-arrastar]')) {
+            c.addEventListener('dragstart', (ev) => {
+                esconderFicha();
+                ev.dataTransfer.setData('text/plain', JSON.stringify({ type: 'LojaPremiumItem', uid: c.dataset.arrastar, lojaId: this.lojaId }));
+                c.classList.add('lp-arrastando');
+            });
+            c.addEventListener('dragend', () => c.classList.remove('lp-arrastando'));
         }
     }
 
@@ -249,46 +396,135 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         ev.preventDefault();
         let data;
         try { data = JSON.parse(ev.dataTransfer.getData('text/plain')); } catch { return; }
+        const antes = ev.target.closest('[data-arrastar]')?.dataset.arrastar;
+        const secaoAlvo = ev.target.closest('[data-soltar-secao]')?.dataset.soltarSecao;
+        if (data.type === 'LojaPremiumItem' && data.lojaId === this.lojaId) return this._moverItem(data.uid, secaoAlvo, antes);
         if (data.type !== 'Item' || !data.uuid) return;
         const item = await itemDeUuid(data.uuid);
         if (!item) return aviso('Esse tipo de item não pode ser vendido nesta loja.', 'warn');
+        let nome = '';
         await alterarLoja(this.lojaId, (l) => {
-            const sec = l.secoes.find((x) => x.id === this.secaoAtual) ?? l.secoes[0];
+            lembrar(l, `entrada de ${item.nome}`);
+            const sec = l.secoes.find((x) => x.id === (secaoAlvo ?? this.secaoAtual)) ?? l.secoes[0];
             sec.itens.push(item);
+            nome = sec.nome;
         });
-        aviso(`${item.nome} entrou na prateleira.`);
+        aviso(`${item.nome} entrou em ${nome}.`);
     }
 
-    /* ----------------------------- Jogador ----------------------------- */
+    async _moverItem(uid, secaoId, antesDe) {
+        if (uid === antesDe) return;
+        await alterarLoja(this.lojaId, (l) => {
+            const de = l.secoes.find((x) => x.itens.some((i) => i.uid === uid));
+            const para = l.secoes.find((x) => x.itens.some((i) => i.uid === antesDe)) ?? l.secoes.find((x) => x.id === secaoId) ?? de;
+            if (!de) return;
+            lembrar(l, 'mudança de lugar');
+            const it = de.itens.splice(de.itens.findIndex((i) => i.uid === uid), 1)[0];
+            const i = para.itens.findIndex((x) => x.uid === antesDe);
+            para.itens.splice(i < 0 ? para.itens.length : i, 0, it);
+        });
+    }
+
+    /* ----------------------------- Navegação ----------------------------- */
+
+    /** Trava os botões de compra enquanto o pedido está com o mestre, para não comprar duas vezes. */
+    async _enquanto(texto, fn) {
+        if (this.ocupado) return;
+        this.ocupado = texto;
+        this.render();
+        try {
+            return await fn();
+        } catch (e) {
+            aviso(e.message, 'warn');
+        } finally {
+            this.ocupado = null;
+            if (this.rendered) this.render();
+        }
+    }
 
     _onSecao(_e, t) {
         this.secaoAtual = t.dataset.id;
+        this.busca = '';
         this.render();
     }
 
     _onVista(_e, t) {
         this.vista = t.dataset.vista;
+        guardarPreferencia('vista', this.vista);
         this.render();
     }
 
+    _onFiltro(_e, t) {
+        this.filtros[t.dataset.id] = !this.filtros[t.dataset.id];
+        this.render();
+    }
+
+    _onLimparFiltros() {
+        this.filtros = { posso: false, combina: false, estoque: false };
+        this.busca = '';
+        this.render();
+    }
+
+    async _onFachada() {
+        await guardarPreferencia('fachadaRecolhida', !preferencia('fachadaRecolhida', false));
+        this.render();
+    }
+
+    /* ----------------------------- Ficha lateral ----------------------------- */
+
+    _onDetalhe(ev, t) {
+        if (ev.target.closest('input, select, textarea, label')) return;
+        esconderFicha();
+        const mesmo = this.detalhe?.uid === t.dataset.uid;
+        this.detalhe = mesmo ? null : { secaoId: t.dataset.secao, uid: t.dataset.uid };
+        this.qtd = 1;
+        this.render();
+    }
+
+    _onFecharDetalhe() {
+        this.detalhe = null;
+        this.render();
+    }
+
+    _onQuantidade(_e, t) {
+        this.qtd += Number(t.dataset.passo) || 0;
+        this.render();
+    }
+
+    async _onComprarJa() {
+        const ator = this.ator;
+        if (!ator) return aviso('Você não tem um personagem atribuído. Peça ao mestre para atribuir um na configuração do usuário.', 'warn');
+        if (!this.detalhe) return;
+        const { uid, secaoId } = this.detalhe;
+        await this._enquanto('Fechando negócio…', async () => {
+            await pedir('comprar', { lojaId: this.lojaId, actorId: ator.id, itens: [{ uid, secaoId, qtd: this.qtd }] });
+            this.qtd = 1;
+        });
+    }
+
+    /* ----------------------------- Jogador ----------------------------- */
+
     _onAddCarrinho(_e, t) {
-        const { uid, secao } = t.dataset;
-        const lista = [...this.carrinho];
-        const c = lista.find((x) => x.uid === uid);
-        if (c) c.qtd++;
-        else lista.push({ uid, secaoId: secao, qtd: 1 });
-        this.carrinho = lista;
+        esconderFicha();
+        const qtd = Number(t.dataset.qtd) || 1;
+        if (!porNoCarrinho(this.loja, t.dataset.uid, qtd)) return aviso('Não há mais unidades desse item.', 'warn');
+        this.carrinho = carrinhoDe(this.lojaId);
         this.render();
     }
 
     _onTirarCarrinho(_e, t) {
-        const lista = this.carrinho.map((x) => ({ ...x }));
-        const i = lista.findIndex((x) => x.uid === t.dataset.uid);
-        if (i >= 0) {
-            lista[i].qtd--;
-            if (lista[i].qtd <= 0) lista.splice(i, 1);
-        }
-        this.carrinho = lista;
+        porNoCarrinho(this.loja, t.dataset.uid, -1);
+        this.carrinho = carrinhoDe(this.lojaId);
+        this.render();
+    }
+
+    _onEsvaziar() {
+        this.carrinho = [];
+        this.render();
+    }
+
+    _onVerCarrinho() {
+        this.carrinhoAberto = !this.carrinhoAberto;
         this.render();
     }
 
@@ -302,13 +538,11 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             if (!grupos.length) return aviso('Nenhum fundo de grupo disponível para você.', 'warn');
             pagador = grupos[0].id;
         }
-        try {
+        await this._enquanto('Fechando negócio…', async () => {
             await pedir('comprar', { lojaId: this.lojaId, actorId: ator.id, itens: this.carrinho.map(({ uid, secaoId, qtd }) => ({ uid, secaoId, qtd })), pagador });
             this.carrinho = [];
-            this.render();
-        } catch (e) {
-            aviso(e.message, 'warn');
-        }
+            this.carrinhoAberto = false;
+        });
     }
 
     async _onComprarGrupo() {
@@ -316,21 +550,33 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!ator || !this.carrinho.length) return;
         const s = sistema();
         const pcs = personagensJogadores();
+        const loja = this.loja;
         const content = `<div class="lp-dialogo"><p>Quem divide a conta?</p>
-            ${pcs.map((a) => `<label class="lp-check"><input type="checkbox" name="p" value="${a.id}" ${a.id === ator.id ? 'checked' : ''}> ${esc(a.name)} <small>(${esc(s.formatarPreco(s.saldo(a)))})</small></label>`).join('')}
-            <label class="lp-campo">Divisão <select name="divisao"><option value="igual">Partes iguais</option><option value="riqueza">Proporcional ao dinheiro</option></select></label>
-            <p class="lp-dica">Todos os jogadores conectados votam para aprovar.</p></div>`;
-        const r = await DialogV2.wait({
-            window: { title: 'Compra em grupo' }, content, rejectClose: false,
+            <div class="lp-escolhas">${pcs.map((a) => `<label class="lp-escolha"><input type="checkbox" name="p" value="${a.id}" checked><img src="${esc(a.img)}" alt=""><span>${esc(a.name)}</span>${s.saldoHTML(a)}</label>`).join('')}</div>
+            <label class="lp-campo">Divisão <select name="divisao"><option value="igual">Partes iguais</option><option value="riqueza">Quem tem mais, paga mais</option></select></label>
+            <p class="lp-dica">Os jogadores conectados votam. ${loja.compraGrupo?.aprovacao === 'unanimidade' ? 'Todos precisam aprovar.' : 'A maioria decide.'}</p></div>`;
+        const r = await dialogo(loja, {
+            window: { title: 'Compra em grupo' }, content,
             buttons: [{ action: 'ok', label: 'Propor ao grupo', icon: 'fa-solid fa-users', default: true, callback: (_ev, b) => ({ pagadores: [...b.form.querySelectorAll('[name=p]:checked')].map((x) => x.value), divisao: b.form.elements.divisao.value }) }, { action: 'cancelar', label: 'Cancelar' }]
         });
         if (!r?.pagadores) return;
-        try {
+        await this._enquanto('O grupo está votando…', async () => {
             const res = await pedir('compraGrupo', { lojaId: this.lojaId, actorId: ator.id, itens: this.carrinho.map(({ uid, secaoId, qtd }) => ({ uid, secaoId, qtd })), ...r });
             if (res.status === 'aprovada') this.carrinho = [];
-            this.render();
+        });
+    }
+
+    async _onConversar() {
+        const ator = this.ator;
+        if (!ator) return aviso('Você não tem um personagem atribuído.', 'warn');
+        try {
+            await pedir('conversar', { lojaId: this.lojaId, actorId: ator.id });
         } catch (e) {
-            aviso(e.message, 'warn');
+            // Sem mestre conectado: o lojista responde com uma fala da lista
+            const { cartaoLojista } = await import('../chat.mjs');
+            const fala = falaDoLojista(this.loja, 'conversa');
+            if (fala) cartaoLojista(this.loja, { tipo: 'conversa', fala });
+            else aviso(e.message, 'warn');
         }
     }
 
@@ -341,15 +587,39 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const loja = this.loja;
         const itens = ator.items.filter((i) => s.tiposItem.includes(i.type) && !i.system?.equipped);
         if (!itens.length) return aviso('Você não tem itens para vender.', 'info');
-        const linhas = itens.map((i) => {
+        const dados = itens.map((i) => {
             const { info, valor } = valorReferencia(i);
             const aceita = !loja.venda.categorias?.length || loja.venda.categorias.includes(info.categoria);
-            const oferta = valor == null ? '—' : s.formatarPreco(Math.max(1, Math.round(valor * loja.venda.percentual / 100)));
-            return `<label class="lp-venda-linha ${aceita ? '' : 'lp-off'}"><input type="radio" name="item" value="${i.id}" ${aceita ? '' : 'disabled'}><img src="${esc(i.img)}" alt=""><span>${esc(i.name)}${i.system?.quantity > 1 ? ` <small>×${i.system.quantity}</small>` : ''}</span><b>${aceita ? `cerca de ${esc(oferta)}` : 'não compra'}</b></label>`;
-        }).join('');
-        const r = await DialogV2.wait({
-            window: { title: `Vender para ${loja.lojista.nome}` }, rejectClose: false,
-            content: `<div class="lp-dialogo lp-venda">${linhas}<label class="lp-campo">Quantidade <input type="number" name="qtd" value="1" min="1"></label><p class="lp-dica">O lojista avalia a oferta antes de fechar.</p></div>`,
+            return { id: i.id, nome: i.name, img: i.img, aceita, max: i.system?.quantity ?? 1, valor: valor == null ? null : valor * loja.venda.percentual / 100 };
+        }).sort((a, b) => b.aceita - a.aceita || a.nome.localeCompare(b.nome));
+        const linhas = dados.map((d) => `<label class="lp-escolha ${d.aceita ? '' : 'lp-off'}" data-nome="${esc(d.nome.toLowerCase())}"><input type="radio" name="item" value="${d.id}" ${d.aceita ? '' : 'disabled'}><img src="${esc(d.img)}" alt=""><span>${esc(d.nome)}${d.max > 1 ? ` <small>×${d.max}</small>` : ''}</span>${d.aceita ? (d.valor == null ? '<small>a combinar</small>' : s.precoHTML(Math.max(1, Math.round(d.valor)))) : '<small>não compra</small>'}</label>`).join('');
+        const caixa = loja.caixa?.limitado ? `<p class="lp-dica">${esc(loja.lojista.nome)} tem ${esc(s.formatarPreco(loja.caixa.valor))} em caixa.</p>` : '';
+        const r = await dialogo(loja, {
+            window: { title: `Vender para ${loja.lojista.nome}` },
+            content: `<div class="lp-dialogo"><input type="search" class="lp-dlg-busca" placeholder="Buscar na mochila…" aria-label="Buscar na mochila">
+                <div class="lp-escolhas">${linhas}</div>
+                <div class="lp-linha lp-venda-conta"><label class="lp-campo lp-curto">Quantidade <input type="number" name="qtd" value="1" min="1"></label><div class="lp-venda-oferta"><small>Oferta estimada</small><b data-oferta>Escolha um item</b></div></div>
+                ${caixa}<p class="lp-dica">É uma estimativa: ${esc(loja.lojista.nome)} avalia antes de fechar.</p></div>`,
+            render: (_e, d) => {
+                const f = d.element.querySelector('form') ?? d.element;
+                const q = f.querySelector('[name=qtd]');
+                const saida = f.querySelector('[data-oferta]');
+                const ok = f.querySelector('button[data-action=ok], button[data-b=ok]');
+                const conta = () => {
+                    const it = dados.find((x) => x.id === f.querySelector('[name=item]:checked')?.value);
+                    if (ok) ok.disabled = !it;
+                    if (!it) return;
+                    q.max = it.max;
+                    if (Number(q.value) > it.max) q.value = it.max;
+                    saida.innerHTML = it.valor == null ? 'a combinar' : s.precoHTML(Math.max(1, Math.round(it.valor * (Number(q.value) || 1))));
+                };
+                f.addEventListener('input', conta);
+                f.querySelector('.lp-dlg-busca').addEventListener('input', (ev) => {
+                    const b = ev.target.value.trim().toLowerCase();
+                    for (const l of f.querySelectorAll('[data-nome]')) l.hidden = !l.dataset.nome.includes(b);
+                });
+                conta();
+            },
             buttons: [{ action: 'ok', label: 'Oferecer', icon: 'fa-solid fa-hand-holding-dollar', default: true, callback: (_ev, b) => ({ itemId: b.form.querySelector('[name=item]:checked')?.value, qtd: Number(b.form.elements.qtd.value) || 1 }) }, { action: 'cancelar', label: 'Cancelar' }]
         });
         if (!r?.itemId) return;
@@ -358,7 +628,7 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
             const res = await pedir('vender', { lojaId: this.lojaId, actorId: ator.id, ...r });
             if (res.status === 'recusada') return aviso(`${loja.lojista.nome} recusou a oferta.${res.fala ? ` “${res.fala}”` : ''}`, 'warn');
             if (res.status === 'proposta') {
-                const ok = await DialogV2.confirm({ window: { title: 'Contraproposta' }, content: `<p>${esc(loja.lojista.nome)} oferece <b>${esc(res.texto)}</b>. Aceita?</p>`, yes: { label: 'Aceitar' }, no: { label: 'Recusar' } });
+                const ok = await confirmar(loja, { titulo: 'Contraproposta', texto: `<p>${esc(loja.lojista.nome)} oferece</p><p class="lp-destaque">${s.precoHTML(res.valor)}</p>`, sim: 'Aceitar', nao: 'Recusar', icone: 'fa-solid fa-handshake' });
                 const fim = await pedir('responderProposta', { token: res.token, aceita: !!ok });
                 if (fim.status === 'vendida') aviso(`Vendido por ${s.formatarPreco(fim.valor)}.`);
                 return;
@@ -403,28 +673,16 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     async _onEncomendar(_e, t) {
         const ator = this.ator;
         if (!ator) return;
-        const ok = await DialogV2.confirm({ window: { title: 'Encomendar' }, content: '<p>Pagar agora e receber na próxima reposição?</p>' });
+        const loja = this.loja;
+        const it = loja.secoes.flatMap((x) => x.itens).find((i) => i.uid === t.dataset.uid);
+        const preco = precoFinal(loja, it, ator).preco;
+        const ok = await confirmar(loja, { titulo: 'Encomendar', texto: `<p>Pagar <b>${esc(sistema().formatarPreco(preco))}</b> agora por <b>${esc(it.nome)}</b> e receber na próxima reposição?</p>`, sim: 'Pagar e encomendar', icone: 'fa-solid fa-truck' });
         if (!ok) return;
         try {
             await pedir('encomendar', { lojaId: this.lojaId, actorId: ator.id, secaoId: t.dataset.secao, uid: t.dataset.uid });
         } catch (e) {
             aviso(e.message, 'warn');
         }
-    }
-
-    async _onComparar(_e, t) {
-        const s = sistema();
-        const loja = this.loja;
-        const it = loja.secoes.find((x) => x.id === t.dataset.secao)?.itens.find((i) => i.uid === t.dataset.uid);
-        const eq = s.equipado(this.ator, it?.categoria);
-        if (!it || !eq) return;
-        const doc = await fromUuid(it.uuid);
-        const resumoEq = s.classificar({ ...eq, uuid: eq.uuid, system: eq.system }, '').resumo;
-        DialogV2.prompt({
-            window: { title: 'Comparar com o equipado' },
-            content: `<div class="lp-comparar"><div><h4>Equipado</h4><img src="${esc(eq.img)}" alt=""><b>${esc(eq.name)}</b><p>${esc(resumoEq)}</p></div><div><h4>Na loja</h4><img src="${esc(it.img)}" alt=""><b>${esc(it.nome)}</b><p>${esc(it.resumo)}</p><p class="lp-dica">${esc(s.descricaoCurta(doc ?? {}))}</p></div></div>`,
-            ok: { label: 'Fechar' }
-        });
     }
 
     async _onVerItem(_e, t) {
@@ -436,15 +694,34 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     async _onSortear(_e, t) {
         const loja = this.loja;
-        const sec = loja.secoes.find((x) => x.id === (t.dataset.secao ?? this.secaoAtual));
-        if (!sec) return;
-        const r = await sortearSecao(loja, sec);
+        const id = t.dataset.secao ?? this.secaoAtual;
+        const alvos = id === TODAS ? loja.secoes : loja.secoes.filter((x) => x.id === id);
+        if (!alvos.length) return;
+        lembrar(loja, alvos.length > 1 ? 'sorteio de todas as seções' : `sorteio de ${alvos[0].nome}`);
+        let n = 0;
+        for (const sec of alvos) n += (await sortearSecao(loja, sec)).quantidade;
         await salvarLoja(loja);
-        aviso(`${sec.nome}: ${r.quantidade} itens sorteados.`);
+        aviso(n ? `${alvos.length > 1 ? 'Loja reposta' : alvos[0].nome}: ${n} itens sorteados.` : 'Nenhum item combina com a regra de sorteio. Ajuste em Gerenciar → Seções.', n ? 'info' : 'warn');
         if (loja.encomendas?.lista?.length) {
-            const n = await entregarEncomendas(loja.id);
-            if (n) aviso(`${n} encomenda(s) entregue(s).`);
+            const e = await entregarEncomendas(loja.id);
+            if (e) aviso(`${e} encomenda(s) entregue(s).`);
         }
+    }
+
+    _onAdicionar() {
+        game.modules.get(MOD).api.catalogo(this.lojaId, this.secaoAtual === TODAS ? null : this.secaoAtual);
+    }
+
+    async _onDesfazer() {
+        const r = await desfazer(this.lojaId);
+        aviso(r ? `Desfeito: ${r}.` : 'Não dá mais para desfazer: a loja teve movimento depois disso.', r ? 'info' : 'warn');
+    }
+
+    async _onOcultarItem(_e, t) {
+        await alterarLoja(this.lojaId, (l) => {
+            const it = l.secoes.flatMap((x) => x.itens).find((i) => i.uid === t.dataset.uid);
+            if (it) it.oculto = !it.oculto;
+        });
     }
 
     async _onTravar(_e, t) {
@@ -456,9 +733,12 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     async _onRemoverItem(_e, t) {
         await alterarLoja(this.lojaId, (l) => {
-            const sec = l.secoes.find((x) => x.id === t.dataset.secao);
-            if (sec) sec.itens = sec.itens.filter((i) => i.uid !== t.dataset.uid);
+            const sec = l.secoes.find((x) => x.itens.some((i) => i.uid === t.dataset.uid));
+            if (!sec) return;
+            lembrar(l, `retirada de ${sec.itens.find((i) => i.uid === t.dataset.uid).nome}`);
+            sec.itens = sec.itens.filter((i) => i.uid !== t.dataset.uid);
         });
+        if (this.detalhe?.uid === t.dataset.uid) this._onFecharDetalhe();
     }
 
     async _onAbrirFechar() {
@@ -491,21 +771,17 @@ export class LojaApp extends HandlebarsApplicationMixin(ApplicationV2) {
         });
     }
 
-    /** O mestre passa a ver e usar a loja como um jogador (ou volta à visão do mestre). */
-    _onVerComoJogador() {
-        if (this.atorId) {
-            this.atorId = null;
-        } else {
-            const s = sistema();
-            const doJogador = game.users.find((u) => !u.isGM && u.character)?.character;
-            const qualquer = game.actors.find((a) => s.tiposAtor.includes(a.type) && a.hasPlayerOwner) ?? game.actors.find((a) => s.tiposAtor.includes(a.type));
-            const a = doJogador ?? qualquer;
-            if (!a) return aviso('Não há fichas de personagem no mundo.', 'warn');
-            this.atorId = a.id;
-            aviso(`Vendo a loja como ${a.name}. Troque o personagem na lista ao lado.`);
-        }
+    /** O mestre passa a ver e usar a loja como um personagem (ou volta à visão do mestre, com null). */
+    _verComo(actorId) {
+        this.atorId = actorId;
         this.carrinho = [];
+        this.modoRoubo = false;
+        this.filtros = { posso: false, combina: false, estoque: false };
         this.render();
+    }
+
+    _onVoltarMestre() {
+        this._verComo(null);
     }
 
     async _onEntregar() {

@@ -9,6 +9,8 @@ import { LojaApp } from './apps/loja-app.mjs';
 import { EstanteApp } from './apps/estante-app.mjs';
 import { GerenciarApp } from './apps/gerenciar-app.mjs';
 import { LojasApp } from './apps/lojas-app.mjs';
+import { CatalogoApp } from './apps/catalogo-app.mjs';
+import { NovaLojaApp } from './apps/nova-loja-app.mjs';
 import { LivroApp, LivretoApp } from './apps/livro-app.mjs';
 import { sortearSecao } from './catalogo.mjs';
 import './acoes.mjs';
@@ -33,6 +35,23 @@ function abrirEstante(lojaId) {
 function gerenciar(lojaId) {
     if (!game.user.isGM) return;
     const app = instancia(`loja-premium-gerenciar-${lojaId}`) ?? new GerenciarApp(lojaId);
+    app.render({ force: true });
+    return app;
+}
+
+/** Catálogo dos compêndios, para pôr itens na loja. */
+function catalogo(lojaId, secaoId = null) {
+    if (!game.user.isGM || !obterLoja(lojaId)) return;
+    const app = instancia(`loja-premium-catalogo-${lojaId}`) ?? new CatalogoApp(lojaId);
+    if (secaoId) app.secaoId = secaoId;
+    app.render({ force: true });
+    return app;
+}
+
+/** Assistente de nova loja, com modelos prontos. */
+function novaLojaAssistente() {
+    if (!game.user.isGM || !sistema()) return;
+    const app = instancia('loja-premium-nova') ?? new NovaLojaApp();
     app.render({ force: true });
     return app;
 }
@@ -106,6 +125,7 @@ function registrarConfiguracoes() {
         hint: 'Quando um token chega numa prateleira ou no balcão. Cada loja pode ter o seu padrão, e cada jogador pode escolher o dele.',
         scope: 'world', config: true, type: String, choices: MODOS, default: 'painel'
     });
+    reg('preferencias', { scope: 'client', config: false, type: Object, default: {} });
     reg('exibicaoJogador', {
         name: 'Loja em cena: como eu quero ver os itens',
         hint: 'Só para você. "Como a loja preferir" segue o padrão da loja e do mundo.',
@@ -115,7 +135,7 @@ function registrarConfiguracoes() {
 
 function montarApi() {
     game.modules.get(MOD).api = {
-        abrirLoja, abrirEstante, gerenciar, livro, lojas, colocarNaCena, eventos,
+        abrirLoja, abrirEstante, gerenciar, catalogo, novaLojaAssistente, livro, lojas, colocarNaCena, eventos,
         listarLojas: () => Object.values(todasLojas()),
         obterLoja, alterarLoja, novaLoja, salvarLoja, sortearSecao, grupos,
         livreto: (lojaId) => new LivretoApp(lojaId).render({ force: true })
@@ -180,16 +200,21 @@ Hooks.on('getSceneControlButtons', (controles) => {
  */
 export async function devBoot(base) {
     globalThis.LOJA_PREMIUM_BASE = base;
+    const manifesto = await fetch(`${base}module.json`).then((r) => r.json());
     if (!document.querySelector('link[data-loja-premium]')) {
-        const l = document.createElement('link');
-        l.rel = 'stylesheet';
-        l.href = `${base}styles/loja.css`;
-        l.dataset.lojaPremium = '1';
-        document.head.append(l);
+        // Desliga o CSS da versão instalada e usa só o desta
+        for (const l of document.querySelectorAll('link[rel=stylesheet][href*="modules/loja-premium/"]')) l.disabled = true;
+        for (const c of manifesto.styles) {
+            const l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = `${base}${c}`;
+            l.dataset.lojaPremium = '1';
+            document.head.append(l);
+        }
     }
     registrarConfiguracoes();
     // Os templates desta versão entram no cache do Handlebars com o caminho normal do módulo
-    for (const t of ['loja-dh', 'loja-eem', 'gerenciar', 'lojas', 'livro', 'livreto', 'painel', 'estante']) {
+    for (const t of ['loja-dh', 'loja-eem', 'gerenciar', 'lojas', 'livro', 'livreto', 'painel', 'estante', 'catalogo', 'nova-loja', 'partes/mestre', 'partes/filtros', 'partes/detalhe', 'partes/fachada-vazia']) {
         const texto = await fetch(`${base}templates/${t}.hbs`).then((r) => r.text());
         Handlebars.registerPartial(`modules/${MOD}/templates/${t}.hbs`, Handlebars.compile(texto));
     }

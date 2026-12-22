@@ -1,289 +1,273 @@
-<div class="lp-g">
-  <nav class="lp-g-abas">
-    {{#each abas}}<button type="button" class="{{#if ativa}}lp-ativo{{/if}}" data-action="aba" data-aba="{{id}}">{{nome}}</button>{{/each}}
+<div class="lp-of lp-g">
+  <nav class="lp-g-abas" aria-label="Partes da loja">
+    <button type="button" class="lp-chave {{#if loja.aberta}}lp-ligada{{/if}}" role="switch" aria-checked="{{#if loja.aberta}}true{{else}}false{{/if}}" data-action="alternar"><i></i><span>{{#if loja.aberta}}Aberta{{else}}Fechada{{/if}}</span></button>
+    {{#each abas}}<button type="button" class="lp-g-aba {{#if ativa}}lp-ativo{{/if}}" {{#if ativa}}aria-current="page"{{/if}} data-action="aba" data-aba="{{id}}" data-tooltip="{{nome}}"><i class="fa-solid {{icone}}"></i> <span>{{nome}}</span></button>{{/each}}
     <span class="lp-espaco"></span>
-    <button type="button" data-action="abrirLoja"><i class="fa-solid fa-store"></i> Abrir a loja</button>
+    <button type="button" class="lp-b" data-action="abrirLoja"><i class="fa-solid fa-store"></i> <span>Ver a loja</span></button>
+    <small class="lp-g-salvo"><i class="fa-solid fa-check"></i> <span>Tudo salva sozinho</span></small>
   </nav>
   <div class="lp-g-conteudo">
 
   {{#if (eq aba "identidade")}}
-    <section class="lp-g-grade2">
-      <label class="lp-campo">Nome da loja <input type="text" data-campo="nome" value="{{loja.nome}}"></label>
-      <label class="lp-campo">Subtítulo <input type="text" data-campo="subtitulo" value="{{loja.subtitulo}}"></label>
-      <label class="lp-campo">Etiquetas (separadas por vírgula) <input type="text" data-campo="tags" data-virgulas value="{{#each loja.tags}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}"></label>
-      <label class="lp-campo">Nome do lojista <input type="text" data-campo="lojista.nome" value="{{loja.lojista.nome}}"></label>
-      <label class="lp-campo">Título do lojista <input type="text" data-campo="lojista.titulo" value="{{loja.lojista.titulo}}" placeholder="Ferreiro, Boticária…"></label>
+    <section class="lp-g-bloco">
+      <div class="lp-g-grade2">
+        <label class="lp-campo">Nome da loja <input type="text" data-campo="nome" value="{{loja.nome}}"></label>
+        <label class="lp-campo">Frase da fachada <input type="text" data-campo="subtitulo" value="{{loja.subtitulo}}" placeholder="Aço honesto e nenhum fiado"></label>
+        <label class="lp-campo">Lojista <input type="text" data-campo="lojista.nome" value="{{loja.lojista.nome}}"></label>
+        <label class="lp-campo">O que ele é <input type="text" data-campo="lojista.titulo" value="{{loja.lojista.titulo}}" placeholder="Mestre ferreiro"></label>
+        <label class="lp-campo lp-largo">Etiquetas, separadas por vírgula <input type="text" data-campo="tags" data-virgulas value="{{#each loja.tags}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}" placeholder="Porto Cinzento, Ferraria"></label>
+      </div>
     </section>
-    <section class="lp-g-imagens">
-      <div class="lp-g-imagem"><span>Imagem da loja (banner)</span><small class="lp-dica">{{#if dh}}Proporção 5:1, ex.: 2000 × 400 px. O lado direito fica atrás do retrato no layout Vitrine.{{else}}Proporção 5:1, ex.: 2000 × 400 px.{{/if}}</small>{{#if loja.imagem}}<img src="{{loja.imagem}}" alt="">{{else}}<div class="lp-g-sem">sem imagem</div>{{/if}}<button type="button" data-action="imagem" data-alvo="imagem">Escolher</button></div>
-      <div class="lp-g-imagem"><span>Retrato do lojista</span><small class="lp-dica">{{#if dh}}Proporção 4:5 (vertical), ex.: 800 × 1000 px.{{else}}PNG com fundo transparente, proporção 3:2 (deitada), ex.: 600 × 400 px, como as artes da ficha.{{/if}}</small>{{#if loja.lojista.retrato}}<img src="{{loja.lojista.retrato}}" alt="">{{else}}<div class="lp-g-sem">sem imagem</div>{{/if}}<button type="button" data-action="imagem" data-alvo="lojista.retrato">Escolher</button></div>
-      <div class="lp-g-imagem"><span>Imagem do token na cena</span><small class="lp-dica">Quadrada 1:1, ex.: 400 × 400 px.</small>{{#if loja.tokenImg}}<img src="{{loja.tokenImg}}" alt="">{{else}}<div class="lp-g-sem">usa o retrato</div>{{/if}}<button type="button" data-action="imagem" data-alvo="tokenImg">Escolher</button></div>
-      <div class="lp-g-imagem"><span>Imagem da estante</span><small class="lp-dica">Uma estante com prateleiras vazias, de frente, ex.: 1920 × 1080 px. Sem imagem, a estante é desenhada. Ajuste as prateleiras na própria estante.</small>{{#if loja.estante.imagem}}<img src="{{loja.estante.imagem}}" alt="">{{else}}<div class="lp-g-sem">estante desenhada</div>{{/if}}<button type="button" data-action="imagem" data-alvo="estante.imagem">Escolher</button></div>
+    <section class="lp-g-bloco">
+      <h3>Imagens</h3>
+      <div class="lp-g-imagens">
+        {{#each imagens}}
+          <div class="lp-g-imagem lp-g-im-{{classe}}">
+            <button type="button" class="lp-g-im-alvo" data-action="imagem" data-alvo="{{campo}}" aria-label="Escolher: {{nome}}">{{#if src}}<img src="{{src}}" alt="">{{else}}<span><i class="fa-solid fa-image"></i> {{sem}}</span>{{/if}}</button>
+            <div class="lp-g-im-pe"><b>{{nome}}</b>{{#if src}}<button type="button" class="lp-elo" data-action="limparImagem" data-alvo="{{campo}}">Tirar</button>{{/if}}</div>
+            <small>{{dica}}</small>
+          </div>
+        {{/each}}
+      </div>
     </section>
-    <section>
-      <h3>Na cena</h3>
-      <p class="lp-dica">Coloca um token da loja na cena atual. Com a loja aberta, os jogadores clicam duas vezes nele para entrar.</p>
-      <button type="button" data-action="naCena"><i class="fa-solid fa-map-pin"></i> Colocar token na cena</button>
-    </section>
-    <section>
-      <h3>Grupos de lojas</h3>
-      <p class="lp-dica">Lojas do mesmo grupo compartilham humor, o fechamento por roubo e os eventos concluídos pelos jogadores.</p>
-      <div class="lp-g-checks">{{#each grupos}}<label class="lp-check"><input type="checkbox" data-campo="grupos" data-lista data-texto value="{{id}}" {{#if sel}}checked{{/if}}> {{nome}}</label>{{else}}<span class="lp-dica">Nenhum grupo criado.</span>{{/each}}</div>
-      <button type="button" data-action="novoGrupo"><i class="fa-solid fa-plus"></i> Novo grupo</button>
+    <section class="lp-g-bloco">
+      <div class="lp-g-linha"><h3>Grupos de lojas</h3><span class="lp-espaco"></span><button type="button" class="lp-b" data-action="novoGrupo"><i class="fa-solid fa-plus"></i> Novo grupo</button></div>
+      <p class="lp-dica">Lojas do mesmo grupo dividem o humor, o fechamento por roubo e os eventos concluídos pelos jogadores.</p>
+      <div class="lp-marcas">{{#each grupos}}<label class="lp-marca"><input type="checkbox" data-campo="grupos" data-lista data-texto value="{{id}}" {{#if sel}}checked{{/if}}><span>{{nome}}</span></label>{{else}}<span class="lp-dica">Nenhum grupo ainda.</span>{{/each}}</div>
     </section>
   {{/if}}
 
   {{#if (eq aba "visual")}}
+    <div class="lp-g-previa {{previaClasses}} lp-estilo-{{s.estilo}}" style="{{previa}}" aria-label="Prévia do tema">
+      <div class="lp-g-pv-fachada">{{#if loja.imagem}}<img src="{{loja.imagem}}" alt="">{{else}}{{> "modules/loja-premium/templates/partes/fachada-vazia.hbs"}}{{/if}}<b class="{{#if loja.imagem}}lp-sobre-foto{{/if}}">{{loja.nome}}</b></div>
+      <div class="lp-g-pv-corpo">
+        <div class="lp-g-pv-item">{{#if amostra.img}}<img src="{{amostra.img}}" alt="">{{/if}}<span><b>{{amostra.nome}}</b><small>{{amostra.resumo}}</small></span>{{{amostra.preco}}}</div>
+        <span class="lp-b lp-b-cheio">Comprar</span><span class="lp-b">Pechinchar</span>
+      </div>
+    </div>
+    <section class="lp-g-bloco">
+      <div class="lp-g-linha"><h3>Tema</h3><span class="lp-espaco"></span>
+        {{#if temEdicao}}<button type="button" class="lp-b" data-action="limparPecas"><i class="fa-solid fa-rotate-left"></i> Voltar ao original</button>{{/if}}
+        <button type="button" class="lp-b" data-action="sortearTema"><i class="fa-solid fa-dice"></i> Misturar</button>
+        <button type="button" class="lp-b" data-action="salvarTema"><i class="fa-solid fa-floppy-disk"></i> Salvar como tema</button></div>
+      <div class="lp-g-temas">{{#each temas}}<button type="button" class="lp-g-tema {{#if sel}}lp-ativo{{/if}}" aria-pressed="{{#if sel}}true{{else}}false{{/if}}" data-action="tema" data-id="{{id}}" style="{{estilo}}"><b>{{nome}}</b><span><i></i><i></i><i></i></span></button>{{/each}}</div>
+    </section>
     {{#if dh}}
-    <section>
-      <h3>Layout da fachada</h3>
-      <div class="lp-g-opcoes">{{#each layouts}}<button type="button" class="lp-g-opcao {{#if sel}}lp-ativo{{/if}}" data-action="layout" data-id="{{id}}"><b>{{nome}}</b><small>{{dica}}</small></button>{{/each}}</div>
+    <section class="lp-g-bloco">
+      <h3>Fachada</h3>
+      <div class="lp-g-layouts">{{#each layouts}}<button type="button" class="lp-g-layout {{#if sel}}lp-ativo{{/if}}" aria-pressed="{{#if sel}}true{{else}}false{{/if}}" data-action="layout" data-id="{{id}}"><span class="lp-lay lp-lay-{{id}}" aria-hidden="true"><i></i><i></i></span><b>{{nome}}</b><small>{{dica}}</small></button>{{/each}}</div>
     </section>
     {{/if}}
-    <section>
-      <h3>Tema</h3>
-      <label class="lp-campo">Tema base <select data-campo="tema.base">{{#each temas}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
-      <div class="lp-g-linha">
-        <button type="button" data-action="sortearTema"><i class="fa-solid fa-dice"></i> Sortear tema</button>
-        {{#if temEdicao}}<button type="button" data-action="limparPecas"><i class="fa-solid fa-rotate-left"></i> Voltar ao tema base</button>{{/if}}
-        <button type="button" data-action="salvarTema"><i class="fa-solid fa-floppy-disk"></i> Salvar como tema</button>
-        <label class="lp-check">Cor de destaque <input type="color" data-campo="tema.destaque" value="{{loja.tema.destaque}}"></label>
-      </div>
-    </section>
-    <section>
-      <h3>Montar tema</h3>
-      <p class="lp-dica">Escolha cada peça entre as opções dos temas prontos.</p>
+    <section class="lp-g-bloco">
+      <h3>Trocar peças do tema</h3>
       {{#each seletor}}
-        <div class="lp-g-peca"><div class="lp-g-peca-topo"><b>{{nome}}</b><small>{{atual}}</small></div>
-          <div class="lp-g-opcoes">{{#each opcoes}}<button type="button" class="lp-g-chip {{#if sel}}lp-ativo{{/if}}" data-action="peca" data-chave="{{../chave}}" data-id="{{id}}" title="{{nome}}"><span style="{{amostra}}">{{texto}}</span></button>{{/each}}</div>
+        <div class="lp-g-peca"><b>{{nome}}</b>
+          <div class="lp-g-opcoes">{{#each opcoes}}<button type="button" class="lp-g-chip {{#if sel}}lp-ativo{{/if}}" aria-pressed="{{#if sel}}true{{else}}false{{/if}}" data-action="peca" data-chave="{{../chave}}" data-id="{{id}}" data-tooltip="{{nome}}" aria-label="{{nome}}"><span style="{{amostra}}">{{texto}}</span></button>{{/each}}</div>
         </div>
       {{/each}}
+      <div class="lp-g-peca"><b>Cor de destaque</b><div class="lp-g-linha"><input type="color" data-campo="tema.destaque" value="{{corDestaque}}" aria-label="Cor de destaque">{{#if loja.tema.destaque}}<button type="button" class="lp-elo" data-action="limparDestaque">Usar a do tema</button>{{else}}<small class="lp-dica">Usando a do tema</small>{{/if}}</div></div>
     </section>
   {{/if}}
 
   {{#if (eq aba "secoes")}}
-    <section>
-      <h3>De onde vêm os itens</h3>
-      <p class="lp-dica">Compêndios usados pelo sorteio. Você também pode arrastar qualquer item para a janela da loja.</p>
-      <div class="lp-g-checks">{{#each pacotes}}<label class="lp-check"><input type="checkbox" data-campo="fontes" data-lista data-texto value="{{id}}" {{#if sel}}checked{{/if}}> {{nome}} <small>({{quantidade}})</small></label>{{/each}}</div>
-    </section>
-    <section>
-      <div class="lp-g-linha"><h3>Seções</h3><span class="lp-espaco"></span>
-        <button type="button" data-action="sortearTodas"><i class="fa-solid fa-dice"></i> Sortear todas</button>
-        <button type="button" data-action="novaSecao"><i class="fa-solid fa-plus"></i> Nova seção</button>
-        <button type="button" data-action="novaSecao" data-secreta="1"><i class="fa-solid fa-key"></i> Nova seção secreta</button></div>
-      {{#each secoes}}
-        <div class="lp-g-secao {{#if aberta}}lp-aberta{{/if}}">
-          <div class="lp-g-secao-topo">
-            <button type="button" class="lp-g-seta" data-action="abrirSecao" data-secao="{{id}}" aria-label="Abrir"><i class="fa-solid {{#if aberta}}fa-chevron-down{{else}}fa-chevron-right{{/if}}"></i></button>
-            <input type="text" data-campo="nome" data-secao="{{id}}" value="{{nome}}" aria-label="Nome da seção">
-            {{#if secreta}}<span class="lp-g-selo"><i class="fa-solid fa-key"></i> secreta</span>{{/if}}
-            <small>{{nItens}} itens</small>
-            <button type="button" data-action="moverSecao" data-secao="{{id}}" data-dir="-1" aria-label="Subir"><i class="fa-solid fa-arrow-up"></i></button>
-            <button type="button" data-action="moverSecao" data-secao="{{id}}" data-dir="1" aria-label="Descer"><i class="fa-solid fa-arrow-down"></i></button>
-            <button type="button" data-action="sortearSecao" data-secao="{{id}}"><i class="fa-solid fa-dice"></i> Sortear</button>
-            <button type="button" data-action="removerSecao" data-secao="{{id}}" aria-label="Remover"><i class="fa-solid fa-trash"></i></button>
-          </div>
-          {{#if aberta}}
-          <div class="lp-g-secao-corpo">
-            <label class="lp-check"><input type="checkbox" data-campo="secreta" data-secao="{{id}}" {{#if secreta}}checked{{/if}}> Seção secreta</label>
-            {{#if secreta}}
-              <fieldset><legend>Quando aparece sozinha</legend>
-                <div class="lp-linha">
-                  <label class="lp-campo">Quem tiver o item (nome exato) <input type="text" data-campo="condicoes.itemNome" data-secao="{{id}}" value="{{condicoes.itemNome}}" placeholder="Chave de bronze"></label>
-                  <label class="lp-campo">Humor a partir de <input type="number" min="0" max="100" data-campo="condicoes.humorMin" data-secao="{{id}}" value="{{condicoes.humorMin}}"></label>
-                  <label class="lp-campo">Quando o evento for concluído <select data-campo="condicoes.eventoId" data-secao="{{id}}"><option value="">—</option>{{#each eventosLista}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
-                </div>
-                <p class="lp-dica">Humor e evento liberam para todos; o item libera só para quem o tem.</p>
-                <label class="lp-check"><input type="checkbox" data-campo="liberada" data-secao="{{id}}" {{#if liberada}}checked{{/if}}> Liberada para todos agora</label>
-                <div class="lp-g-checks"><b>Acesso individual:</b> {{#each acessoLista}}<label class="lp-check"><input type="checkbox" data-campo="acesso" data-lista data-texto data-secao="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}> {{nome}}</label>{{/each}}</div>
-              </fieldset>
-            {{/if}}
-            <fieldset><legend>Regra de sorteio</legend>
-              {{#each linhas}}
-                <div class="lp-g-regra">
-                  <div class="lp-linha">
-                    <label class="lp-campo lp-curto">De <input type="number" min="0" data-campo="qtdMin" data-secao="{{../id}}" data-linha="{{id}}" value="{{qtdMin}}"></label>
-                    <label class="lp-campo lp-curto">até <input type="number" min="0" data-campo="qtdMax" data-secao="{{../id}}" data-linha="{{id}}" value="{{qtdMax}}"></label>
-                    <label class="lp-campo">Mágicos <select data-campo="magico" data-secao="{{../id}}" data-linha="{{id}}"><option value="qualquer" {{#if (eq magico "qualquer")}}selected{{/if}}>Tanto faz</option><option value="sim" {{#if (eq magico "sim")}}selected{{/if}}>Só mágicos</option><option value="nao" {{#if (eq magico "nao")}}selected{{/if}}>Sem mágicos</option></select></label>
-                    <small class="lp-g-cand">{{#if (ne candidatos null)}}{{candidatos}} itens possíveis{{/if}}</small>
-                    <button type="button" data-action="removerLinha" data-secao="{{../id}}" data-linha="{{id}}" aria-label="Remover linha"><i class="fa-solid fa-xmark"></i></button>
-                  </div>
-                  <div class="lp-g-checks"><b>Tipos:</b> {{#each cats}}<label class="lp-check"><input type="checkbox" data-campo="categorias" data-lista data-texto data-secao="{{../../id}}" data-linha="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}> {{nome}}</label>{{/each}}<small>(nenhum marcado = todos)</small></div>
-                  {{#if ../../dh}}
-                  <div class="lp-g-checks"><b>Patamares:</b> {{#each pats}}<label class="lp-check"><input type="checkbox" data-campo="patamares" data-lista data-secao="{{../../id}}" data-linha="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}> {{nome}}</label>{{/each}}
-                    <b>Raridades:</b> {{#each rars}}<label class="lp-check"><input type="checkbox" data-campo="raridades" data-lista data-texto data-secao="{{../../id}}" data-linha="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}> {{nome}}</label>{{/each}}</div>
-                  {{/if}}
-                </div>
-              {{/each}}
-              <button type="button" data-action="novaLinha" data-secao="{{id}}"><i class="fa-solid fa-plus"></i> Outra linha (ex.: “1 armadura mágica do Patamar 2”)</button>
+    <div class="lp-g-linha lp-g-acima">
+      <button type="button" class="lp-b" data-action="novaSecao"><i class="fa-solid fa-plus"></i> Seção</button>
+      <button type="button" class="lp-b" data-action="novaSecao" data-secreta="1"><i class="fa-solid fa-key"></i> Seção secreta</button>
+      <span class="lp-espaco"></span>
+      {{#if desfazerTxt}}<button type="button" class="lp-b" data-action="desfazer" data-tooltip="Desfazer: {{desfazerTxt}}"><i class="fa-solid fa-rotate-left"></i> Desfazer</button>{{/if}}
+      <button type="button" class="lp-b lp-b-cheio" data-action="sortearTodas"><i class="fa-solid fa-dice"></i> Sortear tudo</button>
+    </div>
+    {{#each secoes}}
+      <section class="lp-g-bloco lp-g-secao {{#if aberta}}lp-aberta{{/if}}">
+        <div class="lp-g-secao-topo">
+          <button type="button" class="lp-ic" data-action="abrirSecao" data-secao="{{id}}" aria-expanded="{{#if aberta}}true{{else}}false{{/if}}" aria-label="Regras de {{nome}}"><i class="fa-solid {{#if aberta}}fa-chevron-down{{else}}fa-chevron-right{{/if}}"></i></button>
+          {{#if secreta}}<i class="fa-solid fa-key lp-g-chavinha" data-tooltip="Seção secreta"></i>{{/if}}
+          <input type="text" data-campo="nome" data-secao="{{id}}" value="{{nome}}" aria-label="Nome da seção">
+          <small class="lp-g-regratxt">{{nItens}} na prateleira. Sorteia {{regraTxt}}</small>
+          <button type="button" class="lp-ic" data-action="moverSecao" data-secao="{{id}}" data-dir="-1" aria-label="Subir"><i class="fa-solid fa-arrow-up"></i></button>
+          <button type="button" class="lp-ic" data-action="moverSecao" data-secao="{{id}}" data-dir="1" aria-label="Descer"><i class="fa-solid fa-arrow-down"></i></button>
+          <button type="button" class="lp-ic" data-action="removerSecao" data-secao="{{id}}" aria-label="Remover a seção"><i class="fa-solid fa-trash"></i></button>
+          <button type="button" class="lp-b" data-action="sortearSecao" data-secao="{{id}}"><i class="fa-solid fa-dice"></i> Sortear</button>
+        </div>
+        {{#if aberta}}
+        <div class="lp-g-secao-corpo">
+          {{#each linhas}}
+            <div class="lp-g-regra">
+              <div class="lp-g-frase">Sortear de <input type="number" min="0" data-campo="qtdMin" data-secao="{{../id}}" data-linha="{{id}}" value="{{qtdMin}}" aria-label="Mínimo"> a <input type="number" min="0" data-campo="qtdMax" data-secao="{{../id}}" data-linha="{{id}}" value="{{qtdMax}}" aria-label="Máximo"> itens
+                <select data-campo="magico" data-secao="{{../id}}" data-linha="{{id}}" aria-label="Mágicos"><option value="qualquer" {{#if (eq magico "qualquer")}}selected{{/if}}>mágicos ou não</option><option value="sim" {{#if (eq magico "sim")}}selected{{/if}}>só mágicos</option><option value="nao" {{#if (eq magico "nao")}}selected{{/if}}>sem mágicos</option></select>
+                <span class="lp-espaco"></span><small class="{{#unless candidatos}}lp-g-zero{{/unless}}">{{candidatos}} possíveis</small>
+                {{#if ../variasLinhas}}<button type="button" class="lp-ic" data-action="removerLinha" data-secao="{{../id}}" data-linha="{{id}}" aria-label="Remover esta regra"><i class="fa-solid fa-xmark"></i></button>{{/if}}</div>
+              <div class="lp-g-de"><span>Tipos</span><div class="lp-marcas">{{#each cats}}<label class="lp-marca"><input type="checkbox" data-campo="categorias" data-lista data-texto data-secao="{{../../id}}" data-linha="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}><span>{{nome}}</span></label>{{/each}}{{#unless categorias.length}}<small class="lp-dica">todos</small>{{/unless}}</div></div>
+              {{#if @root.dh}}
+              <div class="lp-g-de"><span>Patamares</span><div class="lp-marcas">{{#each pats}}<label class="lp-marca"><input type="checkbox" data-campo="patamares" data-lista data-secao="{{../../id}}" data-linha="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}><span>{{id}}</span></label>{{/each}}{{#unless patamares.length}}<small class="lp-dica">todos</small>{{else}}<small class="lp-dica">só armas e armaduras têm patamar</small>{{/unless}}</div></div>
+              <div class="lp-g-de"><span>Raridades</span><div class="lp-marcas">{{#each rars}}<label class="lp-marca"><input type="checkbox" data-campo="raridades" data-lista data-texto data-secao="{{../../id}}" data-linha="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}><span>{{nome}}</span></label>{{/each}}{{#unless raridades.length}}<small class="lp-dica">todas</small>{{/unless}}</div></div>
+              {{/if}}
+            </div>
+          {{/each}}
+          <button type="button" class="lp-b" data-action="novaLinha" data-secao="{{id}}"><i class="fa-solid fa-plus"></i> Somar outra regra</button>
+          <div class="lp-g-frase">Estoque de <input type="number" min="0" data-campo="regra.estoqueMin" data-secao="{{id}}" value="{{regra.estoqueMin}}" aria-label="Estoque mínimo"> a <input type="number" min="0" data-campo="regra.estoqueMax" data-secao="{{id}}" value="{{regra.estoqueMax}}" aria-label="Estoque máximo"> de cada, somando no máximo <input type="number" min="0" class="lp-maior" data-campo="regra.teto" data-secao="{{id}}" value="{{regra.teto}}" placeholder="sem teto" aria-label="Teto de valor"> {{../unidade}}</div>
+          <label class="lp-liga"><input type="checkbox" data-campo="secreta" data-secao="{{id}}" {{#if secreta}}checked{{/if}}><i></i> Seção secreta</label>
+          {{#if secreta}}
+            <div class="lp-g-regra">
+              <p class="lp-dica">Aparece sozinha quando qualquer uma destas acontecer. O item libera só para quem o tem; humor e evento, para todos.</p>
               <div class="lp-linha">
-                <label class="lp-campo">Teto de valor total ({{../unidade}}) <input type="number" min="0" data-campo="regra.teto" data-secao="{{id}}" value="{{regra.teto}}" placeholder="sem teto"></label>
-                <label class="lp-campo">Estoque mín. <input type="number" min="0" data-campo="regra.estoqueMin" data-secao="{{id}}" value="{{regra.estoqueMin}}"></label>
-                <label class="lp-campo">Estoque máx. <input type="number" min="0" data-campo="regra.estoqueMax" data-secao="{{id}}" value="{{regra.estoqueMax}}"></label>
+                <label class="lp-campo">Alguém tem o item (nome exato) <input type="text" data-campo="condicoes.itemNome" data-secao="{{id}}" value="{{condicoes.itemNome}}" placeholder="Chave de bronze"></label>
+                <label class="lp-campo lp-curto">Humor chega a <input type="number" min="0" max="100" data-campo="condicoes.humorMin" data-secao="{{id}}" value="{{condicoes.humorMin}}" placeholder="nunca"></label>
+                <label class="lp-campo">Evento concluído <select data-campo="condicoes.eventoId" data-secao="{{id}}"><option value="">nenhum</option>{{#each eventosLista}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
               </div>
-              <p class="lp-dica">Itens com cadeado na loja ficam quando você sorteia de novo.</p>
-            </fieldset>
-          </div>
+              <label class="lp-liga"><input type="checkbox" data-campo="liberada" data-secao="{{id}}" {{#if liberada}}checked{{/if}}><i></i> Revelada para todos agora</label>
+              <div class="lp-g-de"><span>Já conhecem</span><div class="lp-marcas">{{#each acessoLista}}<label class="lp-marca"><input type="checkbox" data-campo="acesso" data-lista data-texto data-secao="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}><span>{{nome}}</span></label>{{else}}<small class="lp-dica">Nenhum personagem de jogador no mundo.</small>{{/each}}</div></div>
+            </div>
           {{/if}}
         </div>
-      {{/each}}
+        {{/if}}
+      </section>
+    {{/each}}
+    <p class="lp-dica">Itens com cadeado ficam quando você sorteia de novo.</p>
+    <section class="lp-g-bloco">
+      <h3>De onde vêm os itens</h3>
+      <div class="lp-marcas">{{#each pacotes}}<label class="lp-marca"><input type="checkbox" data-campo="fontes" data-lista data-texto value="{{id}}" {{#if sel}}checked{{/if}}><span>{{nome}} <em>{{quantidade}}</em></span></label>{{/each}}</div>
     </section>
   {{/if}}
 
-  {{#if (eq aba "economia")}}
-    <section>
+  {{#if (eq aba "precos")}}
+    <section class="lp-g-bloco">
       <h3>Humor do lojista</h3>
+      <label class="lp-g-humor"><span>{{humorTxt}}</span><input type="range" min="0" max="100" data-campo="humor" value="{{loja.humor}}" aria-label="Humor"><b>{{loja.humor}}</b></label>
+      <p class="lp-g-conta">Com esse humor, {{exemploTxt}}.</p>
       <div class="lp-linha">
-        <label class="lp-campo">Humor ({{loja.humor}} · {{humorTxt}}) <input type="range" min="0" max="100" data-campo="humor" value="{{loja.humor}}"></label>
-        <label class="lp-campo">Variação máxima de preço (%) <input type="number" min="0" max="90" data-campo="humorVariacao" value="{{loja.humorVariacao}}"></label>
-        <label class="lp-campo">Humor sobe 1 ponto a cada ({{unidade}} gastas numa compra) <input type="number" min="0" data-campo="humorACada" value="{{loja.humorACada}}" placeholder="0 = não sobe"></label>
+        <label class="lp-campo">Quanto o humor mexe no preço (%) <input type="number" min="0" max="90" data-campo="humorVariacao" value="{{loja.humorVariacao}}"></label>
+        <label class="lp-campo">{{unidade}} gastas para +1 de humor <input type="number" min="0" data-campo="humorACada" value="{{loja.humorACada}}" placeholder="0 = não sobe"></label>
+        <label class="lp-campo">Desconto por ponto de {{s.nomeCarisma}} (%) <input type="number" step="0.5" data-campo="carismaPorPonto" value="{{loja.carismaPorPonto}}"></label>
       </div>
-      <p class="lp-dica">Agora: {{exemploTxt}} ({{humorPct}}%). {{humorCompraTxt}}</p>
-      <label class="lp-campo">Desconto por ponto de {{s.nomeCarisma}} com humor neutro (%) <input type="number" step="0.5" data-campo="carismaPorPonto" value="{{loja.carismaPorPonto}}"></label>
-      <p class="lp-dica">Com humor 100 cada ponto vale o dobro; com humor 0, nada.</p>
+      <p class="lp-dica">{{humorCompraTxt}} O desconto de {{s.nomeCarisma}} dobra com humor 100 e some com humor 0.</p>
     </section>
-    <section>
-      <div class="lp-g-linha"><h3>Eventos de mercado</h3><span class="lp-espaco"></span><button type="button" data-action="novoEvento"><i class="fa-solid fa-plus"></i> Novo</button></div>
-      <div class="lp-g-linha">{{#each presets}}<button type="button" data-action="novoEvento" data-preset="{{i}}">{{nome}} {{pctTxt}}</button>{{/each}}</div>
+    <section class="lp-g-bloco">
+      <h3>Eventos de mercado</h3>
+      <div class="lp-marcas">{{#each presets}}<button type="button" class="lp-marca-b" data-action="novoEvento" data-preset="{{i}}"><i class="fa-solid fa-plus"></i> {{nome}} {{pctTxt}}</button>{{/each}}<button type="button" class="lp-marca-b" data-action="novoEvento"><i class="fa-solid fa-plus"></i> Outro</button></div>
       {{#each eventos}}
-        <div class="lp-g-evento">
-          <div class="lp-linha">
-            <label class="lp-campo">Nome <input type="text" data-campo="nome" data-evento="{{id}}" value="{{nome}}"></label>
-            <label class="lp-campo lp-curto">% no preço <input type="number" data-campo="pct" data-evento="{{id}}" value="{{pct}}"></label>
-            <label class="lp-check"><input type="checkbox" data-campo="ativo" data-evento="{{id}}" {{#if ativo}}checked{{/if}}> Ativo</label>
-            <label class="lp-check"><input type="checkbox" data-campo="concluido" data-evento="{{id}}" {{#if concluido}}checked{{/if}}> Concluído pelos jogadores</label>
-            <label class="lp-check"><input type="checkbox" data-campo="espalhar" data-evento="{{id}}" {{#if espalhar}}checked{{/if}}> Espalhar para o grupo</label>
-            <button type="button" data-action="removerEvento" data-evento="{{id}}" aria-label="Remover"><i class="fa-solid fa-trash"></i></button>
+        <div class="lp-g-regra">
+          <div class="lp-g-frase"><input type="text" data-campo="nome" data-evento="{{id}}" value="{{nome}}" aria-label="Nome do evento"> muda os preços em <input type="number" data-campo="pct" data-evento="{{id}}" value="{{pct}}" aria-label="Porcentagem"> %<span class="lp-espaco"></span><button type="button" class="lp-ic" data-action="removerEvento" data-evento="{{id}}" aria-label="Remover evento"><i class="fa-solid fa-trash"></i></button></div>
+          <div class="lp-g-linha lp-g-ligas">
+            <label class="lp-liga"><input type="checkbox" data-campo="ativo" data-evento="{{id}}" {{#if ativo}}checked{{/if}}><i></i> Valendo</label>
+            <label class="lp-liga"><input type="checkbox" data-campo="concluido" data-evento="{{id}}" {{#if concluido}}checked{{/if}}><i></i> Concluído pelos jogadores</label>
+            <label class="lp-liga"><input type="checkbox" data-campo="espalhar" data-evento="{{id}}" {{#if espalhar}}checked{{/if}}><i></i> Vale para o grupo de lojas</label>
           </div>
-          <div class="lp-g-checks"><b>Afeta:</b> {{#each cats}}<label class="lp-check"><input type="checkbox" data-campo="categorias" data-lista data-texto data-evento="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}> {{nome}}</label>{{/each}}<small>(nenhum = tudo)</small></div>
+          <div class="lp-g-de"><span>Afeta</span><div class="lp-marcas">{{#each cats}}<label class="lp-marca"><input type="checkbox" data-campo="categorias" data-lista data-texto data-evento="{{../id}}" value="{{id}}" {{#if sel}}checked{{/if}}><span>{{nome}}</span></label>{{/each}}{{#unless categorias.length}}<small class="lp-dica">tudo</small>{{/unless}}</div></div>
         </div>
       {{/each}}
-      <p class="lp-dica">Eventos concluídos pelos jogadores se espalham sozinhos pelo grupo; eventos de cenário só se você marcar “Espalhar”.</p>
     </section>
     {{#if faixas}}
-    <section>
-      <div class="lp-g-linha"><h3>Tabela de preços do Daggerheart</h3><span class="lp-espaco"></span><button type="button" data-action="restaurarFaixas">Voltar ao padrão</button><button type="button" data-action="recalcular"><i class="fa-solid fa-dice"></i> Recalcular os preços desta loja</button></div>
-      <p class="lp-dica">Em moedas (1 Punhado = 10, 1 Bolsa = 100, 1 Baú = 1000). Vale para todas as lojas. O preço é sorteado na faixa, com mais chance no meio.</p>
+    <section class="lp-g-bloco">
+      <div class="lp-g-linha"><h3>Tabela de preços do Daggerheart</h3><span class="lp-espaco"></span><button type="button" class="lp-b" data-action="restaurarFaixas">Voltar ao padrão</button><button type="button" class="lp-b" data-action="recalcular"><i class="fa-solid fa-dice"></i> Refazer os preços desta loja</button></div>
+      <p class="lp-dica">Em moedas (Punhado 10, Bolsa 100, Baú 1000). Vale para todas as lojas. O preço é sorteado na faixa, com mais chance no meio.</p>
       <div class="lp-g-faixas">
-        <div><b>Armas e armaduras</b>{{#each faixas.equipamento}}<label class="lp-g-faixa"><span>{{rotulo}}</span><input type="number" data-faixa="{{caminho}}" data-lado="min" value="{{min}}"> a <input type="number" data-faixa="{{caminho}}" data-lado="max" value="{{max}}"></label>{{/each}}</div>
-        <div><b>Consumíveis</b>{{#each faixas.consumivel}}<label class="lp-g-faixa"><span>{{rotulo}}</span><input type="number" data-faixa="{{caminho}}" data-lado="min" value="{{min}}"> a <input type="number" data-faixa="{{caminho}}" data-lado="max" value="{{max}}"></label>{{/each}}</div>
-        <div><b>Itens</b>{{#each faixas.item}}<label class="lp-g-faixa"><span>{{rotulo}}</span><input type="number" data-faixa="{{caminho}}" data-lado="min" value="{{min}}"> a <input type="number" data-faixa="{{caminho}}" data-lado="max" value="{{max}}"></label>{{/each}}</div>
+        <div><b>Armas e armaduras</b>{{#each faixas.equipamento}}<div class="lp-g-faixa"><span>{{rotulo}}</span><input type="number" data-faixa="{{caminho}}" data-lado="min" value="{{min}}" aria-label="{{rotulo}}, mínimo"> a <input type="number" data-faixa="{{caminho}}" data-lado="max" value="{{max}}" aria-label="{{rotulo}}, máximo"></div>{{/each}}</div>
+        <div><b>Consumíveis</b>{{#each faixas.consumivel}}<div class="lp-g-faixa"><span>{{rotulo}}</span><input type="number" data-faixa="{{caminho}}" data-lado="min" value="{{min}}" aria-label="{{rotulo}}, mínimo"> a <input type="number" data-faixa="{{caminho}}" data-lado="max" value="{{max}}" aria-label="{{rotulo}}, máximo"></div>{{/each}}</div>
+        <div><b>Itens</b>{{#each faixas.item}}<div class="lp-g-faixa"><span>{{rotulo}}</span><input type="number" data-faixa="{{caminho}}" data-lado="min" value="{{min}}" aria-label="{{rotulo}}, mínimo"> a <input type="number" data-faixa="{{caminho}}" data-lado="max" value="{{max}}" aria-label="{{rotulo}}, máximo"></div>{{/each}}</div>
       </div>
-      <div class="lp-g-linha"><b>Raridade pelo número da tabela de rolagem:</b> comum até <input class="lp-g-corte" type="number" data-faixa="cortes" data-lado="0" value="{{faixas.cortes.[0]}}">, incomum até <input class="lp-g-corte" type="number" data-faixa="cortes" data-lado="1" value="{{faixas.cortes.[1]}}">, raro até <input class="lp-g-corte" type="number" data-faixa="cortes" data-lado="2" value="{{faixas.cortes.[2]}}">, lendário acima.</div>
+      <div class="lp-g-frase">Pelo número da tabela de saque: comum até <input type="number" data-faixa="cortes" data-lado="0" value="{{faixas.cortes.[0]}}" aria-label="Comum até">, incomum até <input type="number" data-faixa="cortes" data-lado="1" value="{{faixas.cortes.[1]}}" aria-label="Incomum até">, raro até <input type="number" data-faixa="cortes" data-lado="2" value="{{faixas.cortes.[2]}}" aria-label="Raro até"> e lendário daí em diante.</div>
     </section>
     {{/if}}
-    <section>
-      <h3>Venda pelos jogadores</h3>
-      <div class="lp-linha">
-        <label class="lp-check"><input type="checkbox" data-campo="venda.ativa" {{#if loja.venda.ativa}}checked{{/if}}> O lojista compra itens</label>
-        <label class="lp-campo lp-curto">Paga (% do valor) <input type="number" min="0" max="200" data-campo="venda.percentual" value="{{loja.venda.percentual}}"></label>
-      </div>
-      <div class="lp-g-checks"><b>Compra só:</b> {{#each vendaCats}}<label class="lp-check"><input type="checkbox" data-campo="venda.categorias" data-lista data-texto value="{{id}}" {{#if sel}}checked{{/if}}> {{nome}}</label>{{/each}}<small>(nenhum = tudo)</small></div>
-      <div class="lp-linha">
-        <label class="lp-check"><input type="checkbox" data-campo="caixa.limitado" {{#if loja.caixa.limitado}}checked{{/if}}> Caixa limitado</label>
-        <label class="lp-campo">Dinheiro em caixa ({{unidade}}) <input type="number" min="0" data-campo="caixa.valor" value="{{loja.caixa.valor}}"></label>
-      </div>
-      <p class="lp-dica">Toda venda passa por você: aceitar, recusar ou contraproposta.</p>
+  {{/if}}
+
+  {{#if (eq aba "comercio")}}
+    <section class="lp-g-bloco">
+      <label class="lp-liga lp-liga-titulo"><input type="checkbox" data-campo="venda.ativa" {{#if loja.venda.ativa}}checked{{/if}}><i></i> O lojista compra dos jogadores</label>
+      {{#if loja.venda.ativa}}
+      <div class="lp-g-frase">Paga <input type="number" min="0" max="200" data-campo="venda.percentual" value="{{loja.venda.percentual}}" aria-label="Porcentagem paga"> % do valor. Toda venda passa por você: aceitar, recusar ou fazer outra proposta.</div>
+      <div class="lp-g-de"><span>Compra</span><div class="lp-marcas">{{#each vendaCats}}<label class="lp-marca"><input type="checkbox" data-campo="venda.categorias" data-lista data-texto value="{{id}}" {{#if sel}}checked{{/if}}><span>{{nome}}</span></label>{{/each}}{{#unless loja.venda.categorias.length}}<small class="lp-dica">de tudo</small>{{/unless}}</div></div>
+      <div class="lp-g-linha"><label class="lp-liga"><input type="checkbox" data-campo="caixa.limitado" {{#if loja.caixa.limitado}}checked{{/if}}><i></i> O dinheiro dele pode acabar</label>{{#if loja.caixa.limitado}}<span class="lp-g-frase">Em caixa: <input type="number" min="0" class="lp-maior" data-campo="caixa.valor" value="{{loja.caixa.valor}}" aria-label="Dinheiro em caixa"> {{unidade}}</span>{{/if}}</div>
+      {{/if}}
     </section>
-    <section>
-      <h3>Compra em grupo e encomendas</h3>
-      <div class="lp-linha">
-        <label class="lp-check"><input type="checkbox" data-campo="compraGrupo.ativa" {{#if loja.compraGrupo.ativa}}checked{{/if}}> Compra em grupo</label>
-        <label class="lp-campo">Aprovação <select data-campo="compraGrupo.aprovacao"><option value="maioria" {{#if (eq loja.compraGrupo.aprovacao "maioria")}}selected{{/if}}>Maioria</option><option value="unanimidade" {{#if (eq loja.compraGrupo.aprovacao "unanimidade")}}selected{{/if}}>Todos precisam aprovar</option></select></label>
-        <label class="lp-check"><input type="checkbox" data-campo="encomendas.ativa" {{#if loja.encomendas.ativa}}checked{{/if}}> Encomendas de itens esgotados</label>
-      </div>
+    <section class="lp-g-bloco">
+      <label class="lp-liga lp-liga-titulo"><input type="checkbox" data-campo="compraGrupo.ativa" {{#if loja.compraGrupo.ativa}}checked{{/if}}><i></i> Compra em grupo, com votação</label>
+      {{#if loja.compraGrupo.ativa}}<div class="lp-g-frase">Passa se <select data-campo="compraGrupo.aprovacao" aria-label="Aprovação"><option value="maioria" {{#if (eq loja.compraGrupo.aprovacao "maioria")}}selected{{/if}}>a maioria aprovar</option><option value="unanimidade" {{#if (eq loja.compraGrupo.aprovacao "unanimidade")}}selected{{/if}}>todos aprovarem</option></select></div>{{/if}}
+    </section>
+    <section class="lp-g-bloco"><label class="lp-liga lp-liga-titulo"><input type="checkbox" data-campo="encomendas.ativa" {{#if loja.encomendas.ativa}}checked{{/if}}><i></i> Encomendas de itens esgotados</label><p class="lp-dica">O jogador paga na hora e recebe quando você sortear de novo ou entregar.</p></section>
+    <section class="lp-g-bloco">
+      <label class="lp-liga lp-liga-titulo"><input type="checkbox" data-campo="pechincha.ativa" {{#if loja.pechincha.ativa}}checked{{/if}}><i></i> Pechincha</label>
+      <p class="lp-dica">Quando alguém pede, você define dificuldade, bônus e consequências antes do teste.</p>
+      {{#if pechinchas.length}}<div class="lp-marcas">{{#each pechinchas}}<span class="lp-of-selo">{{nome}} {{pct}}%</span>{{/each}}<button type="button" class="lp-elo" data-action="limparPechinchas">Encerrar todas</button></div>{{/if}}
     </section>
   {{/if}}
 
   {{#if (eq aba "regras")}}
-    <section>
-      <h3>Pechincha e roubo</h3>
-      <div class="lp-linha">
-        <label class="lp-check"><input type="checkbox" data-campo="pechincha.ativa" {{#if loja.pechincha.ativa}}checked{{/if}}> Jogadores podem pedir pechincha</label>
-        <label class="lp-check"><input type="checkbox" data-campo="roubo.ativo" {{#if loja.roubo.ativo}}checked{{/if}}> Jogadores podem tentar furtar</label>
-      </div>
-      <p class="lp-dica">Nos dois casos você recebe uma janela para definir dificuldade, bônus, vantagem e consequências antes do teste.</p>
-      {{#if pechinchas.length}}<p>Pechinchas valendo: {{#each pechinchas}}{{nome}} ({{pct}}%) {{/each}} <button type="button" data-action="limparPechinchas">Limpar</button></p>{{/if}}
-      {{#if barrados.length}}<div class="lp-g-checks"><b>Barrados nesta loja:</b> {{#each barrados}}<button type="button" data-action="desbarrar" data-id="{{id}}">{{nome}} <i class="fa-solid fa-xmark"></i></button>{{/each}}</div>{{/if}}
-    </section>
-    <section>
-      <h3>Guardas</h3>
-      <p class="lp-dica">Arraste fichas para cá. Em caso de roubo, elas aparecem na cena atual perto do ladrão. Sem guardas, a loja só avisa.</p>
+    <section class="lp-g-bloco">
+      <label class="lp-liga lp-liga-titulo"><input type="checkbox" data-campo="roubo.ativo" {{#if loja.roubo.ativo}}checked{{/if}}><i></i> Jogadores podem tentar furtar</label>
+      <p class="lp-dica">Você aprova cada tentativa. Com guardas escolhidos, eles podem aparecer na cena perto de quem for pego.</p>
       <div class="lp-g-soltar" data-soltar-guardas>
-        {{#each guardas}}<span class="lp-g-guarda">{{#if img}}<img src="{{img}}" alt="">{{/if}}{{nome}}<button type="button" data-action="removerGuarda" data-uuid="{{uuid}}" aria-label="Tirar"><i class="fa-solid fa-xmark"></i></button></span>{{else}}<span class="lp-dica">Solte as fichas aqui</span>{{/each}}
+        {{#each guardas}}<span class="lp-g-guarda">{{#if img}}<img src="{{img}}" alt="">{{/if}}{{nome}}<button type="button" class="lp-ic" data-action="removerGuarda" data-uuid="{{uuid}}" aria-label="Tirar {{nome}}"><i class="fa-solid fa-xmark"></i></button></span>{{else}}<span class="lp-dica"><i class="fa-solid fa-shield-halved"></i> Arraste as fichas dos guardas para cá</span>{{/each}}
       </div>
+      {{#if barrados.length}}<div class="lp-g-de"><span>Barrados</span><div class="lp-marcas">{{#each barrados}}<button type="button" class="lp-marca-b" data-action="desbarrar" data-id="{{id}}" data-tooltip="Deixar entrar de novo">{{nome}} <i class="fa-solid fa-xmark"></i></button>{{/each}}</div></div>{{/if}}
     </section>
-    <section>
-      <div class="lp-g-linha"><h3>Regras por {{s.nomePovo}} ou personagem</h3><span class="lp-espaco"></span><button type="button" data-action="novaRegra"><i class="fa-solid fa-plus"></i> Nova regra</button></div>
-      <p class="lp-dica">A regra de um personagem vale mais que a da {{s.nomePovo}} dele.</p>
+    <section class="lp-g-bloco">
+      <div class="lp-g-linha"><h3>Quem o lojista não vê com bons olhos</h3><span class="lp-espaco"></span><button type="button" class="lp-b" data-action="novaRegra"><i class="fa-solid fa-plus"></i> Nova regra</button></div>
+      <p class="lp-dica">A regra de um personagem vale mais que a de {{s.nomePovo}}.</p>
       {{#each regrasPovo}}
-        <div class="lp-linha">
-          <label class="lp-campo lp-curto">Vale para <select data-campo="tipo" data-regra="{{i}}"><option value="povo" {{#unless porPersonagem}}selected{{/unless}}>{{../s.nomePovo}}</option><option value="personagem" {{#if porPersonagem}}selected{{/if}}>Personagem</option></select></label>
-          {{#if porPersonagem}}
-            <label class="lp-campo">Personagem <select data-campo="actorId" data-regra="{{i}}"><option value="">—</option>{{#each personagens}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
-          {{else}}
-            <label class="lp-campo">{{../s.nomePovo}} <select data-campo="povo" data-regra="{{i}}"><option value="">—</option>{{#each povosLista}}<option value="{{nome}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
-          {{/if}}
-          <label class="lp-campo">O lojista <select data-campo="acao" data-regra="{{i}}"><option value="recusar" {{#if (eq acao "recusar")}}selected{{/if}}>se recusa a vender</option><option value="sobretaxa" {{#if (eq acao "sobretaxa")}}selected{{/if}}>cobra mais caro</option></select></label>
-          <label class="lp-campo lp-curto">% a mais <input type="number" data-campo="pct" data-regra="{{i}}" value="{{pct}}"></label>
-          <button type="button" data-action="removerRegra" data-regra="{{i}}" aria-label="Remover"><i class="fa-solid fa-trash"></i></button>
+        <div class="lp-g-regra lp-g-frase">
+          <select data-campo="tipo" data-regra="{{i}}" aria-label="Vale para"><option value="povo" {{#unless porPersonagem}}selected{{/unless}}>{{../s.nomePovo}}</option><option value="personagem" {{#if porPersonagem}}selected{{/if}}>Personagem</option></select>
+          {{#if porPersonagem}}<select data-campo="actorId" data-regra="{{i}}" aria-label="Personagem"><option value="">escolha…</option>{{#each personagens}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+          {{else}}<select data-campo="povo" data-regra="{{i}}" aria-label="{{../s.nomePovo}}"><option value="">escolha…</option>{{#each povosLista}}<option value="{{nome}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}
+          <select data-campo="acao" data-regra="{{i}}" aria-label="O que acontece"><option value="recusar" {{#if (eq acao "recusar")}}selected{{/if}}>não é atendido</option><option value="sobretaxa" {{#if (eq acao "sobretaxa")}}selected{{/if}}>paga mais caro</option></select>
+          {{#if (eq acao "sobretaxa")}}<input type="number" data-campo="pct" data-regra="{{i}}" value="{{pct}}" aria-label="Porcentagem a mais"> % a mais{{/if}}
+          <span class="lp-espaco"></span><button type="button" class="lp-ic" data-action="removerRegra" data-regra="{{i}}" aria-label="Remover regra"><i class="fa-solid fa-trash"></i></button>
         </div>
       {{/each}}
     </section>
   {{/if}}
 
   {{#if (eq aba "cena")}}
-    <section>
-      <h3>Loja em cena</h3>
-      <p class="lp-dica">A loja também pode ficar dentro de uma cena: o jogador anda com o token e, ao chegar numa prateleira ou no balcão, vê os itens e as opções. A janela da loja continua funcionando normalmente.</p>
+    <section class="lp-g-bloco">
+      <div class="lp-g-linha"><h3>Token da loja</h3><span class="lp-espaco"></span><button type="button" class="lp-b" data-action="naCena"><i class="fa-solid fa-map-pin"></i> Colocar na cena atual</button></div>
+      <p class="lp-dica">Com a loja aberta, os jogadores entram com dois cliques nele.</p>
+    </section>
+    <section class="lp-g-bloco">
+      <h3>Andar pela loja</h3>
+      <p class="lp-dica">O jogador anda com o token e, ao chegar numa prateleira ou no balcão, vê os itens e as opções ali mesmo.</p>
       <div class="lp-linha">
-        <label class="lp-campo">Cena da loja <select data-campo="cena.sceneId"><option value="">— nenhuma —</option>{{#each cenas}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+        <label class="lp-campo">Cena da loja <select data-campo="cena.sceneId"><option value="">nenhuma</option>{{#each cenas}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
         <label class="lp-campo">Como mostrar os itens <select data-campo="cena.exibicao">{{#each exibicoes}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
       </div>
-      <p class="lp-dica">Cada jogador ainda pode escolher o próprio jeito nas configurações do módulo.</p>
+      <p class="lp-dica">Cada jogador pode escolher o próprio jeito nas configurações do módulo.</p>
     </section>
     {{#if cenaLigada}}
-    <section>
-      <div class="lp-g-linha"><h3>Ícones nas prateleiras — padrão da cena</h3><span class="lp-espaco"></span><button type="button" data-action="irParaCena"><i class="fa-solid fa-map"></i> Ir para a cena</button></div>
-      <div class="lp-linha">
-        <label class="lp-check"><input type="checkbox" data-c-campo="icones" {{#if cenaIcones}}checked{{/if}}> Mostrar os ícones dos itens sobre as prateleiras</label>
-        <label class="lp-campo lp-curto">Tamanho (quadrados) <select data-c-campo="tamanho">{{#each tamanhos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{v}}</option>{{/each}}</select></label>
-        <button type="button" data-action="aplicarIconesCena"><i class="fa-solid fa-wand-magic-sparkles"></i> Aplicar este padrão a todas as prateleiras</button>
-      </div>
-    </section>
-    <section>
-      <div class="lp-g-linha"><h3>Áreas da cena “{{cenaNome}}”</h3><span class="lp-espaco"></span>
-        <button type="button" data-action="novaArea" data-tipo="prateleira"><i class="fa-solid fa-plus"></i> Nova prateleira</button>
-        <button type="button" data-action="novaArea" data-tipo="balcao"><i class="fa-solid fa-plus"></i> Novo balcão</button></div>
-      <p class="lp-dica">Desenhe áreas com a ferramenta <b>Regiões</b> do Foundry (ou use os botões acima) e diga aqui o que cada uma é. Prateleira mostra uma seção; balcão abre conversa, venda, pechincha e o pagamento.</p>
+    <section class="lp-g-bloco">
+      <div class="lp-g-linha"><h3>Áreas de {{cenaNome}}</h3><span class="lp-espaco"></span>
+        <button type="button" class="lp-b" data-action="irParaCena"><i class="fa-solid fa-map"></i> Ir para a cena</button>
+        <button type="button" class="lp-b" data-action="novaArea" data-tipo="prateleira"><i class="fa-solid fa-plus"></i> Prateleira</button>
+        <button type="button" class="lp-b" data-action="novaArea" data-tipo="balcao"><i class="fa-solid fa-plus"></i> Balcão</button></div>
+      <p class="lp-dica">Ajuste o tamanho e a posição com a ferramenta Regiões do Foundry. A prateleira mostra uma seção; o balcão tem conversa, venda, pechincha e pagamento.</p>
       {{#each regioes}}
-        <div class="lp-g-area">
+        <div class="lp-g-regra lp-g-frase">
           <span class="lp-g-cor" style="background: {{cor}}"></span><b class="lp-g-area-nome" data-tooltip="{{nome}}">{{nome}}</b>
-          {{#if deOutraLoja}}<small>(usada por outra loja)</small>{{else}}
-          <select data-regiao="{{id}}" data-r-campo="tipo" aria-label="Uso da área"><option value="" {{#unless tipo}}selected{{/unless}}>— não usar —</option><option value="prateleira" {{#if prateleira}}selected{{/if}}>Prateleira</option><option value="balcao" {{#if balcao}}selected{{/if}}>Balcão do lojista</option></select>
+          {{#if deOutraLoja}}<small>é de outra loja</small>{{else}}
+          <select data-regiao="{{id}}" data-r-campo="tipo" aria-label="Uso da área"><option value="" {{#unless tipo}}selected{{/unless}}>não usar</option><option value="prateleira" {{#if prateleira}}selected{{/if}}>Prateleira</option><option value="balcao" {{#if balcao}}selected{{/if}}>Balcão</option></select>
           {{#if prateleira}}
             <select data-regiao="{{id}}" data-r-campo="secaoId" aria-label="Seção">{{#each secoes}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
-            <select data-regiao="{{id}}" data-r-campo="icones" aria-label="Ícones"><option value="cena" {{#if (eq icones "cena")}}selected{{/if}}>Ícones: padrão da cena</option><option value="sim" {{#if (eq icones "sim")}}selected{{/if}}>Com ícones</option><option value="nao" {{#if (eq icones "nao")}}selected{{/if}}>Sem ícones</option></select>
+            <select data-regiao="{{id}}" data-r-campo="icones" aria-label="Ícones"><option value="cena" {{#if (eq icones "cena")}}selected{{/if}}>ícones: padrão da cena</option><option value="sim" {{#if (eq icones "sim")}}selected{{/if}}>com ícones</option><option value="nao" {{#if (eq icones "nao")}}selected{{/if}}>sem ícones</option></select>
           {{/if}}
-          {{#if balcao}}
-            <select data-regiao="{{id}}" data-r-campo="tokenId" aria-label="Token do lojista"><option value="">Token do lojista…</option>{{#each tokens}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
-          {{/if}}
+          {{#if balcao}}<select data-regiao="{{id}}" data-r-campo="tokenId" aria-label="Token do lojista"><option value="">Token do lojista…</option>{{#each tokens}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}
           {{/if}}
         </div>
       {{else}}<p class="lp-dica">Nenhuma área nesta cena ainda.</p>{{/each}}
+      <div class="lp-g-linha">
+        <label class="lp-liga"><input type="checkbox" data-c-campo="icones" {{#if cenaIcones}}checked{{/if}}><i></i> Ícones dos itens sobre as prateleiras (padrão da cena)</label>
+        <span class="lp-g-frase">de <select data-c-campo="tamanho" aria-label="Tamanho dos ícones">{{#each tamanhos}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{v}}</option>{{/each}}</select> quadrado</span>
+        <span class="lp-espaco"></span><button type="button" class="lp-b" data-action="aplicarIconesCena">Aplicar a todas</button>
+      </div>
     </section>
     {{/if}}
   {{/if}}
 
   {{#if (eq aba "falas")}}
-    <p class="lp-dica">As mensagens no chat saem em nome do lojista. Marque as falas que podem aparecer; a loja sorteia entre elas.</p>
+    <p class="lp-dica">O lojista fala no chat e em balões sobre o token. As falas ligadas entram no sorteio.</p>
     {{#each falas}}
-      <section>
-        <div class="lp-g-linha"><h3>{{nome}}</h3><span class="lp-espaco"></span><button type="button" data-action="novaFala" data-tipo="{{tipo}}"><i class="fa-solid fa-plus"></i> Nova fala</button></div>
+      <section class="lp-g-bloco">
+        <div class="lp-g-linha"><h3>{{nome}}</h3><span class="lp-espaco"></span><button type="button" class="lp-b" data-action="novaFala" data-tipo="{{tipo}}"><i class="fa-solid fa-plus"></i> Fala</button></div>
         {{#each lista}}
-          <div class="lp-g-fala"><input type="checkbox" data-campo="ativa" data-tipo="{{../tipo}}" data-fala="{{id}}" {{#if ativa}}checked{{/if}} aria-label="Pode aparecer"><input type="text" data-campo="texto" data-tipo="{{../tipo}}" data-fala="{{id}}" value="{{texto}}"><button type="button" data-action="removerFala" data-tipo="{{../tipo}}" data-fala="{{id}}" aria-label="Remover"><i class="fa-solid fa-trash"></i></button></div>
-        {{/each}}
+          <div class="lp-g-fala"><label class="lp-liga"><input type="checkbox" data-campo="ativa" data-tipo="{{../tipo}}" data-fala="{{id}}" {{#if ativa}}checked{{/if}} aria-label="Pode aparecer"><i></i></label><input type="text" data-campo="texto" data-tipo="{{../tipo}}" data-fala="{{id}}" value="{{texto}}" placeholder="Escreva a fala…" aria-label="Fala"><button type="button" class="lp-ic" data-action="removerFala" data-tipo="{{../tipo}}" data-fala="{{id}}" aria-label="Remover fala"><i class="fa-solid fa-trash"></i></button></div>
+        {{else}}<p class="lp-dica">Nenhuma fala: ele fica calado aqui.</p>{{/each}}
       </section>
     {{/each}}
   {{/if}}

@@ -1,7 +1,8 @@
 import { MOD, path, aviso, novoId } from '../util.mjs';
 import { obterLoja, alterarLoja } from '../loja.mjs';
-import { pedir, avisar } from '../socket.mjs';
+import { avisar } from '../socket.mjs';
 import { LojaApp } from './loja-app.mjs';
+import { confirmar } from '../dialogo.mjs';
 
 /**
  * Estante: uma janela com a imagem de uma estante e os ícones dos itens sobre as prateleiras.
@@ -13,21 +14,14 @@ import { LojaApp } from './loja-app.mjs';
 export class EstanteApp extends LojaApp {
     constructor(lojaId, options = {}) {
         super(lojaId, { id: `loja-premium-estante-${lojaId}`, ...options });
-        this.selecionado = null; // { secaoId, uid }
-        this.qtd = 1;
         this.ajustando = false;
     }
 
     static DEFAULT_OPTIONS = {
         classes: ['loja-premium', 'lp-estante-app'],
         window: { title: 'Estante', resizable: true, icon: 'fa-solid fa-boxes-stacked' },
-        position: { width: 1000, height: 660 },
+        position: { width: 1080, height: 690 },
         actions: {
-            estanteItem: EstanteApp.prototype._onItem,
-            fecharCartao: EstanteApp.prototype._onFecharCartao,
-            quantidade: EstanteApp.prototype._onQuantidade,
-            comprarJa: EstanteApp.prototype._onComprarJa,
-            conversar: EstanteApp.prototype._onConversar,
             mostrarEstante: EstanteApp.prototype._onMostrarEstante,
             ajustar: EstanteApp.prototype._onAjustar,
             novaPrateleira: EstanteApp.prototype._onNovaPrateleira,
@@ -37,14 +31,14 @@ export class EstanteApp extends LojaApp {
         }
     };
 
-    static PARTS = { estante: { template: path('templates/estante.hbs') } };
+    static PARTS = { estante: { template: path('templates/estante.hbs'), templates: LojaApp.PARTES, scrollable: ['.lp-det-rolagem'] } };
 
     _configureRenderParts() {
         return { estante: this.constructor.PARTS.estante };
     }
 
     get title() {
-        return `${this.loja?.nome ?? 'Loja'} — estante`;
+        return `Estante: ${this.loja?.nome ?? 'Loja'}`;
     }
 
     /** Prateleiras configuradas, ou uma por seção, empilhadas. */
@@ -64,7 +58,7 @@ export class EstanteApp extends LojaApp {
     async _prepareContext(options) {
         const ctx = await super._prepareContext(options);
         if (ctx.vazio) return ctx;
-        const { loja, s, ator, acoesJogador: comoJogador, fechada, recusa, isGM } = ctx;
+        const { loja, s, ator, acoesJogador: comoJogador, controlesMestre, fechada, recusa } = ctx;
         const visiveis = new Set(ctx.secoes.map((x) => x.id));
         const lista = this._prateleiras(loja, loja.secoes.filter((x) => visiveis.has(x.id)));
         const prateleiras = lista.map((p) => {
@@ -76,37 +70,17 @@ export class EstanteApp extends LojaApp {
                 estilo: `left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%`,
                 nome: secao?.nome ?? 'Seção removida',
                 coberta: !aberta,
-                itens: itens.map((i) => ({ ...i, sel: this.selecionado?.uid === i.uid })),
+                itens,
                 opcoes: loja.secoes.map((x) => ({ id: x.id, nome: x.nome, sel: x.id === p.secaoId }))
             };
         });
 
-        let cartao = null;
-        if (this.selecionado) {
-            const it = prateleiras.flatMap((p) => p.itens).find((i) => i.uid === this.selecionado.uid);
-            if (!it) this.selecionado = null;
-            else {
-                const doc = await fromUuid(it.uuid).catch(() => null);
-                const max = it.estoque == null ? 99 : Math.max(1, it.estoque);
-                this.qtd = Math.min(Math.max(1, this.qtd), max);
-                const total = (it.precoFinal ?? 0) * this.qtd;
-                cartao = {
-                    ...it,
-                    descricao: doc ? s.descricaoCurta(doc) : '',
-                    qtd: this.qtd, podeMais: this.qtd < max, podeMenos: this.qtd > 1,
-                    totalTxt: s.formatarPreco(total),
-                    semDinheiro: !ator || total > s.saldo(ator),
-                    semAtor: !ator
-                };
-            }
-        }
-
         return {
             ...ctx,
-            prateleiras, cartao,
+            prateleiras,
             imagemEstante: loja.estante?.imagem || '',
-            ajustando: this.ajustando && isGM,
-            podeAjustar: isGM && !this.atorId
+            ajustando: this.ajustando && controlesMestre,
+            podeAjustar: controlesMestre
         };
     }
 
@@ -129,52 +103,6 @@ export class EstanteApp extends LojaApp {
         }
     }
 
-    /* ----------------------------- Cartão do item ----------------------------- */
-
-    _onItem(_e, t) {
-        const mesmo = this.selecionado?.uid === t.dataset.uid;
-        this.selecionado = mesmo ? null : { secaoId: t.dataset.secao, uid: t.dataset.uid };
-        this.qtd = 1;
-        this.render();
-    }
-
-    _onFecharCartao() {
-        this.selecionado = null;
-        this.render();
-    }
-
-    _onQuantidade(_e, t) {
-        this.qtd += Number(t.dataset.passo) || 0;
-        this.render();
-    }
-
-    async _onComprarJa() {
-        const ator = this.ator;
-        if (!ator) return aviso('Você não tem um personagem atribuído. Peça ao mestre para atribuir um na configuração do usuário.', 'warn');
-        const sel = this.selecionado;
-        if (!sel) return;
-        try {
-            await pedir('comprar', { lojaId: this.lojaId, actorId: ator.id, itens: [{ uid: sel.uid, secaoId: sel.secaoId, qtd: this.qtd }] });
-            this.qtd = 1;
-            this.render();
-        } catch (e) {
-            aviso(e.message, 'warn');
-        }
-    }
-
-    async _onConversar() {
-        const ator = this.ator;
-        if (!ator) return aviso('Você não tem um personagem atribuído.', 'warn');
-        try {
-            await pedir('conversar', { lojaId: this.lojaId, actorId: ator.id });
-        } catch (e) {
-            const { falaDoLojista, cartaoLojista } = await import('../chat.mjs');
-            const fala = falaDoLojista(this.loja, 'conversa');
-            if (fala) cartaoLojista(this.loja, { tipo: 'conversa', fala });
-            else aviso(e.message, 'warn');
-        }
-    }
-
     /* ----------------------------- Mestre ----------------------------- */
 
     async _onMostrarEstante() {
@@ -189,7 +117,7 @@ export class EstanteApp extends LojaApp {
 
     async _onAjustar() {
         this.ajustando = !this.ajustando;
-        this.selecionado = null;
+        this.detalhe = null;
         // Ao começar a ajustar, as prateleiras automáticas passam a ser salvas na loja
         if (this.ajustando && !this.loja.estante?.prateleiras?.length) await this._salvarAutomaticas();
         this.render();
@@ -216,10 +144,7 @@ export class EstanteApp extends LojaApp {
     }
 
     async _onRefazer() {
-        const ok = await foundry.applications.api.DialogV2.confirm({
-            window: { title: 'Refazer prateleiras' },
-            content: '<p>Voltar para uma prateleira por seção, uma embaixo da outra? As posições ajustadas serão perdidas.</p>'
-        });
+        const ok = await confirmar(this.loja, { titulo: 'Refazer prateleiras', texto: '<p>Voltar para uma prateleira por seção, uma embaixo da outra? As posições ajustadas serão perdidas.</p>', sim: 'Refazer', icone: 'fa-solid fa-rotate' });
         if (ok) await this._salvarAutomaticas();
     }
 

@@ -76,7 +76,7 @@ export const eem = {
         const atributos = [
             ['Tipo', TRACO_NOME[sys.traitType]],
             ['Espaços', sys.slots],
-            ['Custo de tabela', sys.cost || null],
+            ['Custo de tabela', lerCusto(sys.cost) != null ? this.formatarPreco(lerCusto(sys.cost)) : sys.cost || null],
             ['Marcas', lista(sys.tags) || lista(sys.qualities) || null]
         ];
         const habilidades = [];
@@ -138,6 +138,37 @@ export const eem = {
         return this.formatarDenominacoes(total);
     },
 
+    /** Preço com o desenho de cada moeda, para os modelos (HTML seguro). */
+    precoHTML(total) {
+        if (total == null) return '<span class="lp-sem-preco">Sem preço</span>';
+        let t = Math.max(0, Math.round(total));
+        const q = {};
+        for (const k of ['ancient', 'gold', 'silver', 'copper']) {
+            q[k] = Math.floor(t / VALOR[k]);
+            t %= VALOR[k];
+        }
+        return this.moedasHTML(q, this.formatarPreco(total));
+    },
+
+    /** Um punhado de moedas, do jeito que está na ficha (sem trocar por maiores). */
+    moedasHTML(moedas, texto = '') {
+        const partes = [];
+        for (const k of ['ancient', 'gold', 'silver', 'copper']) {
+            const q = moedas[k] || 0;
+            if (q) partes.push(`<span class="lp-den"><i class="lp-moeda-ic lp-ic-${k}" aria-hidden="true"></i>${q}</span>`);
+        }
+        return `<span class="lp-valor" aria-label="${texto}">${partes.join('') || '<span class="lp-den"><i class="lp-moeda-ic lp-ic-copper"></i>0</span>'}</span>`;
+    },
+
+    saldoHTML(actor) {
+        return this.moedasHTML(actor?.system?.coins ?? {}, this.formatarPreco(this.saldo(actor)));
+    },
+
+    trocoHTML(actor, valor) {
+        const m = this.atualizacaoDelta(actor, -Math.min(valor, this.saldo(actor)));
+        return this.moedasHTML(Object.fromEntries(Object.entries(m).map(([k, v]) => [k.split('.').at(-1), v])));
+    },
+
     formatarDenominacoes(total) {
         const partes = [];
         let t = Math.round(total);
@@ -178,6 +209,12 @@ export const eem = {
 
     extras(e) {
         return { traitNome: TRACO_NOME[e.system?.traitType] ?? '—', espacos: e.system?.slots ?? null };
+    },
+
+    /** Chance de passar num teste (1d12; com vantagem fica o maior de dois, com desvantagem o menor). */
+    chance({ valor = 0, dificuldade = 9, modificador = 0, vantagem = 0 }) {
+        const p = Math.min(1, Math.max(0, (13 - (dificuldade - valor - modificador)) / 12));
+        return vantagem > 0 ? 1 - (1 - p) ** 2 : vantagem < 0 ? p * p : p;
     },
 
     /** Teste de perícia do Land of Eem: d12 + perícia (vantagem 2d12kh). */
