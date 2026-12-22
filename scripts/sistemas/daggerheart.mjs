@@ -154,6 +154,7 @@ export const daggerheart = {
         for (const e of doc.effects ?? []) {
             if (ligadas.efeitos.has(e.id)) continue;
             const texto = textoPuro(e.description);
+            if (habilidades.some((h) => h.nome.toLowerCase() === String(e.name).toLowerCase())) continue;
             if (texto) habilidades.push({ nome: e.name, texto });
         }
         const d = textoPuro(sys.description);
@@ -192,6 +193,22 @@ export const daggerheart = {
     formatarPreco(total) {
         if (total == null) return 'Sem preço';
         return `${Number(total).toLocaleString('pt-BR')} moedas`;
+    },
+
+    /** Preço com o desenho da moeda, para os modelos (HTML seguro). */
+    precoHTML(total) {
+        if (total == null) return '<span class="lp-sem-preco">Sem preço</span>';
+        return `<span class="lp-valor" aria-label="${this.formatarPreco(total)}"><i class="lp-moeda-ic" aria-hidden="true"></i>${Number(total).toLocaleString('pt-BR')}</span>`;
+    },
+
+    /** Dinheiro de um personagem, com o desenho da moeda. */
+    saldoHTML(actor) {
+        return this.precoHTML(this.saldo(actor));
+    },
+
+    /** O que sobra depois de pagar. */
+    trocoHTML(actor, valor) {
+        return this.precoHTML(Math.max(0, this.saldo(actor) - valor));
     },
 
     formatarDenominacoes(total) {
@@ -239,6 +256,14 @@ export const daggerheart = {
     /** Dados extras do índice que a loja guarda na prateleira. */
     extras(e) {
         return { traco: e.system?.attack?.roll?.trait ?? null };
+    },
+
+    /** Chance de passar num teste (2d12, par igual é crítico; vantagem soma 1d6, desvantagem tira). */
+    chance({ valor = 0, dificuldade = 12, modificador = 0, vantagem = 0 }) {
+        const extras = vantagem ? [1, 2, 3, 4, 5, 6].map((x) => x * Math.sign(vantagem)) : [0];
+        let ok = 0;
+        for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) for (const x of extras) if (a === b || a + b + x + valor + modificador >= dificuldade) ok++;
+        return ok / (144 * extras.length);
     },
 
     /** Teste do personagem (pechincha, roubo). Rola 2d12 de Esperança e Medo + traço, com vantagem/desvantagem d6. */

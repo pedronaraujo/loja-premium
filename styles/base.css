@@ -1,0 +1,147 @@
+/* ================================================================ */
+/*  Base: peças compartilhadas por todas as janelas da Loja Premium  */
+/* ================================================================ */
+.loja-premium, .lp-dlg, #lp-ficha, .lp-chat {
+  --lp-verde: #7fd88a; --lp-vermelho: #f2938a; --lp-alerta: #b8402f;
+}
+.lp-claro { --lp-verde: #23683a; --lp-vermelho: #9d2c20; }
+
+/* Botões e campos: zera o que o Foundry e os sistemas aplicam */
+.loja-premium .window-content button, .lp-dlg .window-content button {
+  width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-shadow: none;
+  font: inherit; line-height: 1.15; color: inherit; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-transform: none; letter-spacing: normal;
+}
+.loja-premium .window-content button:disabled, .lp-dlg .window-content button:disabled { opacity: .5; cursor: not-allowed; }
+.loja-premium .window-content button > i, .lp-dlg .window-content button > i { margin: 0; pointer-events: none; }
+.loja-premium .window-content :is(input[type=text], input[type=number], input[type=search], select, textarea), .lp-dlg .window-content :is(input[type=text], input[type=number], input[type=search], select, textarea) {
+  font: inherit; color: inherit; margin: 0; height: 34px; padding: 0 9px; border-radius: 6px; box-shadow: none; text-align: left;
+}
+.loja-premium .window-content textarea, .lp-dlg .window-content textarea { height: auto; padding: 7px 9px; resize: vertical; }
+.loja-premium .window-content :is(h1, h2, h3, h4), .lp-dlg .window-content :is(h1, h2, h3, h4) { border: 0; margin: 0; text-shadow: none; letter-spacing: normal; }
+.loja-premium .window-content img, .lp-dlg .window-content img { border: 0; }
+.loja-premium :is(button, a, input, select, textarea):focus-visible, .lp-dlg :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--lp-foco, #ffd98a); outline-offset: 2px; }
+.lp-claro { --lp-foco: #1f5fae; }
+.loja-premium [hidden], .lp-dlg [hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .loja-premium *, .loja-premium *::before, .loja-premium *::after { transition: none !important; animation: none !important; } }
+
+.lp-espaco { flex: 1; }
+.lp-dica { font-size: 12.5px; line-height: 1.4; opacity: .82; margin: 0; }
+.lp-bom { color: var(--lp-verde); } .lp-ruim { color: var(--lp-vermelho) !important; }
+.lp-vazio { padding: 26px 20px; text-align: center; grid-column: 1 / -1; color: var(--lp-dim, inherit); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.lp-vazio p { margin: 0; }
+
+/* Moedas desenhadas */
+.lp-valor { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.lp-den { display: inline-flex; align-items: center; gap: 3px; }
+.lp-moeda-ic { --m: #e3ab3f; --m2: #8a5a14; flex: none; display: inline-block; width: .92em; height: .92em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--m) 55%, #fff), var(--m) 55%, var(--m2)); box-shadow: inset 0 0 0 .07em var(--m2), inset 0 0 0 .19em color-mix(in srgb, var(--m) 80%, #fff), inset 0 0 0 .25em color-mix(in srgb, var(--m2) 60%, transparent); }
+.lp-ic-copper { --m: #d08250; --m2: #7a3f1c; } .lp-ic-silver { --m: #c3c8d0; --m2: #6d747e; } .lp-ic-gold { --m: #eebc47; --m2: #8f6212; } .lp-ic-ancient { --m: #7fb0a3; --m2: #305a4f; }
+.lp-sem-preco { font-style: italic; opacity: .8; }
+
+/* Botões da loja */
+.loja-premium .window-content .lp-b, .lp-dlg .window-content .form-footer button, .lp-dlg .window-content .lp-b {
+  min-height: 32px; padding: 0 11px; border: 1px solid var(--lp-line); border-radius: var(--lp-r); background: var(--lp-panel2); color: var(--lp-text); font-size: 14px; transition: background .12s, border-color .12s, color .12s;
+}
+.loja-premium .window-content .lp-b:hover:not(:disabled), .lp-dlg .window-content .form-footer button:hover:not(:disabled) { border-color: var(--lp-tinta); background: color-mix(in srgb, var(--lp-panel2) 82%, var(--lp-tinta)); }
+.loja-premium .window-content .lp-b.lp-ativo { border-color: var(--lp-tinta); color: var(--lp-tinta); box-shadow: inset 0 0 0 1px var(--lp-tinta); }
+.loja-premium .window-content .lp-b-cheio, .lp-dlg .window-content .form-footer button:first-child { background: var(--lp-accent); border-color: color-mix(in srgb, var(--lp-accent) 70%, #000); color: var(--lp-on-accent); font-weight: 700; }
+.loja-premium .window-content .lp-b-cheio:hover:not(:disabled), .lp-dlg .window-content .form-footer button:first-child:hover:not(:disabled) { background: color-mix(in srgb, var(--lp-accent) 86%, #fff); }
+.loja-premium .window-content .lp-b-grande { min-height: 42px; font-family: var(--lp-font-d); font-size: 17px; font-weight: 800; }
+.loja-premium .window-content .lp-so-ic { width: 34px; padding: 0; }
+.loja-premium .window-content .lp-perigo, .lp-dlg .window-content .form-footer button.lp-perigo { background: var(--lp-alerta); border-color: #7a2317; color: #fff; }
+.loja-premium .window-content .lp-elo { font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; color: var(--lp-dim); padding: 4px 0; }
+.loja-premium .window-content .lp-ic { width: 30px; height: 30px; flex: none; border: 1px solid transparent; border-radius: 6px; color: var(--lp-dim); }
+.loja-premium .window-content .lp-ic:hover { border-color: var(--lp-line); color: var(--lp-text); }
+.loja-premium .window-content .lp-ic.lp-ativo { color: var(--lp-tinta); border-color: var(--lp-tinta); }
+.loja-premium .window-content .lp-x { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid var(--lp-line); background: var(--lp-panel2); }
+
+.lp-passos { display: inline-flex; align-items: center; flex: none; border: 1px solid var(--lp-line); border-radius: var(--lp-r); background: var(--lp-panel2); overflow: hidden; }
+.loja-premium .window-content .lp-passos button { width: 30px; height: 30px; font-size: 12px; }
+.loja-premium .window-content .lp-passos button:hover:not(:disabled) { background: var(--lp-accent); color: var(--lp-on-accent); }
+.lp-passos span { min-width: 24px; text-align: center; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+
+.lp-campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1; min-width: 120px; }
+.lp-check { display: flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer; }
+.lp-linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.lp-curto { max-width: 130px; min-width: 80px; }
+
+/* ---------------------------------------------------------------- */
+/*  Diálogos com o tema da loja                                      */
+/* ---------------------------------------------------------------- */
+.application.lp-dlg-tema { border: 1px solid var(--lp-line); }
+.lp-dlg-tema .window-content { padding: 16px; background: var(--lp-tex), var(--lp-bg); background-color: var(--lp-bg); color: var(--lp-text); font-family: var(--lp-font-b); font-size: 15px; }
+.lp-dlg .window-content :is(input[type=text], input[type=number], input[type=search], select, textarea) { background: var(--lp-panel); border: 1px solid var(--lp-line); color: var(--lp-text); }
+.lp-dlg select option { background: var(--lp-panel); color: var(--lp-text); }
+.lp-dlg .form-footer { display: flex; gap: 8px; margin-top: 14px; }
+.lp-dlg .window-content .form-footer button { flex: 1; min-height: 38px; }
+.lp-dialogo { display: flex; flex-direction: column; gap: 10px; }
+.lp-dialogo p { margin: 0; }
+.lp-dialogo fieldset { border: 1px solid var(--lp-line); border-radius: var(--lp-r, 6px); background: color-mix(in srgb, var(--lp-panel) 70%, transparent); padding: 8px 12px 12px; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.lp-dialogo legend { font-family: var(--lp-font-d); font-size: 16px; font-weight: 700; padding: 0 5px; color: var(--lp-tinta); }
+.lp-dialogo ul { margin: 0; padding-left: 18px; }
+.lp-dialogo .lp-destaque { font-family: var(--lp-font-d); font-size: 28px; font-weight: 800; text-align: center; color: var(--lp-tinta); }
+.lp-escolhas { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; }
+.lp-escolha { display: flex; align-items: center; gap: 9px; padding: 6px 9px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.lp-escolha:hover { background: var(--lp-panel2); }
+.lp-escolha:has(input:checked) { background: var(--lp-panel); border-color: var(--lp-tinta); }
+.lp-escolha img { width: 32px; height: 32px; object-fit: cover; border-radius: 5px; flex: none; }
+.lp-escolha > span:not(.lp-valor) { flex: 1; min-width: 0; }
+.lp-escolha.lp-off { opacity: .5; cursor: not-allowed; }
+.lp-venda-conta { align-items: center; justify-content: space-between; }
+.lp-venda-oferta { display: flex; flex-direction: column; align-items: flex-end; }
+.lp-venda-oferta b { font-family: var(--lp-font-d); font-size: 22px; color: var(--lp-tinta); }
+.lp-atalhos { display: flex; gap: 6px; align-items: center; } .lp-atalhos [data-chance] { margin-left: auto; font-size: 15px; } .lp-atalhos [data-chance] b { font-family: var(--lp-font-d); font-size: 20px; color: var(--lp-tinta); }
+.lp-frente p { line-height: 1.35; }
+.lp-frente { display: flex; gap: 12px; align-items: center; }
+.lp-frente img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid var(--lp-line); }
+.lp-previa { font-size: 13px; padding: 6px 9px; border-radius: 6px; background: var(--lp-panel2); }
+
+/* ---------------------------------------------------------------- */
+/*  Cartão no chat                                                   */
+/* ---------------------------------------------------------------- */
+.chat-message:has(.lp-chat) .message-content { padding: 0; }
+.lp-chat { display: flex; flex-direction: column; gap: 7px; padding: 10px 11px; border-radius: 8px; background: var(--lp-tex), var(--lp-bg); background-color: var(--lp-bg); color: var(--lp-text); font-family: var(--lp-font-b); font-size: 14px; border: 1px solid var(--lp-line); }
+.lp-chat header { display: flex; align-items: center; gap: 9px; }
+.lp-chat header div { display: flex; flex-direction: column; line-height: 1.15; }
+.lp-chat header strong { font-family: var(--lp-font-d); font-size: 17px; }
+.lp-chat header small { color: var(--lp-dim); }
+.lp-chat-retrato { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--lp-accent); }
+.lp-chat-fala { margin: 0; padding: 7px 10px; border-radius: 4px 10px 10px; background: var(--lp-panel); font-style: italic; font-size: 15px; }
+.lp-chat h4 { margin: 2px 0 0; font-family: var(--lp-font-d); font-size: 15px; border: 0; color: inherit; }
+.lp-chat ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lp-chat li { display: flex; align-items: center; gap: 7px; }
+.lp-chat li img { width: 26px; height: 26px; border: 0; border-radius: 4px; object-fit: cover; }
+.lp-chat li > span { flex: 1; }
+.lp-chat-total { display: flex; justify-content: space-between; font-weight: 800; border-top: 1px solid var(--lp-line); padding-top: 6px; }
+.lp-chat-total b, .lp-chat li b { color: var(--lp-tinta); white-space: nowrap; }
+.lp-chat footer { font-size: 12.5px; color: var(--lp-dim); }
+
+/* ---------------------------------------------------------------- */
+/*  Ficha do item ao passar o mouse                                  */
+/* ---------------------------------------------------------------- */
+#lp-ficha { position: fixed; z-index: 10000; display: none; pointer-events: none; width: 320px; max-width: calc(100vw - 16px); }
+#lp-ficha .lp-ficha { display: flex; flex-direction: column; gap: 8px; padding: 12px; margin: 0; height: auto; background: var(--lp-panel); color: var(--lp-text); font-family: var(--lp-font-b); font-size: 13.5px; line-height: 1.4; border: 2px solid var(--lp-rar, var(--lp-line)); border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+#lp-ficha header { display: flex; gap: 10px; align-items: center; }
+#lp-ficha header img { width: 46px; height: 46px; object-fit: contain; border-radius: 6px; border: 1px solid var(--lp-line); background: rgba(0,0,0,.3); flex: none; }
+#lp-ficha header b { display: block; font-family: var(--lp-font-d); font-size: 17px; line-height: 1.1; }
+#lp-ficha header small { color: var(--lp-dim); font-size: 12px; }
+#lp-ficha dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; padding: 7px 9px; border-radius: 6px; background: var(--lp-panel2); }
+#lp-ficha dt { color: var(--lp-dim); font-weight: 400; }
+#lp-ficha dd { margin: 0; font-weight: 700; }
+#lp-ficha .lp-f-hab b { color: var(--lp-tinta); }
+#lp-ficha .lp-f-desc { margin: 0; color: var(--lp-dim); }
+#lp-ficha .lp-f-preco { display: flex; align-items: baseline; gap: 8px; padding-top: 7px; border-top: 1px solid var(--lp-line); }
+#lp-ficha .lp-f-preco b { font-family: var(--lp-font-d); font-size: 19px; color: var(--lp-tinta); }
+#lp-ficha .lp-f-preco s { color: var(--lp-dim); opacity: .8; }
+#lp-ficha .lp-f-preco small { margin-left: auto; color: var(--lp-dim); }
+#lp-ficha .lp-f-porque { color: var(--lp-dim); font-size: 12px; margin-top: -5px; }
+#lp-ficha .lp-f-dinheiro { display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; border-radius: 6px; background: var(--lp-panel2); }
+#lp-ficha .lp-f-din { display: flex; justify-content: space-between; gap: 10px; }
+#lp-ficha .lp-f-din > span { color: var(--lp-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lp-ficha .lp-f-falta b, #lp-ficha .lp-f-aviso { color: var(--lp-vermelho); }
+#lp-ficha .lp-f-aviso { font-size: 12.5px; }
+
+/* Raridades: a cor sai daqui para todas as peças */
+.lp-rar-comum { --lp-rar: var(--lp-line); } .lp-rar-incomum { --lp-rar: #62c56d; } .lp-rar-raro { --lp-rar: #5aa3ee; } .lp-rar-lendario { --lp-rar: #f2a63a; } .lp-rar-magico { --lp-rar: #a67be0; }
+.lp-claro .lp-rar-incomum, .lp-claro.lp-rar-incomum { --lp-rar: #2f7d3a; } .lp-claro .lp-rar-raro, .lp-claro.lp-rar-raro { --lp-rar: #2563b8; } .lp-claro .lp-rar-lendario, .lp-claro.lp-rar-lendario { --lp-rar: #914805; } .lp-claro .lp-rar-magico, .lp-claro.lp-rar-magico { --lp-rar: #7446b4; }
+.lp-raridade { color: var(--lp-rar); font-weight: 700; }
+.lp-rar-comum .lp-raridade, .lp-rar-comum.lp-det .lp-raridade { color: var(--lp-dim); }

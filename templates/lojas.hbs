@@ -1,25 +1,39 @@
-<div class="lp-lojas-raiz">
-  {{#unless suportado}}<p class="lp-aviso">Este sistema ainda não tem suporte na Loja Premium (por enquanto: Daggerheart e Land of Eem).</p>{{/unless}}
-  {{#if isGM}}<button type="button" data-action="nova"><i class="fa-solid fa-plus"></i> Nova loja</button>{{/if}}
-  <div class="lp-lojas-lista">
+<div class="lp-of lp-hub">
+  {{#unless suportado}}<p class="lp-of-aviso">Este sistema ainda não tem suporte na Loja Premium (por enquanto: Daggerheart e Land of Eem).</p>{{/unless}}
+  <header class="lp-hub-topo">
+    {{#if muitas}}<label class="lp-of-busca"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="busca" value="{{busca}}" placeholder="Buscar loja, lojista ou etiqueta" aria-label="Buscar loja"></label>{{/if}}
+    {{#if grupos.length}}<select name="grupo" aria-label="Grupo de lojas"><option value="">Todos os grupos</option>{{#each grupos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}
+    <span class="lp-espaco"></span>
+    {{#if isGM}}{{#if suportado}}<button type="button" class="lp-b lp-b-cheio" data-action="nova"><i class="fa-solid fa-plus"></i> Nova loja</button>{{/if}}{{/if}}
+  </header>
+  <div class="lp-hub-lista">
     {{#each lojas}}
-      <div class="lp-lojas-item">
-        {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-store fa-2x"></i>{{/if}}
-        <div class="lp-lojas-info"><b>{{nome}}</b><small>{{lojista}} · {{itens}} itens</small></div>
-        {{#if ../isGM}}
-          <button type="button" class="lp-lojas-estado {{#if aberta}}lp-aberta{{/if}}" data-action="alternar" data-id="{{id}}">{{#if aberta}}Aberta{{else}}Fechada{{/if}}</button>
-          <button type="button" data-action="abrir" data-id="{{id}}" aria-label="Abrir" data-tooltip="Abrir em janela"><i class="fa-solid fa-store"></i></button>
-          <button type="button" data-action="estante" data-id="{{id}}" aria-label="Abrir a estante" data-tooltip="Abrir a estante"><i class="fa-solid fa-boxes-stacked"></i></button>
-          {{#if temCena}}<button type="button" data-action="cena" data-id="{{id}}" aria-label="Ir para a cena" data-tooltip="Ir para a cena da loja"><i class="fa-solid fa-map"></i></button>{{/if}}
-          <button type="button" data-action="gerenciar" data-id="{{id}}" aria-label="Gerenciar"><i class="fa-solid fa-gear"></i></button>
-          <button type="button" data-action="duplicar" data-id="{{id}}" aria-label="Duplicar"><i class="fa-solid fa-copy"></i></button>
-          <button type="button" data-action="apagar" data-id="{{id}}" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button>
-        {{else}}
-          <button type="button" data-action="abrir" data-id="{{id}}">Entrar</button>
-        {{/if}}
-      </div>
+      <article class="lp-hub-loja {{classes}}" style="{{estilo}}">
+        <button type="button" class="lp-hub-capa" data-action="abrir" data-id="{{id}}" aria-label="Entrar em {{nome}}">
+          {{#if imagem}}<img src="{{imagem}}" alt="">{{else}}{{> "modules/loja-premium/templates/partes/fachada-vazia.hbs"}}{{/if}}
+        </button>
+        {{#if retrato}}<img class="lp-hub-retrato" src="{{retrato}}" alt="">{{/if}}
+        <div class="lp-hub-info {{#unless retrato}}lp-sem-retrato{{/unless}}"><b>{{nome}}</b><small>{{lojista}}</small><small>{{meta}}</small></div>
+        <footer>
+          {{#if ../isGM}}
+            <button type="button" class="lp-chave {{#if aberta}}lp-ligada{{/if}}" role="switch" aria-checked="{{#if aberta}}true{{else}}false{{/if}}" data-action="alternar" data-id="{{id}}"><i></i><span>{{#if aberta}}Aberta{{else}}Fechada{{/if}}</span></button>
+            <span class="lp-espaco"></span>
+            {{#if temCena}}<button type="button" class="lp-ic" data-action="cena" data-id="{{id}}" aria-label="Ir para a cena" data-tooltip="Ir para a cena"><i class="fa-solid fa-map"></i></button>{{/if}}
+            <button type="button" class="lp-ic" data-action="estante" data-id="{{id}}" aria-label="Estante" data-tooltip="Estante"><i class="fa-solid fa-boxes-stacked"></i></button>
+            <button type="button" class="lp-ic" data-action="gerenciar" data-id="{{id}}" aria-label="Gerenciar" data-tooltip="Gerenciar"><i class="fa-solid fa-gear"></i></button>
+            <button type="button" class="lp-ic" data-action="duplicar" data-id="{{id}}" aria-label="Duplicar" data-tooltip="Duplicar"><i class="fa-solid fa-copy"></i></button>
+            <button type="button" class="lp-ic" data-action="apagar" data-id="{{id}}" aria-label="Apagar" data-tooltip="Apagar"><i class="fa-solid fa-trash"></i></button>
+          {{else}}<button type="button" class="lp-b lp-b-cheio lp-hub-entrar" data-action="abrir" data-id="{{id}}">Entrar</button>{{/if}}
+        </footer>
+      </article>
     {{else}}
-      <p class="lp-vazio">{{#if isGM}}Nenhuma loja ainda.{{else}}Nenhuma loja aberta agora.{{/if}}</p>
+      <div class="lp-vazio">
+        {{#if nenhuma}}
+          <i class="fa-solid fa-store lp-hub-icone"></i>
+          {{#if isGM}}<p><b>Sua primeira loja sai em um minuto.</b></p><p>Escolha um tipo e ela já vem com seções, itens e preços.</p>{{#if suportado}}<button type="button" class="lp-b lp-b-cheio" data-action="nova"><i class="fa-solid fa-plus"></i> Criar a primeira loja</button>{{/if}}
+          {{else}}<p>Nenhuma loja aberta agora.</p>{{/if}}
+        {{else}}<p>Nenhuma loja com essa busca.</p>{{/if}}
+      </div>
     {{/each}}
   </div>
 </div>

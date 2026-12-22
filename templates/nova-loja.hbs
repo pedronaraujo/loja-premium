@@ -1,0 +1,18 @@
+<div class="lp-of lp-nova">
+  <div class="lp-nova-modelos" role="radiogroup" aria-label="Tipo de loja">
+    {{#each modelos}}
+      <button type="button" class="lp-nova-modelo {{#if sel}}lp-ativo{{/if}}" role="radio" aria-checked="{{#if sel}}true{{else}}false{{/if}}" data-action="modelo" data-id="{{id}}" style="{{estilo}}">
+        <span class="lp-nova-ic"><i class="fa-solid {{icone}}"></i></span>
+        <span><b>{{nome}}</b><small>{{conteudo}}{{#if secreta}}, e uma seção secreta{{/if}}</small></span>
+      </button>
+    {{/each}}
+  </div>
+  <div class="lp-linha">
+    <label class="lp-campo">Nome da loja <span class="lp-com-bt"><input type="text" name="nome" value="{{nome}}"><button type="button" class="lp-b lp-so-ic" data-action="sortearNome" data-k="nome" aria-label="Sortear outro nome" data-tooltip="Sortear outro nome"><i class="fa-solid fa-dice"></i></button></span></label>
+    <label class="lp-campo">Lojista <span class="lp-com-bt"><input type="text" name="lojista" value="{{lojista}}"><button type="button" class="lp-b lp-so-ic" data-action="sortearNome" data-k="lojista" aria-label="Sortear outro nome" data-tooltip="Sortear outro nome"><i class="fa-solid fa-dice"></i></button></span></label>
+  </div>
+  {{#if dh}}{{#unless vazia}}
+  <div class="lp-nova-pat"><span>Patamar dos itens</span><div class="lp-segmento">{{#each patamares}}<button type="button" class="{{#if sel}}lp-ativo{{/if}}" data-action="patamar" data-n="{{n}}">{{n}}</button>{{/each}}</div><small class="lp-dica">Define as armas, as armaduras e a raridade do resto.</small></div>
+  {{/unless}}{{/if}}
+  <footer class="lp-nova-pe"><small class="lp-dica">Dá para mudar tudo depois.</small><span class="lp-espaco"></span><button type="button" class="lp-b lp-b-cheio lp-b-grande" data-action="criar">Criar loja</button></footer>
+</div>

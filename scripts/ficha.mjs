@@ -1,4 +1,4 @@
-import { personagemDoUsuario, personagensJogadores } from './util.mjs';
+import { esc, personagemDoUsuario, personagensJogadores } from './util.mjs';
 import { obterLoja, precoFinal } from './loja.mjs';
 import { sistema } from './sistemas/index.mjs';
 import { variaveisTema, estiloInline } from './temas.mjs';
@@ -17,7 +17,6 @@ let CAIXA = null;
 let TIMER = null;
 let ATUAL = null;
 
-const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 
 async function documento(uuid) {
     if (!DOCS.has(uuid)) DOCS.set(uuid, fromUuid(uuid).catch(() => null));
@@ -58,7 +57,6 @@ export async function fichaHTML(lojaId, secaoId, uid, ator) {
 
     const chips = [RARIDADE[it.raridade], it.patamar ? `Patamar ${it.patamar}` : null, s.categorias?.find((c) => c.id === it.categoria)?.nome].filter(Boolean);
     const atributos = det.atributos.filter(([, v]) => v != null && v !== '');
-    const precoTxt = preco == null ? 'Sem preço' : s.formatarPreco(preco);
     const mudou = preco != null && it.preco != null && preco !== it.preco;
     const porque = partes.length ? partes.map((p) => `${esc(p.nome)} ${p.pct > 0 ? '+' : ''}${p.pct}%`).join(' · ') : '';
     const estoque = it.estoque == null ? '' : it.estoque <= 0 ? 'Esgotado' : `Estoque: ${it.estoque}`;
@@ -66,8 +64,8 @@ export async function fichaHTML(lojaId, secaoId, uid, ator) {
     const saldo = ator ? s.saldo(ator) : null;
     const falta = saldo != null && preco != null && preco > saldo ? preco - saldo : 0;
     const dinheiro = [
-        ator ? `<div class="lp-f-din ${falta ? 'lp-f-falta' : ''}"><span>${esc(ator.name)}</span><b>${esc(s.formatarPreco(saldo))}</b></div>` : '',
-        ...dinheiroDoGrupo(s).map(([n, v]) => `<div class="lp-f-din"><span>${esc(n)}</span><b>${esc(s.formatarPreco(v))}</b></div>`),
+        ator ? `<div class="lp-f-din ${falta ? 'lp-f-falta' : ''}"><span>${esc(ator.name)}</span><b>${s.saldoHTML(ator)}</b></div>` : '',
+        ...dinheiroDoGrupo(s).map(([n, v]) => `<div class="lp-f-din"><span>${esc(n)}</span><b>${s.precoHTML(v)}</b></div>`),
         falta ? `<div class="lp-f-aviso">Faltam ${esc(s.formatarPreco(falta))} para ${esc(ator.name)} comprar sozinho.</div>` : ''
     ].join('');
 
@@ -77,7 +75,7 @@ export async function fichaHTML(lojaId, secaoId, uid, ator) {
   ${atributos.length ? `<dl>${atributos.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
   ${det.habilidades.map((h) => `<div class="lp-f-hab"><b>${esc(h.nome)}</b>${h.texto ? ` ${esc(h.texto)}` : ''}</div>`).join('')}
   ${det.descricao ? `<p class="lp-f-desc">${esc(det.descricao)}</p>` : ''}
-  <div class="lp-f-preco">${mudou ? `<s>${esc(s.formatarPreco(it.preco))}</s>` : ''}<b>${esc(precoTxt)}</b>${estoque ? `<small>${esc(estoque)}</small>` : ''}</div>
+  <div class="lp-f-preco">${mudou ? `<s>${s.precoHTML(it.preco)}</s>` : ''}<b>${s.precoHTML(preco)}</b>${estoque ? `<small>${esc(estoque)}</small>` : ''}</div>
   ${porque ? `<div class="lp-f-porque">${porque}</div>` : ''}
   ${dinheiro ? `<div class="lp-f-dinheiro">${dinheiro}</div>` : ''}
 </div>`;
@@ -120,7 +118,8 @@ export function esconderFicha() {
 /** Personagem de quem olha uma janela da loja: o escolhido em "Ver como", senão o do usuário. */
 function atorDaJanela(el) {
     const app = foundry.applications.instances.get(el.closest('.application')?.id);
-    return app && 'ator' in app ? app.ator : personagemDoUsuario();
+    if (app && 'ator' in app) return game.user.isGM && !app.atorId ? null : app.ator;
+    return personagemDoUsuario();
 }
 
 /** Liga a ficha em toda a página, uma vez. */
@@ -128,8 +127,8 @@ export function ligarFicha() {
     const evitar = 'input, select, textarea, button:not(.lp-com-ficha)';
     document.addEventListener('pointerover', (ev) => {
         const alvo = ev.target.closest?.('[data-lp-ficha]');
-        if (!alvo || ev.target.closest(evitar)) {
-            if (ATUAL && (!alvo || ev.target.closest(evitar))) esconderFicha();
+        if (!alvo || ev.target.closest(evitar) || alvo.classList.contains('lp-aberto') || ev.pointerType === 'touch') {
+            if (ATUAL) esconderFicha();
             return;
         }
         const chave = alvo.dataset.lpFicha;

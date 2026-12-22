@@ -1,0 +1,20 @@
+<section class="lp-gm {{#if mestreComoJogador}}lp-gm-vendo{{/if}}" aria-label="Controles do mestre">
+  {{#if mestreComoJogador}}
+    <span class="lp-gm-txt"><i class="fa-solid fa-eye"></i> Vendo como</span>
+    <select name="lp-ator" aria-label="Personagem">{{#each atores}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+    <span class="lp-espaco"></span>
+    <button type="button" class="lp-b lp-b-cheio" data-action="voltarMestre"><i class="fa-solid fa-crown"></i> Voltar à visão do mestre</button>
+  {{else}}
+    <button type="button" class="lp-chave {{#if loja.aberta}}lp-ligada{{/if}}" role="switch" aria-checked="{{#if loja.aberta}}true{{else}}false{{/if}}" data-action="abrirFechar" data-tooltip="{{#if loja.aberta}}Fechar para os jogadores{{else}}Abrir para os jogadores{{/if}}"><i></i><span>{{#if loja.aberta}}Aberta{{else}}Fechada{{/if}}</span></button>
+    <label class="lp-gm-humor" data-tooltip="Humor do lojista: preços {{humorPctTxt}}"><i class="fa-solid {{humorIcone}}"></i><input type="range" name="lp-humor" min="0" max="100" value="{{humor}}" aria-label="Humor do lojista"><output>{{humor}} · {{humorTxt}}</output></label>
+    <span class="lp-gm-caixa" data-tooltip="Dinheiro do lojista para comprar dos jogadores"><i class="fa-solid fa-cash-register"></i> {{{caixaHtml}}}</span>
+    <span class="lp-espaco"></span>
+    {{#if desfazerTxt}}<button type="button" class="lp-b" data-action="desfazer" data-tooltip="Desfazer: {{desfazerTxt}}"><i class="fa-solid fa-rotate-left"></i> <span>Desfazer</span></button>{{/if}}
+    {{#if encomendas}}<button type="button" class="lp-b" data-action="entregar" data-tooltip="Entregar as encomendas pagas"><i class="fa-solid fa-truck"></i> <span>Entregar ({{encomendas}})</span></button>{{/if}}
+    <select name="lp-ator" aria-label="Ver como um jogador" data-tooltip="Ver a loja como um personagem"><option value="">Ver como…</option>{{#each atores}}<option value="{{id}}">{{nome}}</option>{{/each}}</select>
+    <button type="button" class="lp-b" data-action="mostrar" data-tooltip="Abrir na tela dos jogadores"><i class="fa-solid fa-users-viewfinder"></i> <span>Mostrar</span></button>
+    <button type="button" class="lp-b lp-so-ic" data-action="estante" aria-label="Abrir a estante" data-tooltip="Estante"><i class="fa-solid fa-boxes-stacked"></i></button>
+    <button type="button" class="lp-b lp-so-ic" data-action="livro" aria-label="Livro-caixa" data-tooltip="Livro-caixa"><i class="fa-solid fa-book"></i></button>
+    <button type="button" class="lp-b lp-so-ic" data-action="gerenciar" aria-label="Gerenciar a loja" data-tooltip="Gerenciar a loja"><i class="fa-solid fa-gear"></i></button>
+  {{/if}}
+</section>

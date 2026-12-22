@@ -1,0 +1,23 @@
+<div class="lp-of lp-cat">
+  {{#if vazio}}<p class="lp-vazio">Loja não encontrada.</p>{{else}}
+  <header class="lp-cat-topo">
+    <label class="lp-campo lp-cat-secao">Pôr em <select name="secao">{{#each secoes}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    <label class="lp-campo">De onde <select data-filtro="fonte">{{#each fontes}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    <label class="lp-of-busca lp-largo"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="busca" value="{{busca}}" placeholder="Nome ou efeito do item" aria-label="Buscar item" autocomplete="off"></label>
+    <div class="lp-marcas lp-largo">{{#each categorias}}<button type="button" class="lp-marca-b {{#if sel}}lp-ativo{{/if}}" aria-pressed="{{#if sel}}true{{else}}false{{/if}}" data-action="filtrar" data-chave="categoria" data-id="{{id}}">{{nome}}</button>{{/each}}</div>
+    {{#if dh}}<div class="lp-marcas lp-largo">{{#each patamares}}<button type="button" class="lp-marca-b {{#if sel}}lp-ativo{{/if}}" aria-pressed="{{#if sel}}true{{else}}false{{/if}}" data-action="filtrar" data-chave="patamar" data-id="{{id}}">{{nome}}</button>{{/each}}{{#each raridades}}<button type="button" class="lp-marca-b {{#if sel}}lp-ativo{{/if}}" aria-pressed="{{#if sel}}true{{else}}false{{/if}}" data-action="filtrar" data-chave="raridade" data-id="{{id}}">{{nome}}</button>{{/each}}</div>{{/if}}
+  </header>
+  <div class="lp-cat-lista">
+    {{#each itens}}
+      <div class="lp-cat-item lp-rar-{{raridade}}" data-uuid="{{uuid}}" draggable="true">
+        <img src="{{img}}" alt="" loading="lazy">
+        <div><button type="button" class="lp-cat-nome" data-action="verItem" data-tooltip="Abrir a ficha">{{nome}}</button><small>{{meta}}</small><small class="lp-cat-res">{{resumo}}</small></div>
+        {{#if naLoja}}<span class="lp-cat-tem" data-tooltip="Já está na loja"><i class="fa-solid fa-check"></i> {{naLoja}}</span>{{/if}}
+        <button type="button" class="lp-b" data-action="por" aria-label="Pôr {{nome}} na loja"><i class="fa-solid fa-plus"></i> Pôr</button>
+      </div>
+    {{else}}<div class="lp-vazio"><p>Nenhum item com esses filtros.</p></div>{{/each}}
+    {{#if resto}}<button type="button" class="lp-b" data-action="mais">Mostrar mais ({{resto}} restantes)</button>{{/if}}
+  </div>
+  <footer class="lp-cat-pe"><small class="lp-dica">{{total}} itens. O preço entra sozinho; você também pode arrastar daqui para a loja.</small></footer>
+  {{/if}}
+</div>

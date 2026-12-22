@@ -1,0 +1,16 @@
+<svg class="lp-fachada-desenho" viewBox="0 0 1200 200" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="lpf-p-{{loja.id}}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lp-ceu-a)"/><stop offset="1" style="stop-color:var(--lp-ceu-b)"/></linearGradient>
+    <radialGradient id="lpf-l-{{loja.id}}"><stop offset="0" style="stop-color:var(--lp-accent)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--lp-accent)" stop-opacity="0"/></radialGradient>
+    <pattern id="lpf-t-{{loja.id}}" width="80" height="60" patternUnits="userSpaceOnUse"><path d="M0 0h40v34a20 20 0 0 1-40 0z" style="fill:var(--lp-toldo-a)"/><path d="M40 0h40v34a20 20 0 0 1-40 0z" style="fill:var(--lp-toldo-b)"/><path d="M0 30v4a20 20 0 0 0 40 0v-4M40 30v4a20 20 0 0 0 40 0v-4" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="1200" height="200" fill="url(#lpf-p-{{loja.id}})"/>
+  <g class="lp-fd-coisas">
+    <path d="M430 118h560v7H430zM430 184h560v7H430z"/>
+    <path d="M455 118V96q0-5 5-6v-9h10v9q5 1 5 6v22zM486 118v-17q-1-9 6-12v-7h9v7q7 3 6 12v17zM520 118V88h9v30zM531 118V82h11v36zM544 118V92h8v26zM555 118l7-30 9 2-7 28zM600 118V94q14-9 28 0v24zM598 90h32v5h-32zM652 118c-10-6-12-26 0-34h20c12 8 10 28 0 34zM655 78h14v5h-14zM704 118l4-34h26l4 34zM712 84q9-16 18 0zM762 118q-12-14 0-26l6-9h12l6 9q12 12 0 26zM812 118V79h7v39zM821 118V86h10v32zM833 118V81h8v37zM843 118V90h11v28zM880 118V98l14-14 14 14v20zM930 118v-20h40v20zM936 98q14-22 28 0z"/>
+    <path d="M462 184v-20q12-12 34 0v20zM512 184l6-36q12-7 24 0l6 36zM570 184c-2-30 6-36 18-40 12 4 20 10 18 40-10 5-26 5-36 0zM630 184v-26h36v26zM636 158v-8h24v8zM690 184l22-46 22 46zM760 184v-34h8v34zM770 184v-39h11v39zM784 184v-30h9v30zM796 184l6-32 9 2-6 30zM832 184v-16q22-16 44 0v16zM848 162v-14h12v14zM900 184q-8-22 8-30v-8h16v8q16 8 8 30zM952 184v-30h30v30z"/>
+  </g>
+  <circle cx="1050" cy="104" r="120" fill="url(#lpf-l-{{loja.id}})"/>
+  <g class="lp-fd-lampiao"><path d="M1049 50h2v32h-2zM1036 84h28l-4 34h-20z"/><path class="lp-fd-chama" d="M1050 92q9 11 0 20-9-9 0-20z"/></g>
+  <rect width="1200" height="58" fill="url(#lpf-t-{{loja.id}})"/><rect width="1200" height="7" fill="#000" opacity=".3"/>
+</svg>
