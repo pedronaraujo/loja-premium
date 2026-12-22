@@ -21,6 +21,13 @@ const TRACO_NOME = {
 };
 
 /** "Silver x2" → 6 (em Cobre). Devolve null se não houver custo. */
+const PERICIAS = {
+    charm: 'Charme', inspire: 'Inspirar', mettle: 'Brio', perception: 'Percepção',
+    athletics: 'Atletismo', intimidate: 'Intimidação', might: 'Potência', vitality: 'Vitalidade',
+    nimbleness: 'Agilidade', search: 'Busca', sneak: 'Furtividade', trickery: 'Trapaça',
+    lore: 'Conhecimento', realms: 'Terras', tinker: 'Gambiarra', wilderness: 'Sobrevivência'
+};
+
 export function lerCusto(texto) {
     const m = String(texto ?? '').trim().toLowerCase().match(/^([a-zà-ú]+)\s*(?:x\s*(\d+))?$/);
     if (!m) return null;
@@ -217,13 +224,29 @@ export const eem = {
         return vantagem > 0 ? 1 - (1 - p) ** 2 : vantagem < 0 ? p * p : p;
     },
 
-    /** Teste de perícia do Land of Eem: d12 + perícia (vantagem 2d12kh). */
-    async testar(actor, { pericia = 'charm', dificuldade = 9, modificador = 0, vantagem = 0, titulo = 'Teste' } = {}) {
-        const valor = Number(actor?.system?.skills?.[pericia] ?? 0);
+    /** Testes que o personagem pode fazer. */
+    testes(actor) {
+        return Object.entries(PERICIAS).map(([id, nome]) => ({ id, nome, valor: Number(actor?.system?.skills?.[id] ?? 0) }));
+    },
+
+    /** O diálogo do sistema não recebe bônus de fora: a janela do teste soma depois. */
+    rolagemLevaBonus: false,
+
+    /** Abre a rolagem de perícia do sistema. Sem ela, rola 1d12 + perícia. */
+    async rolar(actor, { traco, titulo, vantagem = 0 }) {
+        const dados = await import(foundry.utils.getRoute('systems/land-of-eem-rpg/system/dice.js')).catch(() => null);
+        if (dados?.rollSkill) return dados.rollSkill(actor, traco, true);
         const dado = vantagem > 0 ? '2d12kh' : vantagem < 0 ? '2d12kl' : '1d12';
-        const roll = await new Roll(`${dado} + ${valor} + ${modificador}`).evaluate();
-        const sucesso = roll.total >= dificuldade;
-        await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${titulo} (${({ charm: 'Charme', trickery: 'Trapaça', sneak: 'Furtividade', nimbleness: 'Agilidade' })[pericia] ?? pericia}) — alvo ${dificuldade}: ${sucesso ? 'sucesso' : 'falha'}` });
-        return { total: roll.total, sucesso, critico: roll.dice[0]?.total === 12, detalhe: '' };
+        const roll = await new Roll(`${dado} + ${Number(actor?.system?.skills?.[traco] ?? 0)}`).evaluate();
+        return roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${titulo} (${PERICIAS[traco] ?? traco})` });
+    },
+
+    /** Avisa quando este personagem rolar algo no chat, pela loja ou pela ficha. Devolve como parar. */
+    ouvirRolagem(actor, fn) {
+        const id = Hooks.on('createChatMessage', (msg) => {
+            if (msg.author?.id !== game.user.id || msg.speaker?.actor !== actor.id || !msg.rolls?.length) return;
+            fn({ nome: null, ler: () => ({ total: msg.rolls[0].total, critico: false, detalhe: '' }) });
+        });
+        return () => Hooks.off('createChatMessage', id);
     }
 };

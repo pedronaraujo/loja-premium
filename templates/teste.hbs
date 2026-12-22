@@ -1,0 +1,16 @@
+<div class="lp-dialogo lp-teste">
+  <div class="lp-frente"><img src="{{actor.img}}" alt=""><div>
+    <p><b>{{actor.name}}</b>{{#if temDificuldade}}, dificuldade <b class="lp-teste-dc">{{dificuldade}}</b>{{/if}}</p>
+    <p class="lp-dica">{{#if vantagem}}O mestre deu vantagem. {{/if}}{{#if desvantagem}}O mestre deu desvantagem. {{/if}}{{#if modificadorTxt}}Bônus do mestre: {{modificadorTxt}}. {{/if}}{{#unless rolou}}{{#if dh}}Escolha o traço. As experiências você marca na janela da rolagem.{{else}}Escolha a perícia.{{/if}}{{/unless}}</p>
+  </div></div>
+  {{#if rolou}}
+    <div class="lp-teste-res"><small>{{nome}}{{#if detalhe}}, {{detalhe}}{{/if}}</small><b data-total>{{total}}</b></div>
+    <label class="lp-campo lp-teste-extra">Alguma habilidade soma ou tira algo? <input type="number" name="extra" value="{{extra}}"></label>
+    <p class="lp-dica">Dados {{dado}}{{#if somaBonus}}, bônus do mestre {{somaBonus}}{{/if}}. Se você rolar de novo pelo chat, o total muda aqui.</p>
+    <footer class="form-footer"><button type="button" data-action="usar"><i class="fa-solid fa-check"></i> Usar este resultado</button></footer>
+  {{else}}
+    <div class="lp-teste-op {{#unless dh}}lp-teste-muitos{{/unless}}">{{#each testes}}<button type="button" class="lp-b {{#if sugerido}}lp-ativo{{/if}}" data-action="rolar" data-id="{{id}}"><span>{{nome}}{{#if sugerido}}<small>sugerido</small>{{/if}}</span><b>{{valorTxt}}</b></button>{{/each}}</div>
+    <p class="lp-dica"><i class="fa-solid fa-hand-sparkles"></i> Prefere usar uma habilidade? Role por ela na ficha, com esta janela aberta: o resultado entra aqui.</p>
+    <footer class="form-footer"><button type="button" class="lp-discreto" data-action="desistir">Desistir</button></footer>
+  {{/if}}
+</div>

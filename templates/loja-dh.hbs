@@ -52,7 +52,6 @@
           <span>{{#if secreta}}<i class="fa-solid fa-key" data-tooltip="Seção secreta"></i> {{/if}}{{nome}}</span><small>{{n}}</small>
         </button>
       {{/each}}
-      {{#each trancadas}}<div class="lp-trancada" data-tooltip="Algo escondido atrás da cortina…"><i class="fa-solid fa-lock"></i><span>{{nome}}</span></div>{{/each}}
       {{#if controlesMestre}}{{#if secao.secreta}}<button type="button" class="lp-b lp-liberar" data-action="liberarSecao" data-secao="{{secao.id}}"><i class="fa-solid {{#if secao.liberada}}fa-lock{{else}}fa-unlock{{/if}}"></i> {{#if secao.liberada}}Trancar de novo{{else}}Revelar a todos{{/if}}</button>{{/if}}{{/if}}
     </nav>
 

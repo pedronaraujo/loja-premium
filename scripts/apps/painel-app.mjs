@@ -68,6 +68,8 @@ export class PainelLojaApp extends LojaApp {
 
     _onRender(context, options) {
         super._onRender(context, options);
+        // O jogador perdeu o acesso com o painel aberto
+        if (context.secaoBloqueada && !game.user.isGM) return void this.close();
         this._posicionar();
     }
 

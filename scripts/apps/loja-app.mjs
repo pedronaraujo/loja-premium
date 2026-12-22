@@ -165,7 +165,6 @@ export class LojaApp extends ManterFoco(HandlebarsApplicationMixin(ApplicationV2
         const ator = visaoMestre ? null : this.ator;
         const vars = variaveisTema(loja, s.estilo);
         const secoesVisiveis = loja.secoes.filter((sec) => secaoVisivel(loja, sec, ator, visaoMestre));
-        const trancadas = loja.secoes.filter((sec) => !secaoVisivel(loja, sec, ator, visaoMestre));
         if (this.secaoAtual !== TODAS && !secoesVisiveis.find((x) => x.id === this.secaoAtual)) this.secaoAtual = secoesVisiveis[0]?.id ?? null;
         const secao = secoesVisiveis.find((x) => x.id === this.secaoAtual) ?? null;
         const fechada = comoJogador && lojaFechadaPara(loja, ator);
@@ -222,7 +221,6 @@ export class LojaApp extends ManterFoco(HandlebarsApplicationMixin(ApplicationV2
             ator, atores: isGM ? game.actors.filter((a) => s.tiposAtor.includes(a.type)).map((a) => ({ id: a.id, nome: a.name, sel: !!this.atorId && a.id === this.atorId, pc: a.hasPlayerOwner })).sort((a, b) => b.pc - a.pc || a.nome.localeCompare(b.nome)) : [],
             secoes: secoesVisiveis.map((x) => ({ id: x.id, nome: x.nome, n: x.itens.filter((i) => visaoMestre || !i.oculto).length, ativa: !buscando && x.id === this.secaoAtual, secreta: x.secreta, liberada: x.liberada })),
             temTodas: secoesVisiveis.length > 1, ehTodas: !buscando && this.secaoAtual === TODAS, nTodas: secoesVisiveis.reduce((t, x) => t + x.itens.filter((i) => visaoMestre || !i.oculto).length, 0),
-            trancadas: trancadas.map((x) => ({ id: x.id, nome: x.nome })),
             secao, prateleiras, itens, comTitulos: buscando || this.secaoAtual === TODAS, vazio: false,
             busca: this.busca, buscando, filtrando, nada: !itens.length, ordem: this.ordem, vistaLista: this.vista === 'lista',
             filtros: [
@@ -646,6 +644,7 @@ export class LojaApp extends ManterFoco(HandlebarsApplicationMixin(ApplicationV2
         try {
             const r = await pedir('pechinchar', { lojaId: this.lojaId, actorId: ator.id });
             if (r.status === 'negada') aviso('O mestre não permitiu a pechincha agora.', 'warn');
+            if (r.status === 'desistiu') aviso('A pechincha não aconteceu.', 'warn');
         } catch (e) {
             aviso(e.message, 'warn');
         }
@@ -663,6 +662,7 @@ export class LojaApp extends ManterFoco(HandlebarsApplicationMixin(ApplicationV2
         try {
             const r = await pedir('roubar', { lojaId: this.lojaId, actorId: ator.id, secaoId: t.dataset.secao, uid: t.dataset.uid });
             if (r.status === 'negado') aviso('O mestre não permitiu a tentativa.', 'warn');
+            if (r.status === 'desistiu') aviso('O furto não aconteceu.', 'warn');
             this.modoRoubo = false;
             this.render();
         } catch (e) {
