@@ -232,7 +232,7 @@ aoPedido('pechinchar', async ({ lojaId, actorId }) => {
                 const antes = Math.round((fatorHumor(loja) - 1) * 100);
                 const depois = Math.round((fatorHumor({ ...loja, humor: novo }) - 1) * 100);
                 const el = f.querySelector(`[data-saida="${k}"]`);
-                if (el) el.textContent = `Humor ${loja.humor} → ${novo} (${humorRotulo(novo)}): preços da loja de ${antes >= 0 ? '+' : ''}${antes}% para ${depois >= 0 ? '+' : ''}${depois}% para todos.`;
+                if (el) el.textContent = `Humor ${loja.humor} → ${novo} (${humorRotulo(novo)}): preços da loja de ${comSinal(antes)}% para ${comSinal(depois)}% para todos.`;
             }
         };
         f.addEventListener('input', upd);
@@ -254,10 +254,10 @@ aoPedido('pechinchar', async ({ lojaId, actorId }) => {
     if (dh) variarHumor(l2, dh);
     const fechar = !teste.sucesso && r.fechar === 'on';
     if (fechar && !l2.barrados.includes(actor.id)) l2.barrados.push(actor.id);
-    registrar(l2, { tipo: 'pechincha', quem: actor.name, texto: teste.sucesso ? `conseguiu ${pct}%` : `falhou (${pct >= 0 ? '+' : ''}${pct}%)${fechar ? ', loja fechada para ele' : ''}`, valor: null, oculto: true });
+    registrar(l2, { tipo: 'pechincha', quem: actor.name, texto: teste.sucesso ? `conseguiu ${pct}%` : `falhou (${comSinal(pct)}%)${fechar ? ', loja fechada para ele' : ''}`, valor: null, oculto: true });
     await salvarLoja(l2);
     if (dh) await propagarGrupo(l2, { humor: dh });
-    await cartaoLojista(l2, { tipo: teste.sucesso ? 'pechinchaSucesso' : 'pechinchaFalha', rodape: teste.sucesso ? `${actor.name}: ${pct}% nos preços até amanhã.` : `${actor.name}: ${pct >= 0 ? '+' : ''}${pct}% nos preços${fechar ? ', e a loja fechou para ele' : ''}.` });
+    await cartaoLojista(l2, { tipo: teste.sucesso ? 'pechinchaSucesso' : 'pechinchaFalha', rodape: teste.sucesso ? `${actor.name}: ${pct}% nos preços até amanhã.` : `${actor.name}: ${comSinal(pct)}% nos preços${fechar ? ', e a loja fechou para ele' : ''}.` });
     return { status: teste.sucesso ? 'sucesso' : 'falha', pct, fechar };
 });
 

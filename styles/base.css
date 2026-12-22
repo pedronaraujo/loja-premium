@@ -7,18 +7,18 @@
 .lp-claro { --lp-verde: #23683a; --lp-vermelho: #9d2c20; }
 
 /* Botões e campos: zera o que o Foundry e os sistemas aplicam */
-.loja-premium .window-content button, .lp-dlg .window-content button {
+.loja-premium :is(.window-content, .lp-painel) button, .lp-dlg .window-content button {
   width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-shadow: none;
   font: inherit; line-height: 1.15; color: inherit; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-transform: none; letter-spacing: normal;
 }
-.loja-premium .window-content button:disabled, .lp-dlg .window-content button:disabled { opacity: .5; cursor: not-allowed; }
-.loja-premium .window-content button > i, .lp-dlg .window-content button > i { margin: 0; pointer-events: none; }
-.loja-premium .window-content :is(input[type=text], input[type=number], input[type=search], select, textarea), .lp-dlg .window-content :is(input[type=text], input[type=number], input[type=search], select, textarea) {
+.loja-premium :is(.window-content, .lp-painel) button:disabled, .lp-dlg .window-content button:disabled { opacity: .5; cursor: not-allowed; }
+.loja-premium :is(.window-content, .lp-painel) button > i, .lp-dlg .window-content button > i { margin: 0; pointer-events: none; }
+.loja-premium :is(.window-content, .lp-painel) :is(input[type=text], input[type=number], input[type=search], select, textarea), .lp-dlg .window-content :is(input[type=text], input[type=number], input[type=search], select, textarea) {
   font: inherit; color: inherit; margin: 0; height: 34px; padding: 0 9px; border-radius: 6px; box-shadow: none; text-align: left;
 }
-.loja-premium .window-content textarea, .lp-dlg .window-content textarea { height: auto; padding: 7px 9px; resize: vertical; }
-.loja-premium .window-content :is(h1, h2, h3, h4), .lp-dlg .window-content :is(h1, h2, h3, h4) { border: 0; margin: 0; text-shadow: none; letter-spacing: normal; }
-.loja-premium .window-content img, .lp-dlg .window-content img { border: 0; }
+.loja-premium :is(.window-content, .lp-painel) textarea, .lp-dlg .window-content textarea { height: auto; padding: 7px 9px; resize: vertical; }
+.loja-premium :is(.window-content, .lp-painel) :is(h1, h2, h3, h4), .lp-dlg .window-content :is(h1, h2, h3, h4) { border: 0; margin: 0; text-shadow: none; letter-spacing: normal; }
+.loja-premium :is(.window-content, .lp-painel) img, .lp-dlg .window-content img { border: 0; }
 .loja-premium :is(button, a, input, select, textarea):focus-visible, .lp-dlg :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--lp-foco, #ffd98a); outline-offset: 2px; }
 .lp-claro { --lp-foco: #1f5fae; }
 .loja-premium [hidden], .lp-dlg [hidden] { display: none !important; }
@@ -37,26 +37,35 @@
 .lp-ic-copper { --m: #d08250; --m2: #7a3f1c; } .lp-ic-silver { --m: #c3c8d0; --m2: #6d747e; } .lp-ic-gold { --m: #eebc47; --m2: #8f6212; } .lp-ic-ancient { --m: #7fb0a3; --m2: #305a4f; }
 .lp-sem-preco { font-style: italic; opacity: .8; }
 
+/* Caixas de marcar dos diálogos: o Foundry as pinta de escuro, sumiam no tema */
+.lp-dlg .window-content :is(input[type=checkbox], input[type=radio]) { --checkbox-checked-color: var(--lp-tinta); --checkbox-background-color: var(--lp-panel); appearance: none; flex: none; position: relative; width: 19px; height: 19px; min-width: 19px; margin: 0; border: 2px solid var(--lp-dim); border-radius: 4px; background: var(--lp-panel); cursor: pointer; }
+.lp-dlg .window-content input[type=radio] { border-radius: 50%; }
+.lp-dlg .window-content :is(input[type=checkbox], input[type=radio])::before { content: none; }
+.lp-dlg .window-content :is(input[type=checkbox], input[type=radio])::after { content: none; }
+.lp-dlg .window-content :is(input[type=checkbox], input[type=radio]):checked { border-color: var(--lp-tinta); background: radial-gradient(circle, var(--lp-tinta) 0 5px, transparent 5.6px); }
+.lp-dlg .window-content :is(input[type=checkbox], input[type=radio]):disabled { opacity: .45; cursor: not-allowed; }
+.lp-escolhas { scrollbar-width: thin; scrollbar-color: var(--lp-line) transparent; }
+
 /* Botões da loja */
-.loja-premium .window-content .lp-b, .lp-dlg .window-content .form-footer button, .lp-dlg .window-content .lp-b {
+.loja-premium :is(.window-content, .lp-painel) .lp-b, .lp-dlg .window-content .form-footer button, .lp-dlg .window-content .lp-b {
   min-height: 32px; padding: 0 11px; border: 1px solid var(--lp-line); border-radius: var(--lp-r); background: var(--lp-panel2); color: var(--lp-text); font-size: 14px; transition: background .12s, border-color .12s, color .12s;
 }
-.loja-premium .window-content .lp-b:hover:not(:disabled), .lp-dlg .window-content .form-footer button:hover:not(:disabled) { border-color: var(--lp-tinta); background: color-mix(in srgb, var(--lp-panel2) 82%, var(--lp-tinta)); }
-.loja-premium .window-content .lp-b.lp-ativo { border-color: var(--lp-tinta); color: var(--lp-tinta); box-shadow: inset 0 0 0 1px var(--lp-tinta); }
-.loja-premium .window-content .lp-b-cheio, .lp-dlg .window-content .form-footer button:first-child { background: var(--lp-accent); border-color: color-mix(in srgb, var(--lp-accent) 70%, #000); color: var(--lp-on-accent); font-weight: 700; }
-.loja-premium .window-content .lp-b-cheio:hover:not(:disabled), .lp-dlg .window-content .form-footer button:first-child:hover:not(:disabled) { background: color-mix(in srgb, var(--lp-accent) 86%, #fff); }
-.loja-premium .window-content .lp-b-grande { min-height: 42px; font-family: var(--lp-font-d); font-size: 17px; font-weight: 800; }
-.loja-premium .window-content .lp-so-ic { width: 34px; padding: 0; }
-.loja-premium .window-content .lp-perigo, .lp-dlg .window-content .form-footer button.lp-perigo { background: var(--lp-alerta); border-color: #7a2317; color: #fff; }
-.loja-premium .window-content .lp-elo { font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; color: var(--lp-dim); padding: 4px 0; }
-.loja-premium .window-content .lp-ic { width: 30px; height: 30px; flex: none; border: 1px solid transparent; border-radius: 6px; color: var(--lp-dim); }
-.loja-premium .window-content .lp-ic:hover { border-color: var(--lp-line); color: var(--lp-text); }
-.loja-premium .window-content .lp-ic.lp-ativo { color: var(--lp-tinta); border-color: var(--lp-tinta); }
-.loja-premium .window-content .lp-x { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid var(--lp-line); background: var(--lp-panel2); }
+.loja-premium :is(.window-content, .lp-painel) .lp-b:hover:not(:disabled), .lp-dlg .window-content .form-footer button:hover:not(:disabled) { border-color: var(--lp-tinta); background: color-mix(in srgb, var(--lp-panel2) 82%, var(--lp-tinta)); }
+.loja-premium :is(.window-content, .lp-painel) .lp-b.lp-ativo { border-color: var(--lp-tinta); color: var(--lp-tinta); box-shadow: inset 0 0 0 1px var(--lp-tinta); }
+.loja-premium :is(.window-content, .lp-painel) .lp-b-cheio, .lp-dlg .window-content .form-footer button:first-child { background: var(--lp-accent); border-color: color-mix(in srgb, var(--lp-accent) 70%, #000); color: var(--lp-on-accent); font-weight: 700; }
+.loja-premium :is(.window-content, .lp-painel) .lp-b-cheio:hover:not(:disabled), .lp-dlg .window-content .form-footer button:first-child:hover:not(:disabled) { background: color-mix(in srgb, var(--lp-accent) 86%, #fff); }
+.loja-premium :is(.window-content, .lp-painel) .lp-b-grande { min-height: 42px; font-family: var(--lp-font-d); font-size: 17px; font-weight: 800; }
+.loja-premium :is(.window-content, .lp-painel) .lp-so-ic { width: 34px; padding: 0; }
+.loja-premium :is(.window-content, .lp-painel) .lp-perigo, .lp-dlg .window-content .form-footer button.lp-perigo { background: var(--lp-alerta); border-color: #7a2317; color: #fff; }
+.loja-premium :is(.window-content, .lp-painel) .lp-elo { font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; color: var(--lp-dim); padding: 4px 0; }
+.loja-premium :is(.window-content, .lp-painel) .lp-ic { width: 30px; height: 30px; flex: none; border: 1px solid transparent; border-radius: 6px; color: var(--lp-dim); }
+.loja-premium :is(.window-content, .lp-painel) .lp-ic:hover { border-color: var(--lp-line); color: var(--lp-text); }
+.loja-premium :is(.window-content, .lp-painel) .lp-ic.lp-ativo { color: var(--lp-tinta); border-color: var(--lp-tinta); }
+.loja-premium :is(.window-content, .lp-painel) .lp-x { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid var(--lp-line); background: var(--lp-panel2); }
 
 .lp-passos { display: inline-flex; align-items: center; flex: none; border: 1px solid var(--lp-line); border-radius: var(--lp-r); background: var(--lp-panel2); overflow: hidden; }
-.loja-premium .window-content .lp-passos button { width: 30px; height: 30px; font-size: 12px; }
-.loja-premium .window-content .lp-passos button:hover:not(:disabled) { background: var(--lp-accent); color: var(--lp-on-accent); }
+.loja-premium :is(.window-content, .lp-painel) .lp-passos button { width: 30px; height: 30px; font-size: 12px; }
+.loja-premium :is(.window-content, .lp-painel) .lp-passos button:hover:not(:disabled) { background: var(--lp-accent); color: var(--lp-on-accent); }
 .lp-passos span { min-width: 24px; text-align: center; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 
 .lp-campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1; min-width: 120px; }
