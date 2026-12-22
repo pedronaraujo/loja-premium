@@ -323,6 +323,8 @@
   .lp-col-traco { display: none; }
   .lp-thead, .lp-linha-item { grid-template-columns: 40px minmax(100px, 1fr) 58px minmax(86px, 120px) var(--lp-acao); }
 }
+/* A ficha sobe sobre a fachada: em janela baixa, sobra espaço para ler o item */
+@container loja (min-width: 801px) { .lp-corpo > .lp-det { margin-top: -208px; } .lp-layout-compacto .lp-corpo > .lp-det { margin-top: -78px; } }
 /* Com a ficha aberta, ela toma o lugar do carrinho */
 .lp-estilo-dh.lp-com-det .lp-direita { display: none; }
 @container centro (max-width: 560px) { .lp-barra { flex-wrap: wrap; } .lp-barra .lp-busca { flex: 1 1 160px; } .lp-barra .lp-espaco { display: none; } }
